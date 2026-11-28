@@ -1,0 +1,7 @@
+[Unit]
+Description=One scheduled ntpviz refresh in the bounded trial
+
+[Timer]
+OnActiveSec=1h
+AccuracySec=1s
+Unit=ntpviz-render.service

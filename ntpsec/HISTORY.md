@@ -1,12 +1,650 @@
 # NTPsec deployment history
 
+## 2026-11-28 — Permanent DNS/contacts published; 24-hour acceptance started
+
+After the delayed checkpoint, Aaron approved a bounded continuation with unchanged
+inputs. Five resumed calendar pairs and native Munin health passed. Paired DNS
+publication completed .54 then .53; ordinary-name trusted dual-stack HTML/PNG
+and operator browser/plot-label acceptance passed. Exact contact publication
+passed native parsing and integrity checks, with no synthetic notification.
+The fixed 24-hour window runs November 28 17:28:35–November 29 17:28:35 CST and
+requires 24 new hourly pairs. Final acceptance, retention/monitoring/continuity
+closeout, staging cleanup and persistence disposition remain open. No workload
+replay, package change, reboot or J2 configuration/source-permission change.
+
+## 2026-11-28 — Scheduled refresh and restoration/resume passed
+
+The noon permanent ntpviz calendar pair passed with complete accounting after
+one bounded concurrent-directory rescan. Stopped-job rejection and backward/forward
+restoration reproduced exact pages over both families. The final permitted prime
+and timer resume passed at 12:35:18 CST; its immediate render passed separately
+from calendar acceptance. Existing protected hashes, boots and service health
+remained unchanged. Next is the 13:00/13:03 pair, then DNS/contact activation
+and the 24-hour window within the approved operation. No additional prime or
+manual render is authorized; controller caller errors remain in the run record.
+
+## 2026-11-28 — Permanent successor reaches hourly commissioning
+
+Aaron approved ntpviz-permanent-20261128-v1. Admission, exact publication, native
+build/resource admission, release readback, restricted credential and initial
+render passed. Initial render completed in 18.920 seconds at 248,791,040 bytes
+peak with complete accounting. All 57 private HTML/PNG objects passed over both
+families. Timers enabled at 11:43:57 CST; first calendar pair is 12:00/12:03.
+A controller journal interpretation error was retained and reconciled through
+the unchanged sealed predicates within the successful prime freshness margin;
+no workload replay or target repair. Protected service/configuration continuity
+passed. Restoration, DNS/contact activation and 24-hour acceptance remain pending
+within the consumed ongoing operation. No package/reboot/NTP/source changes.
+
+## 2026-11-28 — Permanent ntpviz successor assembled and sealed
+
+Prepared ntpviz-permanent-20261128-v1 from current repository implementations,
+qualified accounting and exact remaining transition commands. Fresh paired DNS
+identity/validity and contact marker bind retained baseline expectations to new
+admission. Archive/member/source hashes, seven named block syntax checks,
+56 frozen focused tests (one existing root-only skip), owner archive verification
+and exact contact publication/restoration passed. Sealed, unexecuted and awaiting
+execution approval; no target contact or predecessor replay. Native scheduling,
+DNS/contact/browser and 24-hour acceptance remain open under AB-W-013.
+
+## 2026-11-28 — Concurrent accounting and remaining transitions qualified locally
+
+Implemented complete descriptor-relative accounting with bounded whole-pass
+rescans inside the existing command deadline and strict final checks. Qualified
+real pipeline staging/publication, rejection, backward/forward restoration,
+subsequent render/prune and failure evidence retention. Bound remaining timer,
+DNS/contact and 24-hour closeout commands/predicates; retained timer captures and
+owner tests pass. AB-W-021 is locally resolved; target acceptance remains open.
+No target contact, successor seal or replay; accepted J2 limitations are unchanged.
+
+## 2026-11-28 — V5 accounting and remaining transitions reassessed
+
+Retained traceback and unchanged source identify path-based storage accounting
+racing renderer generation rename. Local native-file reproductions confirmed
+both the missing-PNG exception and silent zero accounting after root movement.
+Documented one coherent correction/qualification scope and reviewed remaining
+restoration/resume, DNS, contact, closeout and persistence boundaries in the
+existing Phase 3A/3B proposal. No code correction, target access, retry or successor
+seal occurred. AB-W-021 remains open for implementation and end-to-end qualification;
+V5 is consumed/withdrawn and accepted J2 limitations are unchanged.
+
+## 2026-11-27 — Permanent ntpviz V5 failed scheduled render; withdrawn
+
+The genuine 19:00 collection passed, but 19:03 rendering failed when recurring
+storage accounting attempted to stat a disappearing temporary PNG. Resource
+admission and SSH collection passed; the controller terminated its renderer and
+preserved the last-good report. Timers stopped; content-verified exports preceded
+key revocation/authentication denial, exact publication restoration and owned
+site/plugin/account/unit/tree cleanup. Protected hashes, original services,
+containers, TCP listeners and dual-stack Munin checks passed. No DNS/contact
+activation, 24-hour window, package change or reboot. V5 is consumed. AB-W-021
+requires whole-procedure reassessment of concurrent accounting before any new
+successor; accepted J2 outcomes and limitations remain unchanged.
+
+## 2026-11-27 — Permanent ntpviz V5 reaches hourly commissioning
+
+Aaron approved the V5 seal. Native admission, named file publication, build and
+release access passed. The permanent restricted key denied arbitrary commands
+and forwarding; initial collection/render succeeded in 18.530 seconds at about
+238 MiB peak. Private dual-stack publication and existing Munin checks passed.
+The new plugin preserves prior selection. Both timers started at 18:01:06 CST
+with a verified fresh prime. The 18:03 render passed at 20.426 seconds/about
+237 MiB; it used the prime and is not a paired cycle. First genuine pair is
+19:00/19:03 CST.
+Restoration rehearsal, DNS/contact activation and 24-hour acceptance remain
+pending within the approved scope. No NTP change, package change or reboot.
+Retained controller interpretation corrections cover public status metadata and
+an omitted empty timer property, verified directly through native D-Bus. Neither
+required a target repair or replay. V1–V4 remain consumed; J2 acceptance unchanged.
+
+## 2026-11-27 — Permanent ntpviz V5 successor sealed and verified
+
+Bound AB-W-019/020's exact named command blocks and shared predicates in the
+coordinated successor. Current-source digests and qualified block hashes match;
+exact contact candidate publication/restoration, frozen focused tests and renewed
+DNS owner verification passed. All 66 final archive members read back exactly;
+local import bytecode was removed before the final seal. V5 is unexecuted and
+requires approval. V4 remains consumed/withdrawn. No target contact, notification
+or deployment occurred. Native account creation/admission, DNS/browser/contact
+activation and the genuine 24-hour window remain acceptance requirements.
+
+## 2026-11-27 — V4 publication and supervision command gap qualified locally
+
+Replaced prose-directed publication-loop assembly with a named executable runbook
+block. The same block now preflights every row, exclusively creates its private
+record parent, publishes with existing helpers and restores recorded rows in
+reverse. Tests reproduce the missing-parent failure and exercise complete
+node/master manifest rows, partial claims and drift refusal. The shared
+supervision predicate passes retained native evidence under timeservice.service;
+standalone gpsd.service is not required. Named markers also identify bootstrap
+and DNS blocks, avoiding positional extraction. No target contact, retry or new
+seal occurred; V4 remains consumed/withdrawn. AB-W-019/020 are locally resolved;
+next is exact successor assembly and verification, with native admission and
+permanent acceptance still required.
+
+## 2026-11-27 — Permanent ntpviz V4 failed first publication and was withdrawn
+
+Approved all-host read-only admission completed; a mistaken standalone GPSD unit
+predicate was dispositioned against protected timeservice configuration and native
+process cgroups. The execution controller then omitted the publication-record
+parent directory. First publication rejected before a destination write. Verified
+export preceded exact removal of node staging/account/empty directories; protected
+hashes and existing service health passed. Master remained read-only. No build,
+key, render, timer, DNS/contact change or acceptance window occurred. V4 is
+consumed. AB-W-019 reopened and AB-W-020 records the unqualified execution-command
+boundary; no narrow retry or successor is authorized. Earlier successful timer
+qualification and J2 acceptance remain unchanged.
+
+## 2026-11-27 — Permanent ntpviz V4 successor sealed
+
+Assembled and verified the coordinated successor after AB-W-018/019 qualification.
+It binds current repository implementation, shared result/cycle predicates,
+explicit fresh-source activation/resume, exact observed contact baseline and a
+new DNS transaction identity. All 66 archive members read back exactly; nested
+DNS owner verification, source/baseline/contact binding and command syntax passed.
+The first local nested check exposed a manifest separator error; corrected it
+before sealing and preserved the qualification disposition. No target contact
+or live action occurred. V3 remains consumed and withdrawn. V4 requires approval;
+600-second freshness, 24 genuine hourly successes and retained limitations stay
+unchanged. Native immediate-trigger cause and final permanent acceptance are not
+claimed resolved.
+
+## 2026-11-27 — Whole-procedure qualification progressed locally
+
+Qualified initial timer activation, stale-source rejection, exact restoration and
+fresh-prime resumption using local native systemd and existing helpers. Two later
+calendar pairs passed; target immediate-trigger causation remains unproved.
+Shared read-only predicates passed six retained V3 inputs. Reviewed DNS, contact,
+ordinary-name and acceptance/recovery boundaries together. Shared cycle aggregation and activation-observation requirements now complete
+AB-W-019 local qualification; successor assembly/integrity review remains.
+No target contact, retry, notification, new seal or deployment occurred. V3 stays
+consumed/withdrawn; J2 acceptance and all retained limitations are unchanged.
+
+## 2026-11-27 — Repeated-failure design reassessment required
+
+Aaron identified that repeated successor fixes did not meet AGENTS.md's required
+design reassessment. Retained V3 results support the component/native work but
+not the complete scheduler/recovery transition. The proposal now assesses the
+baseline, publication, timer and improvised measurement failures together and
+holds successor sealing for complete transition and remaining owner-predicate
+qualification (AB-W-018/019). Corrected stale proposal/ledger wording to reflect
+verified withdrawal. No target contact, new execution, policy waiver or evidence
+deletion occurred. Successful results and accepted J2 limitations remain intact.
+
+## 2026-11-27 — Permanent ntpviz V3 withdrawn after timer-resume failure
+
+The genuine hourly pair and both directions of exact restoration passed. Starting
+the render timer after rehearsal caused an immediate off-boundary invocation;
+its forced reader rejected the stale spool before rendering. No retry or manual
+refresh occurred. Verified exports preceded key withdrawal/authentication denial,
+reverse publication restoration and owned account/unit/tree/staging removal.
+Protected hashes, original listeners, container identities and existing-service/
+dual-stack Munin checks passed. DNS/contact files were unchanged and 24-hour
+acceptance never started. Two renders completed; the third invocation failed
+collection. V3 is consumed. AB-W-018 requires timer-resume/freshness qualification
+before another successor; successful build, rendering and restoration evidence
+and all accepted J2 limitations remain preserved.
+
+## 2026-11-27 — Permanent ntpviz V3 commissioning started
+
+Approved V3 passed current admission, native build, corrected release permissions
+and ARM version access, restricted credentials and initial rendering. Private
+dual-stack dashboard checks and existing Munin/listener continuity passed. New
+site/plugin selection and hourly timers are installed; first scheduled pair is
+16:00/16:03 CST. DNS/contact publication, restoration rehearsal and the 24-hour
+acceptance interval remain pending. Commissioning deadline is 18:49:45 CST.
+Retained native HTML and explicit Munin-host responses resolved two controller
+measurement assumptions without repeating a render, publication or restart.
+The operation is in progress, not accepted; previous consumed failures and J2
+acceptance remain unchanged. See readiness for the next checkpoint.
+
+## 2026-11-27 — Permanent ntpviz V3 successor sealed
+
+Sealed the coordinated successor with explicit readable root-owned release modes
+and the corrected captured contact baseline. Existing executable helpers are
+unchanged; V3's marker identifies the new operation. Exact candidate publication/
+restoration, command syntax, current-source readback and unchanged DNS owner
+archive verification passed. Four retained-release permission tests remain the
+local qualification; native version acceptance and all live admission are still
+required. V1/V2 are preserved and consumed. V3 is unexecuted and needs exact-hash
+approval; no target contact or deployment occurred during preparation.
+
+## 2026-11-27 — Release permissions corrected and locally qualified
+
+Replaced inherited release modes with explicit root:root 0755 directories and
+0644 regular files in the permanent runbook. The existing publication suite now
+executes those exact commands in an optional disposable root namespace. Using
+V2's retained 17-file build, four tests reproduced the original traversal denial
+and verified unprivileged reads, denied writes, ownership/modes and preserved
+bytes. ARM launcher/version validation remains a live acceptance requirement.
+No target contact or deployment occurred; V2 remains consumed. Bind this correction
+in the next successor before requesting execution (AB-W-016 locally resolved).
+
+## 2026-11-27 — Permanent ntpviz V2 withdrawn after release-permission failure
+
+All-host admission and the corrected contact baseline passed. One native build
+completed with effective resource admission and verified export. The controller
+copied its private release-directory mode and then changed ownership to root;
+ntpviz could not traverse it for the required version check. No key or render
+started. Approved recovery exported/read back records and removed owned files,
+accounts, trees and staging from both hosts. Protected hashes, existing service/
+container state and dual-stack Munin checks passed. V2 is consumed; no DNS write,
+site/contact activation or recurring timer occurred. Qualify explicit release
+permissions before a successor (AB-W-016); preserve native-build success.
+
+## 2026-11-27 — Permanent ntpviz V2 baseline correction sealed
+
+Bound the successor to the exact installed contact marker captured by V1 and
+verified its worker identity against the accepted canonical specification.
+Recorded archive provenance separately and clarified the reusable runbook.
+Retained-byte qualification rejects the erroneous binding and proves publication
+and exact restoration with the corrected baseline. Nine focused tests, command
+syntax and the unchanged DNS owner archive check pass. Executable inputs remain
+unchanged; V1 is preserved. V2 is sealed and unexecuted, awaiting exact-hash
+approval. No target contact, send or deployment occurred in this preparation.
+
+## 2026-11-27 — Permanent ntpviz V1 stopped before mutation
+
+Approved V1 passed local integrity checks but stopped during read-only node/master
+admission: its reconstructed contact-enable marker substituted the old archive
+digest for the canonical worker-specification digest. The live marker matches the
+accepted worker specification; contact config/helper/gate hashes match. Retained
+exact observed bytes and command evidence diagnose a preparation error. V1 is
+consumed with no DNS contact, target mutation, build, render, restart or send.
+Correct provenance and qualify the baseline comparison before a successor;
+remaining admission and permanent-service acceptance are open (AB-W-015).
+
+## 2026-11-27 — Permanent ntpviz coordinated execution review sealed
+
+Finished the native commissioning/recovery command contract, exact file and locked
+contact bindings, and DNS owner's paired baseline/candidate transaction. Sealed
+one unexecuted operation covering admission, permanent restricted credentials,
+private publication, recovery rehearsal before new contact activation, DNS and
+24 ordinary hourly scheduled cycles. The retired Kuma Webmin alias stays absent;
+no expiry/renewal schedule was added. Local integrity, command syntax, owner
+archive and publication tests passed. No target contact or mutation occurred in
+preparation. Live approval/acceptance and reboot-persistence disposition remain
+separate; existing J2 acceptance and limitations are unchanged.
+
+## 2026-11-27 — Paired DNS baseline inspected
+
+The approved read-only inspection completed on both DNS nodes at 13:18 CST.
+Exact zones match; the retired Kuma Webmin alias and ntpviz are absent, with
+32 NXDOMAIN responses across direct Unbound and dual-stack Pi-hole paths.
+Native configuration, sampled service health and linked VIP ownership passed;
+per-capture boot/configuration continuity held. Both captures are consumed.
+Rebuilt the local DNS draft from observed bytes with only the ntpviz additions.
+No target writes, restarts, notifications or permanent deployment occurred.
+Coordinated deployment/recovery sealing remains the next preparation action.
+
+## 2026-11-27 — Permanent publication qualified; DNS baseline correction
+
+Qualified exact file backup/atomic publication/restoration and the existing Munin
+gate's locked config/helper/enable-marker change, including failure restoration.
+Full NTP offline and Munin scaffold checks passed; no target operation occurred.
+Aaron clarified that Webmin on the Kuma Pi was retracted/purged. Removed the
+mistaken repository alias addition and excluded it from future ntpviz inputs.
+The November 23 DNS transaction is historical, not current authority. Prepared
+a sealed, non-sending paired DNS baseline inspection; the coordinated deployment
+remains unsealed until actual post-retraction state is reconciled. Existing J2
+acceptance and all retained limitations are unchanged.
+
 This is a dated record, not an execution queue. Statements such as “next”,
 “pending” and “unexecuted” describe the state when each entry was written.
 Later outcomes supersede earlier handoffs without erasing their failures or
 limitations. Use [production readiness](docs/PRODUCTION-READINESS.md#decision-and-next-action)
-for the single current action; no history entry grants execution authority.
+for current deployment work and separate scheduled follow-ups; no history entry
+grants execution authority.
 New entries should record concise milestones and link detailed run evidence,
 not duplicate the readiness ledger.
+
+## Permanent dashboard policies approved; local implementation — November 27, 2026
+
+Aaron approved all P1–P6 policies and repository-only implementation/local
+qualification. Added a separate recurring job, permanent calendar units, bounded
+retention/status and owning Munin/DNS/IPAM candidates. The key remains permanent
+and restricted. Existing contact integrity pins require a coordinated config/helper
+and enable-marker update; consumed installers are not reusable. Forty focused pipeline/lifecycle/monitoring tests, native unit syntax, full
+NTP offline checks outside the sandbox, Munin scaffold and pre-commit passed.
+The first full-suite sandbox attempt rejected /home ownership; guards were not
+weakened. Exact coordinated publication/restoration and contact/DNS inputs
+remain tracked in readiness before sealing execution. See the
+[local qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-implementation-20261127-v1/outcome.md).
+No target contact or deployment.
+
+## Permanent dashboard key policy selected — November 27, 2026
+
+Aaron selected a non-expiring restricted SSH key with no scheduled renewal or
+expiry alerts. Updated P4, monitoring scope and readiness; source/command
+restrictions, private-key protection and revocation remain. Other permanent
+policies await decision. No key was created or changed, and consumed trial
+credentials and archives remain untouched.
+
+## Permanent ntpviz policy proposal prepared — November 27, 2026
+
+Extended the existing [Phase 3A/3B proposal](docs/PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27)
+with V4-based hourly scheduling, bounded copies/reports/records, independent
+freshness/failure monitoring, restricted credential rotation and recovery,
+owner-managed DNS/browser acceptance and a proposed 24-hour scheduled window.
+Reconciled stale host/OBS-05 wording; readiness tracks policy decisions and
+remaining implementation/native acceptance. Markdown, scoped local links/anchors,
+budget arithmetic and changed-document secret checks passed. Retained measured
+input sizes and all accepted limitations; no target contact, implementation,
+seal or deployment.
+
+## ntpviz V4 native trial completed and cleaned — November 27, 2026
+
+[Approved V4 completed](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v4/outcome.md).
+Build and actual resource admission passed. Benchmark and scheduled refresh took
+16.393/16.606 seconds with 239.0/227.1 MiB peak memory. Restricted collection,
+private dual-stack pages/graphs and exact last-good restoration passed. Verified
+exports preceded credential/site withdrawal and owned cleanup; existing services
+and protected J2 state passed. No reboot, package change or permanent scheduling.
+Controller status/host-key selection discrepancies and unexplained SSH closes are
+retained in the outcome. Permanent dashboard policy and DNS/browser acceptance
+remain open; earlier consumed failures and accepted J2 limitations are unchanged.
+
+## ntpviz resource-admission successor V4 sealed — November 27, 2026
+
+Prepared [bounded successor V4](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v4/review.md)
+with 13 current repository inputs and the accepted master controller correction.
+Shared pre-workload admission and build-journal acceptance are explicit; caps,
+three-hour/two-start scope, conditional publication/refresh and recovery remain.
+Executable sources match retained local qualification; Python compilation,
+runbook checks, archive integrity and source correspondence passed. No target
+contact or execution; approval pending. Earlier consumed outcomes and J2 accepted
+limitations are unchanged; corrected resource availability is not capacity proof.
+
+## Master memory controller and native admission accepted — November 27, 2026
+
+The [approved correction completed](/home/aaron/code/.local-evidence/homelab-server-configs/current/svmf-memory-boot-20261127-v1/outcome.md).
+One reboot returned in about 25 seconds; memory cgroups and both native resource
+admission probes passed. Kernel/root/firmware and application continuity passed,
+with operator access confirmed. Existing warning patterns were retained and
+compared, not repaired. Owned staging/probes were removed; protected original boot
+backup remains. AB-W-010 is resolved; a new bounded ntpviz trial still needs
+preparation and approval. No build/render or J2 changes occurred.
+
+## Master boot correction execution review sealed — November 27, 2026
+
+[One supervised correction/reboot/recovery review](/home/aaron/code/.local-evidence/homelab-server-configs/current/svmf-memory-boot-20261127-v1/review.md)
+binds exact boot bytes, native commands and shared resource admission. Two local
+file-contract tests passed, including restoration, drift and failure retention;
+native user-unit checks passed at both task limits and were collected. Target FAT,
+DynamicUser, kernel/service continuity and actual resource admission remain live
+checks. No target contact or mutation; execution approval is pending. AB-W-010
+remains open and earlier consumed trials/accepted J2 limitations are unchanged.
+
+## Master boot correction prepared — November 27, 2026
+
+Prepared the [fleet-owned procedure](../../homelab-server-configs/foundation/docs/MEMORY-CONTROLLER.md)
+and [exact retained-input candidate](/home/aaron/code/.local-evidence/homelab-server-configs/current/svmf-memory-boot-preparation-20261127-v1/review.md).
+The candidate appends only the memory-enable override and preserves all prior
+bytes/line ending. Aaron confirmed master console and boot-file recovery access.
+The procedure covers backups, atomic replacement, reboot, resource admission,
+co-resident services and rollback. Exact execution commands and native-unit
+qualification remain pending; the preparation digest is not executable authority.
+No target contact, boot change or reboot occurred. AB-W-010 remains open.
+
+## Shared pre-workload resource admission — November 27, 2026
+
+Build and render now invoke the same effective cgroup check before source work
+or collection. It records expected/observed memory, CPU, task and accounting
+inputs before rejecting missing or mismatched controls. Build journals and render
+attempt results retain failures. Local tests reproduce the inspected master
+controller list and verify rejection before compilation, SSH or rendering.
+This is implementation qualification only; no target contact, boot correction,
+reboot or new execution seal. AB-W-010 still requires native qualification.
+
+## Master memory-controller cause established — November 27, 2026
+
+The [approved read-only inspection completed](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-memory-readiness-20261127-v1/outcome.md)
+and is consumed. Effective boot parameters and kernel journal establish explicit
+memory-cgroup disablement despite compiled MEMCG support. No boot-file override
+was present; the exact injected-default origin was not inspected. No mutation,
+reboot or workload occurred. AB-W-010 now requires fleet-owned correction/recovery
+and effective workload admission. Existing services remained active; resource
+enforcement and ntpviz capacity remain unqualified.
+
+## ntpviz memory-controller inspection sealed — November 27, 2026
+
+Prepared a [master-only read-only review](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-memory-readiness-20261127-v1/review.md)
+under AB-W-010 using the existing bounded inspector. Five runner contract tests,
+payload compilation and manifest verification passed. The missing controller's
+cause requires current kernel/boot/hierarchy inputs; no boot-option fix is assumed.
+The review defines effective resource admission before build/render, without
+claiming enforcement or capacity. No target contact occurred. V3 remains consumed
+and cleaned up; accepted J2 outcomes and limits are unchanged.
+
+## ntpviz v3 stopped at memory accounting; cleanup passed — November 27, 2026
+
+[V3 is consumed and cleaned up](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v3/outcome.md).
+The corrected build launcher and native release checks passed. Restricted
+source-bound collection and node spool passed; one render generated reports,
+then failed before publication because the master exposes no cgroup memory
+controller/peak interface. Configured MemoryMax did not establish enforcement.
+No timer or Apache deployment occurred. Verified export, key-withdrawal denial,
+owned-object cleanup and existing-service checks passed. AB-W-010 tracks native
+resource admission; earlier failures and J2 acceptance remain preserved.
+
+## ntpviz build-controller successor v3 sealed — November 27, 2026
+
+Prepared [successor v3](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v3/review.md)
+with the qualified repository launcher, retained native completion checks and
+file-backed timeout diagnostics. Twelve frozen source inputs match current
+qualified/unchanged implementations; provenance and archive integrity verify.
+Existing 17-test/native controller qualification remains applicable. No target
+contact occurred. V3 is unexecuted and awaits approval; V2 and earlier consumed
+outcomes remain unchanged. Native authentication, rendering and publication
+acceptance remain pending.
+
+## ntpviz native build control corrected locally — November 27, 2026
+
+[Controller qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-build-control-20261127-v1/outcome.md)
+replaces the ad hoc blocking launch with a small repository-owned submission
+helper. File-backed command output survives timeout/failure; the native build
+retains its result until explicit cleanup. Submission and completion are separate,
+and dependent mutation waits for accepted build evidence. Seventeen focused
+tests and local user-systemd success/failure/timeout/cleanup checks pass. Target
+capacity is not inferred; consumed v2 and its successful native spool/build
+results are preserved. No target contact, new seal or retry occurred.
+
+## ntpviz v2 controller timeout; native spool/build passed — November 27, 2026
+
+[Successor v2 stopped and was cleaned up](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v2/outcome.md)
+after its controller's 60-second wait expired around a native build with an
+approved 45-minute bound. The native build completed and its exported manifest
+verified; the combined node spool and reader isolation also passed. No key,
+render, timer start or Apache deployment occurred. Verified export, owned-object
+cleanup and existing-service checks passed. The operation remains consumed;
+AB-W-009 tracks controller invocation/partial-output correction. Existing
+acceptances and earlier failures are preserved.
+
+## ntpviz combined-input successor sealed — November 27, 2026
+
+Prepared [successor v2](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v2/review.md)
+with the combined ownership/alias contract and unchanged bounded trial scope.
+Frozen inputs match qualified source; retained qualification logs, provenance
+and archive integrity verify. Fifteen focused tests and the native combined
+access fixture remain applicable. Both consumed trials are preserved. No target
+contact occurred; execution approval and native confinement/collection/capacity
+acceptance remain pending. Existing J2 and OBS-05 acceptance are unchanged.
+
+## ntpviz combined input contract qualified — November 27, 2026
+
+Reassessed both collector-design failures together. The [qualified contract](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-input-contract-20261127-v1/outcome.md)
+preserves mixed-owner access and admits verified active aliases without exporting
+them. Directory/file identity checks, append prefixes, alias rotation and safe
+failure on truncation/replacement are covered by 15 focused tests and the existing
+native mixed-owner/alias fixture. Source permissions and both consumed archives
+are unchanged. No target contact or new seal; native admission/capacity remain
+unproved. Snapshot consistency limits are explicit in the runbook.
+
+## ntpviz successor rejected active aliases — November 27, 2026
+
+The [approved successor failed read-only admission](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v1/outcome.md)
+before any target mutation. Four selected statistics files have verified
+same-directory undated hardlink aliases; the new single-link guard incorrectly
+rejects them. No master contact, installation, rendering or cleanup mutation
+occurred. This second collector-design failure requires a combined input-contract
+review before another seal. Existing local access evidence and consumed archives
+are preserved; J2 and OBS-05 acceptance are unchanged.
+
+## ntpviz successor trial sealed — November 27, 2026
+
+Prepared the [new bounded execution review](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v1/review.md)
+with the qualified mixed-ownership spool correction and unchanged trial limits.
+Source/archive integrity, ten focused tests and unit syntax pass; prior full
+qualification is retained. The local root spool and unprivileged SSH reader are
+explicit. Fresh target admission, benchmark, conditional publication/refresh and
+cleanup remain subject to this new approval. No target contact occurred; the
+previous failed trial remains consumed. OBS-05 acceptance is unchanged.
+
+## OBS-05 accepted — November 27, 2026
+
+Aaron [accepted the genuine four-week recurrence evidence](/home/aaron/code/.local-evidence/homelab-ntp/current/obs05-recurrence-inspection-20261124-v1/acceptance.md).
+OBS-05 is closed; the earlier pending assessment remains historical. Ordinary
+recurrence review continues under Aaron’s ownership. No new execution, forced
+fetch or guarantee of future success follows. Phase 3B and retained J2 limitations
+are unchanged.
+
+## OBS-05 genuine recurrence observed — November 27, 2026
+
+The approved one-use read-only inspection completed within its window. Timer,
+service and journal evidence correlate successful four-week maintenance at
+November 26 17:54:07 CST; no leapfile replacement was needed. Accepted leapfile
+bytes, protected configuration and boot continuity match. The next timer trigger
+is observed for December 24 at 17:59:59 CST. The [technical assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/obs05-recurrence-inspection-20261124-v1/outcome.md)
+recommends acceptance; Aaron’s decision remains pending. No forced job, repair or
+retry occurred. Existing J2 acceptance and Phase 3B work remain unchanged.
+
+## ntpviz spool access reconciled — November 27, 2026
+
+The repository candidate now copies mixed root/ntp-owned statistics through a
+local root-owned spool job with supplementary ntp membership, no capabilities
+and read-only source mounts. The SSH reader stays unprivileged; source permissions
+remain unchanged. Dated hardlinks are rejected. Local native access tests reproduce
+the original denial and verify collection, denied writes and last-good preservation.
+See the [qualification outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-spool-access-20261127-v1/outcome.md).
+This does not qualify target systemd confinement or rendering capacity. The failed
+trial remains consumed; a successor must bind the changed identity and ownership.
+
+## ntpviz native trial stopped and cleaned — November 27, 2026
+
+Native master dependency installation/build passed. Node spooling failed on a
+root-owned 0640 protostats file before transfer/render/publication. The
+[consumed outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261126-v1/outcome.md)
+retains failure evidence, verified export, key denial and complete owned-object
+cleanup. Eight approved dependencies remain; existing time/Munin/Apache health
+and protected continuity passed. Source permissions were unchanged. Resolve the
+read-access contract before a successor; J2 acceptance and OBS-05 are unchanged.
+
+## Bounded ntpviz trial prepared — November 26, 2026
+
+Qualified private node spooling without source ACL changes, restricted SSH
+command/forwarding/expiry/removal, native Apache TLS/access and publication
+restoration, and Debian 12 unit syntax. The [trial review](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261126-v1/review.md)
+binds one benchmark and one scheduled refresh with conditional private exposure,
+resource limits and cleanup. This is a manual/native runbook, not a new deployment
+framework. Target capacity and permanent dashboard acceptance remain unproved;
+no live access occurred. Existing J2 acceptance and OBS-05 remain unchanged.
+
+## ntpviz pipeline preparation — November 26, 2026
+
+Added bounded snapshot, validated receive, staged rendering and atomic publication
+helpers, with an isolated pinned-source plotting build. Local Debian 12/Python
+3.11 build and synthetic 1/7/30-day rendering passed after correcting the minimal
+image dependency and upstream output handling. Apache candidate configuration
+lives in its owning monitoring repository. Deployment/recovery qualification
+and the executable review remain pending; no target contact occurred.
+
+## ntpviz readiness captured — November 26, 2026
+
+Executed both approved read-only captures once; identity, continuity and complete
+record checks passed. Master Debian 12/Python 3.11 differs from J2 Debian 13/3.13;
+plotting dependencies were absent from inspected master paths. Apache/Munin/cron
+were active; resource snapshots and source-specific routes are recorded without
+a capacity claim. Node permissions require a deliberate read-only collector
+design; ntp-group membership alone would grant directory write access.
+AB-W-004 is resolved. Next is reusable collection/publication and a bounded
+actual-host benchmark/recovery review. No target mutation or rendering occurred.
+See the [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-readiness-20261126-v1/outcome.md); both captures are consumed.
+
+## Fleet inputs reconciled; ntpviz inspection prepared — November 26, 2026
+
+Recovered the accepted J2 supervisor JSON from retained content and verified its
+OBS-09 hash. Located the deployed supervisor in Git and proved the repository
+change is an equivalent validator extraction. NTP/unit/daemon comparisons match;
+AB-W-003 is resolved without runtime changes or historical installation inputs.
+Prepared a bounded node/master readiness review for selected J1-SVMF and
+ntpviz.local.theama.co, reusing existing bounded SSH capture primitives. Native
+readiness, rendering capacity and deployment remain unproved; execution requires
+its own approval. Five focused tests, the full offline suite, targeted Markdown,
+working-tree secret scan and sealed-payload integrity/compilation checks passed.
+The initial offline suite hit sandbox filesystem metadata; the unchanged suite
+passed outside it. OBS-05 and all accepted limitations remain unchanged.
+
+## Readiness workstreams reconciled — November 26, 2026
+
+Audited readiness and history against retained J2 acceptance and subsequent
+operator decisions. Readiness now leads with Phase 3A/3B preparation and keeps
+OBS-05 as a separate approved, unexecuted timed follow-up. Corrected stale
+host-selection and acceptance wording and restored AB-W-006 to the ledger table.
+Prior history entries remain dated records, not current pending decisions.
+Dashboard deployment/capacity and complete fleet-input equivalence remain
+unproved. No target contact or change to accepted limitations.
+
+## Phase 3A decisions and dashboard qualification scope — November 26, 2026
+
+Aaron accepted current J2 tuning and retained optional OPT-001–007 work in
+FUTURE-OPTIMIZATIONS.md. J1-SVMF qualification and ntpviz.local.theama.co are
+approved design choices. Repository reconciliation records accepted-hash
+comparisons, explicit host inputs, acquisition-policy provenance and the separate
+fresh-activation/watchdog timing contracts. Complete supervisor equivalence and
+actual dashboard capacity remain unproved. The bounded readiness scope is
+prepared, not executable or deployed. No target contact or runtime edits;
+OBS-05, OBS-02/D1–D5 and accepted J2 limitations remain unchanged.
+
+## Phase 3A/3B proposal prepared — November 26, 2026
+
+Reviewed the governing optimization and required private plotting phases after
+J2 acceptance. Proposed retaining accepted tuning, reconciling reusable
+clockmaker inputs, and qualifying J1-SVMF/private ntpviz naming as candidates.
+Resource bounds and refresh cadence await actual-host measurements. The
+[proposal](docs/PHASE3AB-PROPOSAL.md) defines scope, ownership, recovery and
+AB-AC-01–06; readiness owns AB-W-001–005. Decisions and live qualification remain
+pending. No target contact or deployment occurred; OBS-05 and all retained
+acceptance limitations are unchanged.
+
+## J2 Phase 3 accepted — November 26, 2026
+
+Aaron explicitly approved D6/D7 and final J2 Phase 3 acceptance with all retained
+limitations. OBS-09 is accepted with bounded exceptions for unattributed SSH
+resets and master UDP sockets; this does not establish their causes or an
+unconditional errors/network pass. OBS-02/D1–D5 remain unchanged. OBS-05 remains
+open under its approved deferral and separate read-only execution window.
+No target contact or mutation occurred. See the [acceptance record](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/acceptance.md).
+
+## OBS-09 exceptions proposed — November 26, 2026
+
+Retained-evidence review deduplicated three SSH resets and correlated surrounding
+successful captures. Master listener changes were limited to two high IPv4 UDP
+sockets per rich snapshot, without process attribution; node and master TCP
+listeners were unchanged. Proposed D6/D7 preserve those unknowns and all earlier
+limitations while recommending acceptance of the completed observation. Aaron's
+explicit decision is pending. No live contact or replay occurred. See the
+[acceptance disposition](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/acceptance-disposition.md).
+
+## OBS-09 finished and retired — November 26, 2026
+
+All 577 scheduled slots completed across four streams; native timing, fixed-source
+client responses and protected continuity passed. Workstation finish checks and
+Aaron's authenticated dual-stack Webmin confirmation met the boundary. Verified
+export preceded dedicated-key, gateway, unit and operation-root cleanup. Three
+distinct SSH connection-reset entries remain for disposition, with no observed
+collection or NTP-response failure. Final acceptance remains Aaron's; OBS-02/D1–D5
+and other limitations are unchanged. The separate OBS-05 capture is approved and
+awaits its permitted time. See the [finish assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/finish-outcome.md).
 
 ## OBS-05 recurrence capture qualified — November 24, 2026
 

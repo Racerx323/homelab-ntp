@@ -62,8 +62,7 @@
 ## Implementation and evidence
 
 - Prefer native package/service operations and existing helpers. Add orchestration
-  only for a demonstrated requirement. After a second failure attributable to
-  deployment machinery, reassess the design before producing another successor.
+  only for a demonstrated requirement.
 - Derive preflight and execution from the same command/input definitions. Verify
   authentication, executable paths, options, native return-code semantics and
   acceptance predicates before mutation. Unsupported checks are unresolved,

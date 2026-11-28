@@ -1,0 +1,31 @@
+[Unit]
+Description=Bounded private ntpviz render
+
+[Service]
+Type=oneshot
+User=ntpviz
+Group=ntpviz
+ExecStart=/usr/bin/python3 -I -B /opt/ntpviz/recurring.py --config /etc/ntpviz.json
+TimeoutStartSec=15min
+TimeoutStopSec=15
+KillMode=control-group
+MemoryAccounting=yes
+CPUAccounting=yes
+MemoryMax=1G
+CPUQuota=50%
+TasksMax=64
+LimitFSIZE=128M
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/var/lib/ntpviz /var/www/ntpviz /var/lib/ntpviz-status
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=

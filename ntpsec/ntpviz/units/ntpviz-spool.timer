@@ -1,0 +1,7 @@
+[Unit]
+Description=One statistics copy before the bounded ntpviz refresh
+
+[Timer]
+OnActiveSec=59min
+AccuracySec=1s
+Unit=ntpviz-spool.service

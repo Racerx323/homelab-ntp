@@ -407,8 +407,10 @@ Viewable ntpviz plots are mandatory Phase 3B work after the current server is
 complete; they do not block its Phase 3 completion. Retention remains mandatory
 Phase 3 baseline work.
 Generate plots on a separate always-on host and serve a private static dashboard,
-as selected by the operator. The host and dashboard hostname remain undecided
-pending resource and access review. Review matching NTPsec Python modules and
+as selected by the operator. Aaron selected J1-SVMF and
+`ntpviz.local.theama.co`; the bounded V4 trial supplied native measurements and
+was cleaned up. Permanent policy and acceptance remain governed by the
+[Phase 3A/3B proposal](PHASE3AB-PROPOSAL.md) and current readiness. Review matching NTPsec Python modules and
 pinned gnuplot dependencies on the analysis host. Do not install the distro `ntpsec-ntpviz` package into the source-built stack:
 its `python3-ntp` dependency would mix releases. Do not copy ARM binaries/extensions
 to an analysis host of another architecture. Plotting must not create an unreviewed
@@ -1399,6 +1401,11 @@ in readiness/history. This exception does not relax future fleet test criteria,
 authorize another fault, or replace final observation and production acceptance.
 
 ### Phase 3A: evaluate and accept measured optimizations
+
+**November 26 disposition:** Aaron accepted current J2 tuning and deferred
+optional experiments. Detailed proposals are retained in
+[FUTURE-OPTIMIZATIONS.md](FUTURE-OPTIMIZATIONS.md) for future selection.
+Required dashboard work continues in Phase 3B.
 
 Evaluate host, system, NTPsec and GPSD proposals here. Required hardware,
 networking and dependency corrections belong in their existing phases; tuning

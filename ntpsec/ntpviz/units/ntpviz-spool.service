@@ -1,0 +1,30 @@
+[Unit]
+Description=Bounded NTP statistics copy for the ntpviz trial
+
+[Service]
+Type=oneshot
+User=root
+Group=ntpviz-read
+SupplementaryGroups=ntp
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/ntpviz/pipeline.py spool --root /var/log/ntpstats --destination /var/lib/ntpviz-spool
+TimeoutStartSec=120
+TimeoutStopSec=10
+KillMode=control-group
+MemoryMax=256M
+CPUQuota=20%
+TasksMax=16
+LimitFSIZE=70M
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadOnlyPaths=/var/log/ntpstats
+ReadWritePaths=/var/lib/ntpviz-spool
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=

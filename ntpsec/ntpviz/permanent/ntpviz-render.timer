@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly ntpviz render
+
+[Timer]
+OnCalendar=*-*-* *:03:00 UTC
+AccuracySec=1s
+Persistent=false
+Unit=ntpviz-render.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,1 @@
+{"gpsd": ["/usr/local/sbin/gpsd", "-b", "-N", "-n", "-s", "115200", "/dev/serial0", "/dev/pps0"], "ntpd": ["/usr/local/sbin/ntpd", "-n", "-m", "-c", "/etc/ntp.conf", "-u", "ntp:ntp"], "startup_gate": {"acquisition_policy": "wait", "matching_samples_per_source": 5, "timeout_seconds": 30, "units": {"PPS": "NTP2", "TOFF": "NTP0"}}, "uart_device": "/dev/serial0"}
