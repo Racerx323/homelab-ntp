@@ -16,7 +16,7 @@ both hosts explicitly. A disposable second host may qualify the procedure;
 promotion to the existing other production node still requires the plan's
 Phase 3 completion and Phase 3A review. Do not change DNAT or peer configuration.
 
-The implemented platform contract is Debian-family Linux with systemd, native
+The implemented server platform contract is Debian 13 aarch64 Linux with systemd, native
 source builds under `/usr/local`, `/dev/serial0` at 115200 baud and `/dev/pps0`.
 The devices must resolve to root-owned character devices. This is the current
 supported interface, not a claim that every Pi, receiver or Debian release works.
@@ -106,7 +106,7 @@ Record actual observations and failed criteria, not just a final pass flag.
 | Gate | Required evidence / implementation boundary |
 | --- | --- |
 | Automatic activation | Same unrestarted invocation, exact GPSD/NTP credentials, mapped PPS selection, both refclocks reachable, three authenticated/reachable NTS associations with cookies, leap 0, stratum 1, precision limits, clean service/Avahi error journal and local dual-stack replies. Trial remains disabled at boot until external acceptance. |
-| Governing timing criteria | Three consecutive samples at least 30 seconds apart, absolute selected PPS offset at most 5 ms and jitter at most 1 ms. Set these explicitly in the profile; choose and approve the cold-acquisition deadline within the implemented 90–1200-second bound; the independent recovery timer expires after 1800 seconds. Record system and peer measurements. |
+| Governing timing criteria | Three consecutive samples at least 30 seconds apart, absolute selected PPS offset at most 5 ms and jitter at most 1 ms. Set these explicitly in the profile; choose and approve the cold-acquisition deadline within the implemented 90–1800-second bound; the independent recovery activation timer expires after 2700 seconds. Record system and peer measurements. |
 | Additional native checks | Retain the native measurements supporting the checks above. Inspect intended listeners and SHM mapping/access against current platform inputs; successful startup/peer checks do not independently measure physical pulse accuracy. |
 | Independent clients | From approved external IPv4/IPv6 vantage points, verify PPS/stratum-1 responses, administrative queries denied and required mDNS advertisement. Local UDP checks do not establish external ACLs or discovery. Use `clockmaker.py check-client`, which invokes the pinned client library and binds the result to this trial. Never hand-author a passing result. |
 | Recovery | Demonstrate the approved recovery branch below and verify bootstrap state; distinguish bootstrap availability from precision NTP acceptance. Local transaction tests are not native recovery evidence. |
@@ -168,3 +168,9 @@ and fleet monitoring integration remain separate reusable-procedure work; core
 service qualification does not install or accept them. After native qualification,
 map remaining callers before retiring historical wrappers. Evidence deduplication
 or deletion requires a separate retention scope.
+
+The independent client runs on the explicitly named Linux host with Python 3
+and working dual-stack/mDNS paths; it does not need the server's Debian 13/aarch64
+platform. Check actual probe capabilities before activation. The current checker
+is not a native Windows implementation; WSL multicast failure cannot establish
+absence of discovery. Configuration-only recovery retains its 1800-second bound.

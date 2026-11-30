@@ -109,10 +109,11 @@ hardware replacement; a failed HAT is not a working rollback spare.
 ### Shared GPS antenna and maintenance dependency
 
 Both receivers share one GPS Source L1G1A-STD antenna through a Uputronics
-two-output SMA GPS splitter, one receiver per output. Aaron visually confirmed
-that **j1-svntp supplies antenna power** through its GPS board. Preserve that
-power path and the common antenna/splitter connections during the first
-j2-svntp1 rebuild. There is no unused third receiver output.
+three-output SMA GPS splitter. Aaron's November 30 correction identifies J1's
+GPS+RTC HAT as rev6.4 and J2's as rev5.9. J1 connects to DC PASS and powers
+the antenna; J2 connects to one DC BLOCK output. The remaining DC BLOCK output
+is unused and capped. This supersedes the earlier two-output description.
+Preserve this baseline until the separately approved Phase 4 transfer.
 
 The shared antenna, splitter and supplying node are GPS failure dependencies.
 Before any later j1-svntp power-off, define a separately authorized antenna-power
@@ -1703,23 +1704,27 @@ Require completed Phase 3B dashboard acceptance before starting this installatio
 Repeat the Phase 3 controls and Phase 3A review with `10.1.0.50` and
 `fd36:5aa8:6971:1::50`. First prove that rebuilt `j2-svntp1` serves clients
 independently. Complete the shared-antenna power-continuity gate above before
-any primary power-off; DNAT failover does not preserve antenna power. For each
-family with an existing active `j1-svntp` DNAT rule,
-disable that rule and promote the matching `j2-svntp1` standby rule under a
-separately approved UniFi action before taking the primary down; verify one
-active rule per affected family and client traffic through the standby. If
-the current UniFi rules do not support this exact transition, stop and revise
-the controller runbook before the primary outage. The planned Phase 6 final
-policy is **not** a prerequisite for this interim, separately audited primary
-rebuild transition. If no standby DNAT exists and one cannot be prepared, get
-an explicit decision on hard-coded-client outage before taking the primary
-down. After primary acceptance, restore primary-target rules one family at a
-time and verify client traffic.
+any primary power-off; DNAT failover does not preserve antenna power. The confirmed IPv4 topology has one redirect and a restricted same-LAN SNAT
+companion, not a standby redirect rule. Under a separately approved network
+operation, retarget both existing rules from J1 to J2 after antenna/reference
+continuity passes; preserve source/interface scope and verify translated requests
+and replies. Bind partial-save restoration before execution. No automatic failover
+is claimed. IPv6 redirection remains required in Phase 6 before project closeout,
+but is separate from this interim IPv4 handover. After primary acceptance, restore
+both IPv4 targets to J1 under reviewed authority and verify client traffic.
+
+Before J1 shutdown or upgrade, put its 10.1.0.50 host monitor and NTP service
+monitor into scoped Uptime Kuma maintenance using the owning pause procedure.
+Verify the two actual monitor identities and paused state before shutdown; keep
+J2 and unrelated monitoring active. Bind the maintenance end/checkpoint and Aaron's
+restoration responsibility. After cancellation, rebuild or old-card recovery,
+restore the operation's prior monitor states and verify fresh successful host/NTP
+heartbeats. Monitoring suppression is not service-health acceptance.
 
 Preserve the primary's Debian 11 card. Re-run all hardware, package, network,
 GPS/PPS, power, fan, NTP, mail, watchdog, and reboot checks on the primary;
 standby success does not prove primary hardware or boot behavior. If the
-primary rebuild fails, restore its old card while keeping standby DNAT active,
+primary rebuild fails, restore its old card while keeping J2-targeted DNAT/SNAT active,
 then validate old primary service before restoring primary DNAT. Never take
 both nodes down in the same maintenance action.
 
@@ -1749,6 +1754,13 @@ exercise DNS failover, then install the primary DNS node. Query A, AAAA, SRV,
 IPv4 PTR, and IPv6 PTR from both nodes and both DNS VIPs.
 
 ### Phase 6: audit and enforce UniFi policy
+
+November 30 operator-confirmed baseline: only the IPv4 redirect exists; no
+secondary policy or IPv6 redirect is deployed. IPv6 redirection remains an
+explicit project-closeout requirement, not an accepted omission. Prepare it
+through the network owner with verified IPv6 source identities, NTP-server
+exemptions, return-path checks and bounded recovery. The immediate Phase 4
+IPv4 handover uses the existing rule and does not establish Phase 6 acceptance.
 
 1. Reconcile DHCP Option 42 with `10.1.0.50` and `10.1.0.51`.
 2. Place NTP-server allow policy above the Default LAN deny policy.

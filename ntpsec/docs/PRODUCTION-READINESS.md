@@ -1,6 +1,6 @@
 # j2-svntp1 production readiness
 
-Current status reconciled **November 28, 2026** from the completed OBS-09
+Current status reconciled **November 30, 2026** from the completed OBS-09
 observation, finish checks, verified cleanup and subsequent Phase 3A/3B decisions.
 This is retained deployment status, not a fresh target inspection. The [architecture plan](ntp-architecture-deployment-plan-v1.0.md)
 defines requirements, [OPERATIONS](OPERATIONS.md) defines reusable procedure,
@@ -14,33 +14,102 @@ current action and gate status. Historical handoffs at the end are not a work qu
 The errors/network criterion is accepted by explicit exceptions, not an
 unconditional technical pass. Original failed attempts remain historical evidence.
 
-**Current deployment work: Phase 3A/3B.** Aaron accepted current J2 tuning and
+**Current deployment work: Phase 4 preparation.** Aaron accepted current J2 tuning and
 deferred optional experiments to [future optimizations](FUTURE-OPTIMIZATIONS.md).
 J1-SVMF qualification and `ntpviz.local.theama.co` are approved design choices.
 The [V4 bounded trial completed and was cleaned up](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v4/outcome.md)
 on November 27. The permanent V3 operation subsequently failed and was withdrawn.
 
-**Next Phase 3B action:** observe the first acceptance pair after November 28
-**18:03 CST**, then close out the fixed 24-hour interval **November 29 at/after
-17:28:35 CST** in the [ongoing operation](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/outcome.md).
-The interval began November 28 at 17:28:35 CST and requires 24 genuine calendar
-pairs, from November 28 18:00/18:03 through November 29 17:00/17:03. Earlier
-commissioning cycles do not count. Retain all results, final retention/monitoring
-and co-resident checks, browser confirmation and verified staging cleanup.
+**Phase 3B dashboard accepted by Aaron on November 30, 2026**, against the
+[closeout assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/closeout-assessment.md)
+with its late-boundary and existing limitations. The
+[acceptance record](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/acceptance.md)
+binds the reviewed assessment. AB-W-005 and AB-W-013 are resolved.
 
-Aaron approved a bounded continuation after the delayed checkpoint. Five resumed
-calendar pairs, ordinary Munin polling/limits and protected continuity passed.
-The paired DNS transaction passed .54 then .53 with unchanged coupled VIP owner.
-Ordinary-name trusted IPv4/IPv6 checks passed all 57 HTML/PNG objects; Aaron
-confirmed browser access and plot labels. Exact contact config/helper/marker
-publication passed. Ordinary scheduled notifications are enabled; no synthetic
-send occurred. The 24-hour acceptance is running, not accepted. Reboot persistence
-still requires separate maintenance or explicit disposition; no reboot is authorized.
+**Next action:** complete the remaining inputs in the [J1 shutdown/rebuild review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-rebuild-preparation-20261130-v2/review.md):
+replacement image/provisioning record, Kuma configuration/readback binding,
+J1 profiles and fleet-owned commissioning inputs, and calendar start. Aaron
+selected replacement hostname `J2-SVNTP`, login `ama`, DHCP first boot and the
+existing SSH public key; he supplies the DHCP address. The four-hour attended
+window is approved. Preserve legacy `j1-svntp` on the old recovery card.
+The new card is not imaged. Aaron identifies host monitor 14 and NTP monitor 3,
+both UP, and approved 30-minute post-convergence stability plus a separate
+48-hour J1 final observation. The draft binds verified two-monitor pause before shutdown, partial-pause
+restoration and old-card recovery. It is review-only, not execution-sealed; no
+monitor pause, target contact, imaging or shutdown occurred during preparation.
 
-All explicit primes and the initial manual render are consumed. Timers run on
-the targets; the workstation need not remain connected. AB-W-013 stays open
-through closeout/final acceptance. No package, reboot, NTP or source-permission
-change; accepted J2 limitations remain unchanged.
+The [V3 handover completed November 30](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-handover-20261130-v3/outcome.md)
+and is consumed. Aaron confirmed J2 on DC PASS, J1 on DC BLOCK and unused port
+capped, with approximately one minute interruption. Three fresh PPS/dual-stack
+sets passed before the paired NAT change to .51. Controlled Volumio translation
+and reverse reply passed. The full 15-minute capture observed two successful
+10.1.3.1 exchanges through J2, with no drops or observed bypass. Final API/native
+policy, protected hashes and all host boot identities passed. J1 remains running
+and Kuma active. Live rollback was not exercised; existing limitations remain.
+
+The [baseline inspection](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-nat-baseline-20261130-v1/outcome.md)
+remains consumed/partial: gateway export passed; the original collector counted
+35 pairs and stopped before ordering reads. The later focused follow-up supplied
+the missing inputs; the completed correction resolves P4-W-009. Preserve these
+consumed records without replay.
+
+The [reply-source observation completed](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-reply-source-20261130-v1/outcome.md)
+on November 30 at 12:56:07 p.m. CST. It establishes same-LAN return traffic
+bypassing reverse translation for Volumio. The operation is consumed, with no
+staging/cleanup or NAT change. The proposal includes UDP-only refinement,
+removal of client 10.1.3.1 from the server exemption, exact-state rollback and
+subsequent paired handover, now completed above. IPv6 redirection and other accepted limitations remain unchanged.
+
+[V2 stopped at admission](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-path-inspection-20261130-v2/outcome.md):
+J1 has no tcpdump. No setup, capture or controlled query occurred; no cleanup is
+needed. V2 is consumed. J1's direct eth0 route to Volumio supports but does not
+prove the return-path hypothesis. P4-W-008 preserves this earlier measurement gap, subsequently resolved by the
+reply-source observation above.
+
+The [consumed capture](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-path-inspection-20261130-v1/outcome.md)
+proves forward translation for ordinary Volumio traffic, not reply delivery.
+The planned query never ran. P4-W-008 records the combined procedure reassessment;
+no NAT change, repeat capture or new query is authorized by this preparation.
+
+The [combined transfer operation stopped at admission](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-network-20261130-v1/outcome.md)
+and remains consumed. Its supplied flow view lacks translation details; zero
+received packets do not establish a NAT fault. No cable/policy/service change or
+shutdown occurred. Do not replay it. IPv6 redirection and separate master
+persistence remain open.
+
+[V2 inspection completed November 30](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v2/outcome.md)
+with all three captures consumed. J1 ama key/sudo access worked; J1 is Debian11
+on microSD with IPv4 only and legacy active/exited timeservice. J2 PPS health and
+J1-SVMF fixed-source dual-stack NTP responses passed. These results establish
+current inputs, not power continuity or rebuild acceptance. No target mutation
+or further execution is authorized. Preserve V1's wrong-account failure.
+The separate AB-W-022 persistence check remains due at Aaron's next approved
+J1-SVMF maintenance reboot.
+
+The original November 28 17:28:35–November 29 17:28:35 CST interval passed all
+24 genuine calendar pairs. Maximum render duration was 21.732 seconds and
+recorded peak memory 234.64 MiB. No observation replay occurred.
+
+November 30 closeout checks passed protected hashes/boot continuity, existing
+services, five native Munin limit states, current retention, paired DNS/VIP
+answers and all 55 current HTML/PNG objects over trusted ordinary-name IPv4/IPv6.
+Aaron confirmed current browser reports and plots. These boundary checks are
+late; they are not backdated to the November 29 endpoint. A stale commissioning
+plot-list check returned 404 for an obsolete peer image; current pages do not
+link it, and all current references passed. No target repair occurred.
+
+Under Aaron's two-hour closeout continuation, unique receipts were exported and
+verified before owned staging/build copies were removed. Permanent service/key/
+timers remain active. Compact protected publication/contact recovery records and
+helpers remain on both hosts, alongside separate DNS and boot backups; ownership,
+exact retained paths and retirement conditions are in the assessment. No private
+key was exported. No build, manual render, restart or test notification occurred.
+
+Aaron accepted reboot-persistence deferral to the next separately approved
+J1-SVMF maintenance reboot, when he will verify timer startup and a genuine
+scheduled pair (AB-W-022). Contact activation is not downstream-delivery proof.
+All prior J2 limitations remain unchanged. Final dashboard acceptance is recorded;
+reboot persistence remains deferred, not technically demonstrated.
 
 [V5 remains consumed and verified withdrawn](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261127-v5/outcome.md).
 Native resource admission/collection and earlier renders passed; the first genuine
@@ -59,8 +128,7 @@ Its controller omitted the publication-record parent and introduced an invalid
 gpsd.service requirement. The new procedure forbids assembling substitute loops
 or service predicates at execution; use the named sealed blocks and existing
 helpers. Local file tests do not establish account creation on a target, native
-capacity, DNS/contact activation or permanent acceptance. V5 native admission passed; permanent acceptance
-remains pending. AB-W-018's timer qualification and all J2 limitations remain.
+capacity, DNS/contact activation or permanent acceptance. V5 native admission passed; its later failure remains historical. Permanent acceptance was recorded November 30. AB-W-018's timer qualification and all J2 limitations remain.
 [V3 failed after restoration rehearsal and was withdrawn](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261127-v3/outcome.md).
 The genuine 16:00/16:03 CST pair passed; rejection and backward/forward restoration
 reproduced exact pages and plots over both families. Starting only the render
@@ -103,8 +171,8 @@ configuration, service and resource facts are revalidated at deployment admissio
 Exact file publication/restoration and locked contact config/helper/marker
 binding are locally qualified. V3 admitted the paired baseline but never reached
 the DNS write gate. Any successor must revalidate current admission and write gates.
-Do not replay V4 or the consumed inspections. AB-W-013 remains open for live
-permanent-service acceptance.
+Do not replay V4 or the consumed inspections. Permanent-service acceptance is
+recorded under AB-W-013; prior preparation checkpoints below are historical.
 
 Native build and actual pre-workload resource checks passed. The benchmark and
 single scheduled refresh completed in 16.393/16.606 seconds, peaking at
@@ -283,7 +351,7 @@ remain pending wherever not established below.
 | OBS-08 | Ordinary-load thermal/undervoltage and recorded fan/control evidence accepted November 26 with retained telemetry/power limits | Continue ordinary health review; measured port reserve and absent RPM remain unproved | 577 samples, 42.842–47.712 C, no throttle flags; watchdog prerequisite remains satisfied with its prior exception |
 | OBS-09 | November 24–26 window completed; Aaron accepted November 26 with D6/D7 and retained limitations | Ordinary weekly/post-maintenance review; investigate relevant recurrence under applicable authority, no replay | All 577 slots per stream, finish boundaries, verified export and cleanup; [acceptance record](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/acceptance.md) |
 | OBS-10 | RTC set/readback and warm-boot initialization accepted; power-loss retention untested | Separate operator decision and approved recoverable power-loss window | Battery-retention result or explicit untested disposition; never infer it from the accepted warm reboot |
-| OBS-11 | Phase 3B dashboard: J1-SVMF qualification and ntpviz.local.theama.co approved November 26; native suitability unproved | After j2 Phase 3 completion, before next-server installation | Host sizing and private dashboard acceptance, then refresh/staleness/failure monitoring under the statistics policy |
+| OBS-11 | Permanent dashboard accepted November 30 with retained late-boundary limitations | Before next-server installation: satisfied | Reboot persistence remains deferred to Aaron at next separately approved master maintenance (AB-W-022) |
 | OBS-12 | Webmin idle temp capacity inspected; large upload/backup suitability unassessed | Before enabling/using large workloads | Workload-specific disk/RAM assessment; retain current configuration until a separate change is reviewed |
 
 Update this table after every relevant operation, including a quiet or failed
@@ -307,61 +375,72 @@ next preparation step.
 | AB-W-002 | Resolved | November 26: Aaron accepts current tuning; optional work retained in [future optimizations](FUTURE-OPTIMIZATIONS.md). J1-SVMF qualification and ntpviz.local.theama.co approved; capacity/deployment not accepted. |
 | AB-W-003 | Resolved | [Input reconciliation](FLEET-INPUT-RECONCILIATION.md): accepted config recovered with matching hash; supervisor difference is AST-equivalent validator extraction; other compared inputs match. J2-specific values remain explicit. No runtime edits or second-host acceptance. AB-AC-01. |
 | AB-W-004 | Resolved | Both bounded native captures completed November 26; [assessed outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-readiness-20261126-v1/outcome.md). Platform, dependencies, resource snapshots, routes and access-policy inputs established; no plotting capacity or deployment acceptance. |
-| AB-W-005 | In progress | V4 native trial completed and cleaned: real rendering/resource admission, restricted collection, private dual-stack publication, refresh and restoration passed. Permanent policy now prepared in [P1–P6](PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27); decisions, implementation and remaining acceptance are AB-W-011–013. No permanent deployment authorized. AB-AC-02–06. |
+| AB-W-005 | Resolved | Native V4 trial and permanent deployment/24-hour closeout completed. Aaron accepted the dashboard November 30 with retained limitations (AB-W-013); reboot persistence remains explicitly deferred under AB-W-022. AB-AC-02–06. |
 | AB-W-007 | Resolved | Spool access regression: retained root:root 0640 protostats is unreadable to the former ntp identity. Candidate local root owner plus ntp supplementary group, empty capabilities and read-only source mount preserves source permissions and the unprivileged SSH reader. November 27 local native DAC/read-only-mount tests pass for mixed-owner reads, denied source writes/reader access and failed-refresh preservation; focused hardlink rejection passes; actual systemd confinement remains successor admission. The later approved successor exposed omitted active-alias compatibility, tracked under AB-W-008; these local access results alone do not establish target readiness. AB-AC-04/06. |
 | AB-W-008 | Resolved | [Combined input reassessment](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-input-contract-20261127-v1/outcome.md): mixed-owner reads plus verified active aliases, pinned directory/dated identity, append/rotation/truncation/path boundaries locally qualified with 15 focused tests and native combined fixture. Retain both design failures and snapshot limitations. Native admission/capacity remain AB-W-005; no seal or target action in this correction. AB-AC-04/06. |
 | AB-W-009 | Resolved | V2 imposed a 60-second wait on blocking systemd-run despite the 45-minute build bound. Question: can submission complete independently and preserve evidence on failure without shortening compilation? Repository build-launch.py now uses no-block/remain-after-exit, exclusive receipts and file-backed output. Seventeen focused tests and native local user-systemd success/exit-7/timeout/cleanup checks pass. Runbook requires retained native completion and release verification before dependent work; source/target differences remain explicit. [Qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-build-control-20261127-v1/outcome.md). V3 subsequently passed native nonblocking launch and retained completion on master; its separate resource failure is AB-W-010. AB-AC-06. |
 | AB-W-010 | Resolved | Approved master boot correction completed November 27 with one reboot; root/system.slice memory controller and both native DynamicUser resource-admission probes passed. Protected boot backup retained; owned staging/probes cleaned. Kernel/root/firmware, co-resident services and dual-stack Munin checks passed; operator access confirmed. This closes resource prerequisite only; workload capacity remains AB-W-005. No trial replay or new execution authorized. |
-| AB-W-006 | Open | Fresh activation allows at most 20 minutes versus watchdog’s separate 30-minute convergence contract. Resolve appropriate fresh-host budget and independent recovery timing before its trial; no silent contract change. |
+| AB-W-006 | Resolved | Approved 30-minute convergence/45-minute activation recovery implemented and locally qualified under P4-W-003; native J1 trial remains P4-W-004. |
 | AB-W-011 | Resolved | Aaron approved permanent P1–P6 and repository-only implementation November 27: hourly cadence; count/size retention and 2 GiB combined budget; independent alert thresholds; 24-hour acceptance. Aaron selected a permanent non-expiring restricted key without scheduled renewal; preserve revocation and access restrictions. Policy decision recorded from V4; repository implementation authorized, live deployment remains separately authorized. |
 | AB-W-012 | Resolved | Following policy approval, replace trial-only expiry/start counters with recurring per-run continuity, bounded pruning/budget handling, status and credential lifecycle; qualify installer/recovery using current sources and retained native facts. Recurring code, permanent units, status reader and owner DNS/IPAM candidates are being qualified. Existing Munin contact hashes must be rebound atomically with its exact helper/config delta; no consumed installer reuse. Full NTP offline suite passed outside the sandbox; its earlier sandbox /home ownership rejection is retained as an environment failure. [Local qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-implementation-20261127-v1/outcome.md) passed forty focused pipeline/lifecycle/monitoring tests, native unit syntax, Munin scaffold and repository pre-commit. Exact file publication/restoration and locked contact-set rollback now pass local tests. The coordinated draft binds their inputs; the paired DNS baseline is now reconciled (AB-W-014); the coordinated native runbook and exact owner inputs are now sealed in ntpviz-permanent-20261127-v1. Local qualification and the concrete digest-bound execution review complete preparation; no live acceptance is implied. AB-AC-03/04/06. |
-| AB-W-013 | Open — 24-hour acceptance running | November 28 successor passed native scheduling, rejection/restoration/resume, paired DNS, ordinary-name dual-stack pages, operator browser acceptance and contact publication. Fixed interval November 28 17:28:35–November 29 17:28:35 CST requires 24 pairs; final retention/monitoring/continuity, staging cleanup, dashboard acceptance and persistence disposition remain open. Prior consumed failures remain preserved. AB-AC-02–06. |
+| AB-W-013 | Resolved | Aaron approved final dashboard acceptance November 30 against the digest-bound closeout assessment: 24 original scheduled pairs, native checks and verified cleanup. Late November 30 boundary checks do not establish the exact November 29 endpoint; all existing limitations remain accepted. Reboot persistence remains deferred to Aaron under AB-W-022. Prior failures are preserved. AB-AC-02–06. |
 | AB-W-014 | Resolved | Aaron corrected the retired Kuma Webmin alias assumption. The November 27 approved paired inspection verified identical zones without that alias or ntpviz, 32 NXDOMAIN answers, native validation, healthy sampled services and coherent four-VIP ownership. Both captures are consumed. The DNS draft now uses observed bytes and adds only the two ntpviz records; publication/recovery preserve the retired alias's absence. Live deployment revalidation remains mandatory. |
 | AB-W-015 | Resolved | V1 admission found the sealed contact marker used an archive digest for `worker_sha256`; live bytes match the accepted canonical worker specification. Bind observed bytes, distinguish archive/specification provenance and qualify the comparison before a successor. No target mutation or DNS contact occurred; V1 is consumed. V2 now binds the observed marker, distinguishes specification/archive identity, and passes retained-byte rejection/publication/restoration qualification plus nine focused tests. Current executable snapshots are unchanged; V2 is sealed, unexecuted and requires fresh approval. Live acceptance remains AB-W-013. AB-AC-04/06. |
 | AB-W-016 | Resolved | V2 controller preserved build-directory mode 0700 while changing release ownership to root; unprivileged version verification failed with EACCES before key generation. Define explicit readable directory/file/native-extension modes, qualify access as the service account and root ownership/no group-other writes, then seal a successor. One native build passed; verified withdrawal and existing-service continuity completed. No render/timer/site/contact/DNS mutation occurred. Exact native publication commands now set root:root directories 0755/files 0644. Four local tests using the retained 17-file release reproduced denial and proved unprivileged reads, denied writes, exact ownership/modes and preserved bytes. V3 native ARM version/access acceptance passed with all 17 release file digests unchanged and denied service-account writes. V3 then withdrew that release after the separate scheduling failure; successful native access evidence remains valid. Broader acceptance remains AB-W-013. AB-AC-02/06. |
 | AB-W-017 | Resolved | V3 controller measurements required an unnecessary explicit HTML start tag and used an implicit Munin host list. Retained root HTML doctype/body and explicit native host config/fetch resolved these measurement predicates without repeating publication, render or restart. Private dual-stack checks and existing CPU/transport plugin responses passed. Withdrawal also required interpreting the native SSH advertised-method list and empty unit-list return code; retained observations resolved these without repeated mutation. Preserve failed measurement checks; the distinct timer/freshness workload failure is AB-W-018. AB-AC-03/05. |
-| AB-W-018 | Locally qualified; native limit retained | V3's immediate resume rejected stale input and remains consumed. Local native timer qualification passed stale rejection, exact restore, one fresh prime, resume and two calendar pairs. It did not reproduce the target's immediate trigger. The proposed runbook now supports immediate activation with a verified fresh spool; retains the 600-second cutoff and counts only genuine hourly cycles. Bind this additional commissioning prime in a successor; no retry or live authority. AB-AC-02/04/06. |
-| AB-W-019 | Resolved | Whole-procedure local qualification now includes the exact runbook publication block, exclusive claim/partial-failure behavior and retained timeservice supervision; AB-W-020 closes the V4 command-assembly gap. Earlier local component qualification was insufficient and V4 remains preserved. Named sealed blocks replace improvised publication loops and service predicates. DNS/contact/browser and 24-hour native acceptance remain open under AB-W-013; V5 is now consumed and withdrawn; AB-W-021 records the new native failure. AB-AC-02–06. |
+| AB-W-018 | Resolved | V3's immediate resume rejected stale input and remains consumed. Local native timer qualification passed stale rejection, exact restore, one fresh prime, resume and two calendar pairs. It did not reproduce the target's immediate trigger. The proposed runbook now supports immediate activation with a verified fresh spool; retains the 600-second cutoff and counts only genuine hourly cycles. November 28 resumed calendar pairs and restoration passed; November 30 acceptance closes the operational gap. Original V3 failure remains preserved. AB-AC-02/04/06. |
+| AB-W-019 | Resolved | Whole-procedure local qualification now includes the exact runbook publication block, exclusive claim/partial-failure behavior and retained timeservice supervision; AB-W-020 closes the V4 command-assembly gap. Earlier local component qualification was insufficient and V4 remains preserved. Named sealed blocks replace improvised publication loops and service predicates. DNS/contact/browser and 24-hour native acceptance passed under AB-W-013; V5 is now consumed and withdrawn; AB-W-021 records the new native failure. AB-AC-02–06. |
 | AB-W-020 | Resolved | Exact named publication block tested with both hosts' full manifest rows: preflight, exclusive private parent, publish and reverse restoration. Original missing-parent denial reproduced; partial claim cannot replay and restoration rejects foreign drift. Shared supervision predicate accepts retained GPSD/ntpd cgroups under timeservice and rejects missing/wrong-owner processes. V5 subsequently passed native bootstrap and exact file publication on both hosts. V4 remains consumed/withdrawn; later acceptance remains AB-W-013. AB-AC-02–06. |
-| AB-W-021 | Locally resolved | Complete bounded accounting and actual pipeline/restoration/prune transitions qualified; exhausted scans preserve last-good and partial child evidence. Retained native timer definitions pass; DNS/contact owner paths and complete closeout predicates qualified together. Native resume/activation/24-hour acceptance remain AB-W-013. No new seal or live authority. AB-AC-02/04/06. |
+| AB-W-021 | Resolved | Complete bounded accounting and actual pipeline/restoration/prune transitions qualified; exhausted scans preserve last-good and partial child evidence. Retained native timer definitions pass; DNS/contact owner paths and complete closeout predicates qualified together. Native resume, activation and 24-hour acceptance passed under AB-W-013 on the November 28 operation, accepted November 30. No new seal or live authority. AB-AC-02/04/06. |
+| AB-W-022 | Deferred | Aaron approved November 30: verify permanent ntpviz timer startup and a genuine scheduled node/master pair at the next separately approved J1-SVMF maintenance reboot. Owner: Aaron; due at that maintenance event, not silently closed by installed enablement. Follow-up stays in this readiness ledger. No reboot authorized now. AB-AC-06. |
 
 [Reusable pipeline and runbook](../ntpviz/README.md) define the finite trial.
 The local checks establish implementation behavior, not J1-SVMF capacity or live
 acceptance. Both task workspaces (`ntpviz-qualification-20261126` and
 `ntpviz-native-20261126`) are retired after retained-artifact verification.
 
+## Phase 4 work ledger
+
+The [Phase 4 proposal](PHASE4-PROPOSAL.md) owns scope and P4-AC criteria;
+this table owns work status. Architecture requirements, reusable OPERATIONS and
+FLEET-QUALIFICATION, and historical results retain their existing roles.
+
+| ID | State | Action and closure condition |
+| --- | --- | --- |
+| P4-W-001 | Resolved | November 30 V2 J1/J2/master inspection completed; all roles consumed, stable boot per capture, no mutation. J1 ama access works; IPv4-only Debian11 legacy layout recorded. J2 PPS and fixed-source dual-stack clients pass. Missing receiver/unit details remain rebuild inputs under P4-W-004; physical/NAT gaps remain P4-W-002/004. P4-AC-01–03. |
+| P4-W-002 | Resolved | November 30 V3 antenna/J2 handover completed. J1 rev6.4 now on DC BLOCK, J2 rev5.9 on DC PASS, unused port capped; operator reports about one minute interruption. Three fresh PPS/dual-stack sets, paired NAT retarget to .51, Volumio correlation and two ordinary appliance exchanges passed. Exact cable times unavailable; live reversal not exercised. J1 remains running. New 128 GB card, retained Debian 11 card and KVM recovery remain inputs to P4-W-004/010. P4-AC-01/04. |
+| P4-W-003 | Resolved | Shared 1800-second convergence ceiling and 2700-second activation recovery; configuration-only recovery retains 1800 seconds. Timer uses the recorded deadline, not a fresh duration. Local boundaries, abandoned-trial recovery and commit margin pass; native J1 acceptance remains unproved. P4-AC-03/04. |
+| P4-W-004 | In progress | J1 shutdown/rebuild review prepared November 30 using completed .51 handover. Bind exact image/provisioning record, authenticated artifacts, fresh host/configuration/service profiles and fleet-owned commissioning/reboot inputs before executable sealing. Existing foundation application tasks are not a generic J1 installer. Keep old card intact, NAT/antenna on J2, and use clockmaker with fresh current-run records. Aaron approved 30-minute stability and 48-hour J1 observation; four-hour attended window approved, calendar start unset; native recovery/reboot unproved. P4-AC-02–06. |
+| P4-W-005 | Resolved | Independent client no longer uses server Debian 13/aarch64 admission. It requires the named Linux host and the bound checker, observed source addresses, nonce and fresh results. Local contract tests pass; actual dual-stack/mDNS reachability remains an inspection input. P4-AC-03. |
+| P4-W-006 | Deferred | Codebase Memory was stale because this parent-workspace session did not own the repository watch; refreshed November 30 and verified source coverage. Installed 0.12.1 supports only session-root watches despite auto_watch/watcher_enabled being true. Aaron chose stable CBM plus explicit refreshes until a supporting release. At the next CBM update, qualify multi-repository watch ownership before enabling it; agent maintains freshness meanwhile. |
+| P4-W-007 | Open | Network-owner Phase 6 follow-up: Aaron confirms IPv6 redirection is absent and required before project closeout. Prepare and separately authorize IPv6 source/target policy, server exemptions, recovery and real redirected-client verification. Immediate J1 IPv4 handover remains separate. Aaron dispositions 10.1.3.1 as a client: retain redirect membership, remove the server-list exception in the reviewed network correction, and verify effective upstream denial plus J1/J2 upstream continuity. IPv4 exemption removal and observed redirected traffic passed under P4-W-009; IPv6 implementation remains pending. |
+
+| P4-W-008 | Resolved | Reassessed transfer measurement failures together: UI lacked translated tuples; broad capture admitted repeated appliance traffic; client Python invocation was not ready. V1 proves ordinary forward DNAT; reply path remains unresolved and no controlled query ran. V2 stages/verifies the complete query before capture, narrows to Volumio and adds J1 route/packet evidence. Local setup/cleanup and collision checks pass; retained 128-record predicate selects six Volumio records, excludes 122 appliance records; three probe cases pass. V2 consumed after native admission found J1 tcpdump unavailable; no setup/capture/query or cleanup. Direct J1-to-Volumio route observed, but no reply evidence. Volumio inspection consumed: login-path tcpdump missing, sudo requires password; no capture/query/install. Reply-source query now locally qualified with four contract cases and a real alternate-loopback-sender test; exact direct-SSH/compile readiness and gateway coordination reviewed. Observation completed with matching reply from J1 actual address and gateway UNREPLIED state; same-LAN asymmetric return established for Volumio. No privileged Volumio operation or staging. Operator passwordless-sudo update is retained separately. Measurement closure is met; network repair remains P4-W-009, with no live repair authority. P4-AC-06. |
+
+| P4-W-009 | Resolved | November 30 J1-first correction completed against the captured persistent baseline: exact SNAT companion, UDP-only existing redirect and removal of client 10.1.3.1 from server exemption. Two Volumio nonce/reply-source/conntrack checks and 48 ordinary client exchanges across 15 minutes passed; zero observed bypass, KoD or kernel drops. Final API/native semantics and J1 health passed. Original all-zone baseline failure is preserved. Comparison sequencing deviation is recorded: probe1 launched before generated comments/hash-seed differences were reconciled; protected semantics were subsequently verified before further mutations. Live rollback was not exercised. Consumed operation; no replay. Later J2 handover remains P4-W-002/004; IPv6 P4-W-007 remains separate. P4-AC-06. |
+
+| P4-W-010 | In progress | Shutdown/rebuild draft binds exact J1 host/NTP monitor IDs, endpoint/type and prior-state capture; sequential pause with independent reload/readback before shutdown; partial-pause cancellation restoration; prior-state resume and fresh successful heartbeats after rebuild/fallback. Aaron reports host ID 14 (Host: j1-svntp) and NTP ID 3, both UP; exact endpoint/type, polling interval and active/paused readback remain admission inputs. Four-hour window approved (hour three forward cutoff); start unset. Retain hourly checkpoints. Keep J2 and unrelated monitoring active. No monitor paused. P4-AC-05. |
+
+| P4-W-011 | Resolved | Existing network publication helper qualified for the exact two-address handover and repaired-baseline inverse. Both forward/inverse response-loss states, no replay, protected drift, exact/late deadline and partial evidence pass; 18 tests pass with local and complete retained inputs. Pre-commit/CI coverage added. V3 native paired handover and readbacks completed November 30 under P4-W-002; conditional live rollback was not exercised. The operation is consumed. P4-AC-01/06. |
+
 ## Separate rollout and reproducibility work
 
 - **Phase 3A:** current J2 tuning accepted; optional experiments deferred to
-  [future optimizations](FUTURE-OPTIMIZATIONS.md). Finish reusable-input
-  reconciliation before copying the configuration to the primary.
-- **Phase 3B required ntpviz dashboard:** qualify selected J1-SVMF and approved
-  `ntpviz.local.theama.co`, measure resource needs, and deploy/accept
-  private plots under the governing statistics section. This remains mandatory
-  before the next NTPsec server installation, but does not block j2 Phase 3 completion.
-- **Fresh installation:** the repository-only `clockmaker.py` lifecycle and
-  [second-host qualification procedure](FLEET-QUALIFICATION.md) are implemented
-  and locally qualified without historical pilot evidence as an install input.
-  Native second-host build, service, recovery and reboot acceptance remain
-  unproved. J2 acceptance is now recorded; Phase 3A/3B and target-specific
-  authorization still govern the next installation. Do not reopen the
-  implemented fresh-install path as though it were still missing.
-- **Phase 4 primary rebuild:** first close standby and Phase 3B dashboard gates, then separately
-  establish shared-antenna power continuity and any required interim DNAT
-  transition. The primary supplies antenna power; successful standby NTP tests
-  do not authorize primary shutdown or prove that dependency is removed.
-- **Phase 5 unicast DNS:** A/AAAA/PTR/SRV deployment and queries through both DNS
-  nodes/VIPs remain separate. The accepted October 21 change establishes standby A/AAAA and IPv4/IPv6 PTR
-  answers through both nodes/VIPs. The remaining primary and SRV requirements
-  are still separate; this scoped acceptance does not close all Phase 5 DNS. mDNS acceptance does not
-  substitute for these records.
-- **Phases 6–8:** finish UniFi DHCP/allow/deny/DNAT policy and traffic tests,
-  both-node inventory, remaining end-to-end acceptance and final observation.
-  Do not bring all later rollout work into the next leap-maintenance stage.
+  [future optimizations](FUTURE-OPTIMIZATIONS.md). AB-W-003 reusable-input
+  reconciliation is complete; do not copy J2-specific hardware/address values.
+- **Phase 3B:** permanent dashboard accepted November 30 with retained
+  limitations. Master reboot persistence is separately deferred under AB-W-022.
+- **Phase 4:** the [readiness/rebuild proposal](PHASE4-PROPOSAL.md) is prepared.
+  Native second-host build, recovery and reboot acceptance remain unproved.
+  Shared antenna power and interim DNAT continuity must precede primary outage.
+- **Phase 5:** remaining primary/SRV DNS requirements stay separate; accepted
+  standby A/AAAA/PTR deployment does not close the whole phase.
+- **Phases 6–8:** remaining network policy, both-node inventory, end-to-end
+  acceptance and final observation follow their governing plan requirements.
 
-No installation, timer activation, mail delivery, poller probe, watchdog test,
-power interruption, DNS change or primary-node operation is authorized by this
-review. Each live stage requires its scoped, sealed execution approval.
+No live operation is authorized by this preparation. Each target/owner scope
+requires its applicable execution approval; accepted earlier operations cannot
+be replayed.
 
 ## Historical handoff notes — superseded
 

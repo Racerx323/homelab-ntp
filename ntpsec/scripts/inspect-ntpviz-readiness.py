@@ -180,7 +180,7 @@ def main():
     parser.add_argument('phase', choices=('check', 'execute'))
     parser.add_argument('--bundle', type=Path, required=True)
     parser.add_argument('--sha256', required=True)
-    parser.add_argument('--role', choices=('node', 'master'), required=True)
+    parser.add_argument('--role', choices=('node', 'master', 'peer'), required=True)
     a = parser.parse_args()
     if a.phase == 'check':
         check(a.bundle, a.sha256, a.role)

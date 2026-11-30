@@ -76,7 +76,7 @@ profile; replace the example identity, addresses, hashes and health criteria wit
 reviewed host inputs, including observed credentials (real, effective, saved and
 filesystem IDs). `peers` must contain the two mapped SHM names and three NTS
 association names. Declare the independent client hostname and source addresses.
-Health bounds are 90–1200 seconds, at least three samples at least 30 seconds
+Health bounds are 90–1800 seconds, at least three samples at least 30 seconds
 apart, offset at most 5 ms and jitter at most 1 ms.
 
 ```json
@@ -144,7 +144,7 @@ operator channel; a digest binds the record, not an independent cryptographic
 attestation of who ran it. Do not hand-author an acceptance result.
 
 On the target, within 120 seconds of the client measurement and before the
-30-minute trial deadline, with at least five minutes remaining for commit/recovery:
+45-minute activation deadline, with at least five minutes remaining for commit/recovery:
 
 ```text
 clockmaker.py accept-service --input JOURNAL/recovery.json --sha256 PLAN_SHA --client-result RESULT --client-result-sha256 RESULT_SHA
@@ -156,7 +156,7 @@ and enables timeservice. It writes `active_enabled` before cancelling the timer;
 a racing timer cannot undo that committed state. This is bounded acceptance,
 not proof of reboot persistence, independent UTC accuracy or sustained stability.
 
-The 1800-second transient systemd timer runs a protected current-run copy of the
+The 2700-second activation transient systemd timer runs a protected current-run copy of the
 recovery code independently of the SSH/controller process. It also protects
 configuration application until that phase completes. It survives controller
 exit/SIGKILL, but not reboot or power loss. Recovery serializes against controller
@@ -255,3 +255,9 @@ prepared locally; native execution remains unapproved.
 [operations](docs/OPERATIONS.md), and [current readiness](docs/PRODUCTION-READINESS.md)
 retain their distinct roles. Existing OBS-02 acceptance and D1–D5 limitations,
 other accepted outcomes and remaining production gates are unchanged.
+
+The independent client runs on the explicitly named Linux host with Python 3
+and working dual-stack/mDNS paths; it does not need the server's Debian 13/aarch64
+platform. Check actual probe capabilities before activation. The current checker
+is not a native Windows implementation; WSL multicast failure cannot establish
+absence of discovery. Configuration-only recovery retains its 1800-second bound.

@@ -1,12 +1,11 @@
 # Separate-host ntpviz pipeline
 
-V4 completed a bounded native J1-SVMF trial and removed its temporary installation.
-This does not deploy a permanent dashboard. The [permanent-service proposal](../docs/PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27)
-records approved P1–P6 policies and remaining live acceptance; the two-start
-trial helpers must not simply be enabled as a permanent service.
-[Phase 3B](../docs/PHASE3AB-PROPOSAL.md) defines acceptance; the
-[readiness ledger](../docs/PRODUCTION-READINESS.md#phase-3a3b-work-ledger)
-owns remaining deployment work.
+The permanent J1-SVMF dashboard was accepted November 30 with retained late
+boundary-check and existing limitations. Use [PERMANENT.md](PERMANENT.md) for
+its recurring lifecycle. [Readiness](../docs/PRODUCTION-READINESS.md) owns current
+status, including Aaron's deferred reboot-persistence check. Earlier bounded
+trial helpers below are provenance and qualification tools, not the permanent
+service's deployment instructions.
 
 `build.py` builds the pinned NTPsec 1.2.5 release with the destination's Python
 and compiler. It stages upstream installation privately, then retains only
@@ -23,8 +22,7 @@ reissued.
 Debian 12 build prerequisites used in local qualification: netbase,
 build-essential, bison, pkg-config, python3-dev and libssl-dev. Plotting requires
 gnuplot-nox and fonts-liberation. A minimal image without netbase failed two
-upstream service-name lookup tests; adding the database resolved them. Native
-package resolution/installation remains part of the future approved operation.
+upstream service-name lookup tests; adding the database resolved them. Future installations still require native package resolution and authorization.
 The release is specific to its Python ABI and architecture; never copy the local
 qualification binary to J1-SVMF.
 

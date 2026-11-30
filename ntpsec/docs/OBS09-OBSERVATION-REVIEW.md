@@ -7,12 +7,15 @@ it does not install, configure, restart or repair production services.
 
 ## Current checkpoint
 
-The November 9 operation is consumed and incomplete: it stopped at
-12:38:48 p.m. CST on a changed client IPv6 source after six recorded slots.
-Its [terminal record](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-observation-20261109-v1-run/terminal.json)
-and partial captures remain intact. Aaron reported a workstation reboot and
-selected J1-SVMF for the successor on November 24. No successor is executable
-or approved yet. Final acceptance remains pending.
+The master-hosted November 24–26 window completed all 577 slots and was
+accepted by Aaron on November 26 with D6/D7 and retained limitations. See
+[readiness](PRODUCTION-READINESS.md). The November 9 attempt remains consumed
+and incomplete after a workstation reboot changed its IPv6 source.
+
+The controller procedure below describes the earlier workstation-hosted variant.
+It is retained for provenance, not an instruction to replay it. The accepted
+master-hosted operation used separate workstation boundary checks. New J1 work
+needs its own approved inputs and observation contract.
 
 Aaron accepted two bounded entry limitations: reported USW-Pro-48-POE/600 W/PoE+
 facts plus ordinary-load hardware health, without measured per-port reserve; and

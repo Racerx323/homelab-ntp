@@ -29,6 +29,9 @@ def load(path):
 c = load(Path(__file__).with_name('clockmaker.py'))
 UNIT = 'timeservice.service'
 BOOTSTRAP = 'systemd-timesyncd.service'
+CONVERGENCE_SECONDS = 30 * 60
+RECOVERY_SECONDS = {'apply-configuration': 30 * 60, 'activate': 45 * 60}
+ACCEPTANCE_MARGIN_SECONDS = 5 * 60
 DESTINATIONS = {'ntp.conf': '/etc/ntp.conf',
                 'ntpsec-timeservice.json': '/etc/ntpsec-timeservice.json',
                 'timeservice.service': '/etc/systemd/system/timeservice.service',
@@ -164,7 +167,7 @@ def inputs(path, checksum):
     h = spec['health']
     if set(h) != {'timeout_seconds', 'interval_seconds', 'consecutive_samples', 'offset_ms', 'jitter_ms', 'peers', 'ipv4', 'ipv6', 'credentials'}:
         raise ValueError('closed health criteria required')
-    for name, low, high in (('timeout_seconds', 90, 1200), ('interval_seconds', 30, 60), ('consecutive_samples', 3, 10)):
+    for name, low, high in (('timeout_seconds', 90, CONVERGENCE_SECONDS), ('interval_seconds', 30, 60), ('consecutive_samples', 3, 10)):
         if type(h[name]) is not int or not low <= h[name] <= high:
             raise ValueError('invalid health bound: ' + name)
     for name in ('offset_ms', 'jitter_ms'):
@@ -343,7 +346,11 @@ def arm_guard(journal, plan_hash):
     for name, source in (('clockmaker.py', Path(c.__file__)), ('clockmaker-service.py', Path(__file__))):
         atomic(runner / name, c.regular_bytes(source), 0o600)
     name = guard_name(journal)
-    command(['/usr/bin/systemd-run', '--quiet', '--unit=' + name, '--on-active=1800s',
+    plan = c.bound_json(journal / 'recovery.json', plan_hash)
+    remaining = math.ceil(plan['deadline_monotonic'] - time.monotonic())
+    if remaining <= 0:
+        raise ValueError('recovery deadline elapsed before arming')
+    command(['/usr/bin/systemd-run', '--quiet', '--unit=' + name, f'--on-active={remaining}s',
              '--timer-property=AccuracySec=1s', '--property=Type=oneshot',
              '--property=TimeoutStartSec=300s', '--property=UMask=0077',
              '/usr/bin/python3', '-I', '-B', str(runner / 'clockmaker.py'), 'expire-service',
@@ -435,7 +442,7 @@ def _execute(path, checksum, phase, state_path, state_hash, journal):
             atomic(journal / 'before' / name, data)
     plan = {'schema': 1, 'phase': phase, 'before': before,
             'started_monotonic_us': int(time.monotonic()*1000000),
-            'deadline_monotonic': time.monotonic() + 1800,
+            'deadline_monotonic': time.monotonic() + RECOVERY_SECONDS[phase],
             'spec': spec, 'release': release,
             'nonce': secrets.token_hex(32),
             'after': {n: desired(n, data) for n, data in content.items()}}
@@ -539,7 +546,9 @@ def _recover(path, checksum, completed=False, automatic=False):
 def check_client(path, checksum):
     challenge = c.bound_json(path, checksum)
     if challenge['schema'] != 1: raise ValueError('client challenge schema')
-    c.target_identity(challenge['client']['hostname'])
+    identity = os.uname()
+    if identity.sysname != 'Linux' or identity.nodename != challenge['client']['hostname']:
+        raise ValueError('wrong independent client identity/platform')
     checker_path = Path(__file__).with_name('check-time-client.py')
     if not checker_path.exists(): checker_path = Path('/usr/local/libexec/check-time-client.py')
     if c.digest(c.regular_bytes(checker_path)) != challenge['checker_sha256']:
@@ -558,7 +567,7 @@ def accept(path, checksum, result_path, result_hash):
         plan, status = read_plan(path, checksum); journal = path.parent
         if plan['phase'] != 'activate' or status['state'] != 'awaiting_acceptance':
             raise ValueError('acceptance requires a pending trial')
-        if time.monotonic() > plan['deadline_monotonic'] - 300:
+        if time.monotonic() > plan['deadline_monotonic'] - ACCEPTANCE_MARGIN_SECONDS:
             raise ValueError('insufficient acceptance/recovery margin; recover before proceeding')
         result = c.bound_json(result_path, result_hash)
         if (result.get('target') != plan['spec']['hostname'] or result.get('client') != plan['spec']['client']

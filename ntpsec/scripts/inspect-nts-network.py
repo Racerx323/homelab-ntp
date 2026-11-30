@@ -76,12 +76,14 @@ def redact(value,key):
 
 
 class Controller:
-    def __init__(self,r):
+    def __init__(self,r,extra_get_paths=()):
+        self.extra_get_paths=frozenset(extra_get_paths)
+        if any(not p.startswith("/proxy/network/") or "?" in p for p in self.extra_get_paths):raise ValueError("explicit local read paths required")
         self.r=r;self.key=None;self.count=0;self.total=0;self.records=[];self.last_path=None
         self.context=ssl.create_default_context()
 
     def get(self,path,authenticated=True):
-        if not path.startswith('/proxy/network/integration/v1/') and not (path=='/' and not authenticated):raise ValueError('closed GET scope')
+        if path not in self.extra_get_paths and not path.startswith('/proxy/network/integration/v1/') and not (path=='/' and not authenticated):raise ValueError('closed GET scope')
         self.count+=1;self.last_path=path
         if self.count>self.r['controller_request_limit']:raise ValueError('request limit')
         connection=http.client.HTTPSConnection(self.r['controller'],timeout=10,context=self.context)

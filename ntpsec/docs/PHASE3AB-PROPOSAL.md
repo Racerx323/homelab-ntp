@@ -1,8 +1,9 @@
 # Phase 3A/3B proposal
 
 Prepared November 26; permanent-service proposal added November 27, 2026.
-**Host/name, tuning and P1–P6 policies accepted; repository implementation
-authorized. Permanent deployment is not authorized.** Aaron
+**Permanent dashboard accepted November 30 with retained limitations.**
+The dated proposals and trial boundaries below are historical;
+[readiness](PRODUCTION-READINESS.md) owns current Phase 4 work. Aaron
 accepted J2 Phase 3 with D6/D7. This proposal preserves that acceptance,
 OBS-02/D1–D5 and all other limitations. OBS-05 recurrence was accepted and closed
 on November 27; ordinary maintenance continues independently.
@@ -20,7 +21,8 @@ name: **ntpviz.local.theama.co**, subject to inventory/DNS ownership and collisi
 checks. Aaron approved J1-SVMF qualification and this FQDN on November 26.
 The November 27 V4 trial now supplies bounded actual-host capacity, collection,
 private publication and recovery evidence. Permanent service, DNS publication
-and ordinary-name browser acceptance remain open.
+and ordinary-name browser acceptance subsequently passed; November 30 acceptance
+retains the late boundary limitation and deferred reboot-persistence check.
 
 Complete dashboard acceptance before the next production NTPsec installation.
 Do not rebuild j1-svntp or alter its antenna power, DNAT or peer configuration.

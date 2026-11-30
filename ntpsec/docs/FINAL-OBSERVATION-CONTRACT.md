@@ -2,7 +2,8 @@
 
 Prepared October 30, 2026. **Contract approved by Aaron on October 30, 2026.**
 Aaron explicitly approved the remaining criteria: “Approve remaining contract criteria.”
-The November 9 attempt stopped incomplete. This contract does not authorize target contact,
+The November 24–26 master-hosted window was accepted November 26 with D6/D7.
+The November 9 attempt remains incomplete and consumed. This contract does not authorize target contact,
 installation, restart, failure injection, notification, retry or second-host work.
 Aaron owns acceptance. The architecture plan defines requirements; the
 [prerequisite reconciliation](PHASE3-PREREQUISITE-RECONCILIATION.md) records their
@@ -25,8 +26,8 @@ An omitted check is unavailable, never an implicit pass.
 
 The accepted October 30 watchdog exception satisfies the J2 recovery prerequisite
 only. Its independent reset timing and hardware attribution limitations remain.
-OBS-06 initial invocation is accepted. OBS-05 remains open under the approved
-phase-gate deferral below. RTC battery retention is Phase 8; separate-host ntpviz
+OBS-06 initial invocation is accepted. OBS-05 recurrence was accepted November 27; the original
+phase-gate deferral below is retained as historical contract context. RTC battery retention is Phase 8; separate-host ntpviz
 is Phase 3B after J2 acceptance. Neither is waived or pulled into this window.
 
 ## Duration, samples and completeness

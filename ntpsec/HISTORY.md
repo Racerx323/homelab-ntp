@@ -1,5 +1,439 @@
 # NTPsec deployment history
 
+## 2026-11-30 — Replacement identity and clockmaker validation bound
+
+Aaron defines the primary rebuild as native validation of the reusable
+clockmaker installation. New hostname J2-SVNTP, ama login, existing SSH public key
+and DHCP first boot are selected; Aaron supplies the DHCP address. Raspberry Pi
+Imager/Lite 64-bit Trixie remain selected, card not yet imaged. Legacy j1-svntp
+Debian 11 card stays intact for recovery. Four attended hours approved, last hour
+reserved for recovery; start unset. Production .50/::50 remains the later network
+step. Existing 32 clockmaker and 26 service tests pass locally, not native J1
+acceptance. V2 preparation preserves V1 and records the remaining native-derived
+inputs; no target contact, imaging, pause or shutdown occurred.
+
+## 2026-11-30 — J1 shutdown/rebuild and Kuma restoration draft prepared
+
+Prepared the [review-only operation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-rebuild-preparation-20261130-v1/review.md)
+against the completed J2 handover. It requires exact J1 host/NTP monitor identity,
+prior-state capture and verified pause before shutdown; partial-pause restoration
+and post-recovery heartbeats are explicit. The working Debian 11 card remains
+intact, with J2 antenna power/NAT preserved during fresh-card commissioning.
+Aaron confirms the card is not imaged, identifies Kuma host ID 14 and NTP ID 3
+as UP, and approves 30-minute stability plus 48-hour J1 observation. Image/J1/fleet
+inputs and monitor configuration/state readbacks remain required; the attended
+window remains proposed. No executable seal, target
+contact, monitor change, imaging or shutdown. P4-W-004/010 retain the next work.
+
+## 2026-11-30 — Antenna and IPv4 redirect handed to J2
+
+Approved V3 completed: operator transferred DC PASS to J2; three fresh PPS and
+dual-stack sets passed before both existing NAT rules moved to .51. Controlled
+Volumio correlation and two ordinary appliance exchanges over 15 minutes passed.
+Final policy, protected hashes and boot continuity passed. No rollback needed;
+J1 remains running and monitored. The [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-handover-20261130-v3/outcome.md) retains timing and observation limits.
+Next is J1 shutdown/rebuild preparation with verified Kuma host/NTP maintenance.
+
+## 2026-11-30 — Executable antenna/J2 handover review sealed
+
+Assembled the [V3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-handover-20261130-v3/review.md) from the qualified paired publication helper,
+repaired J1 baseline and repository-owned client measurements. Eighteen frozen
+publication tests and exact master-command checks pass; source, candidate and
+manifest integrity verified. Local host-key inspection corrected the proposed
+Volumio algorithm to its existing trusted ECDSA key before sealing. No target
+contact, receipt, cable move or policy change. Approval remains pending. J1 stays
+running during this operation; Kuma host/NTP maintenance remains a later shutdown
+gate, with prior-state restoration required.
+
+## 2026-11-30 — Paired NAT handover and partial recovery qualified
+
+The existing publication helper now admits only the two reviewed J2 address
+changes and supports repaired-J1 restoration from partial/full saves. Eighteen
+local tests pass, including the same suite against full retained API objects,
+lost forward/inverse responses, one-use intents, deadline boundaries and retained
+partial failures. Network pre-commit passed; CI coverage added. No target contact
+or mutation. Next: assemble and integrity-check the executable transfer/handover
+review. The later Kuma host/NTP shutdown-maintenance gate remains required.
+
+## 2026-11-30 — Renewed handover and Kuma shutdown gate prepared
+
+Prepared the [renewed review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-handover-20261130-v2/review.md) against the completed J1 repair.
+Verified exactly two NAT target changes, unchanged groups and exact repaired
+rollback. Paired publication and partial-state recovery qualification remain
+before executable sealing. The handover leaves J1 running and monitored.
+Aaron requires individual Kuma host/NTP maintenance before later shutdown or
+upgrade, with verified pause and prior-state restoration after recovery.
+No target contact or physical/network/monitoring change occurred.
+
+## 2026-11-30 — J1-first NTP return path corrected
+
+Approved restricted SNAT, UDP-only redirect and server-exemption correction
+completed. Both controlled queries and 48 ordinary appliance exchanges passed;
+final J1 PPS health, protected rules and boot/configuration continuity passed.
+The record retains the preservation-comparison sequencing deviation and lack of
+live rollback rehearsal. Operation consumed; no antenna work or J2 handover.
+
+## 2026-11-30 — J1-first return-path correction prepared
+
+Bound exact SNAT, UDP-only redirect and server-list candidates with full-object
+inverse publication. Retained-object transition tests cover drift, uncertain
+create, duplicate prevention and partial failure evidence. Local native syntax
+checks do not establish target enforcement. One bounded correction/recovery
+review is prepared; no target contact, policy change or J2 handover occurred.
+
+## 2026-11-30 — Persistent NAT and ordering inputs captured
+
+Approved focused API inspection completed all nine GETs without mutation.
+Three ordering responses match retained policy IDs; persistent redirect, group
+and interface mappings are verified. Full parsed NAT/group baselines are retained
+for candidate/inverse preparation. Native writes, effective SNAT matching and
+restoration remain unproved. The inspection is consumed; no replay is needed.
+
+## 2026-11-30 — Focused local API follow-up prepared
+
+Bound three relevant ordering reads and persistent NAT/group/network collections
+to a closed nine-GET operation including TLS/site checks. Reused the existing
+credential-safe transport with an explicit additional-path allowlist; default
+callers remain integration-only. Local tests cover scope, identity, field
+preservation and denial evidence. No target contact, packet probe or gateway
+export occurred. Current v2 support and exact restoration objects remain native
+questions; correction execution is not authorized.
+
+## 2026-11-30 — Ordering scope qualified; persistent NAT interface identified
+
+Corrected selection to LAN forwarding, upstream and return zone pairs. The full
+retained API capture yields three pairs and 22 policies, preserving both server
+allow-list consumers; five local tests pass. Pinned public client implementation
+identifies v2 NAT and legacy ID mappings, full-object recovery and rule_index
+requirements. Native path authentication and actual persistent objects remain
+unverified; only the source-level interface is established. No target contact,
+new seal, gateway replay or policy change occurred. P4-W-009 remains open.
+
+## 2026-11-30 — NAT baseline retained; ordering collection incomplete
+
+Approved inspection consumed at 13:36:55 CST. Gateway exports passed and confirm
+the J1 redirect without a LAN source-NAT companion. Local API retained Network
+11.1.61, both lists and all 99 firewall policies. Collector selection included
+35 zone pairs against its 16-pair bound, stopping before ordering reads. Partial
+results survive; this is a tooling scope defect, not target failure. P4-W-009
+requires retained-capture selection qualification and persistent NAT interface
+resolution. No retry, packet probe, target mutation or remote cleanup occurred.
+
+## 2026-11-30 — Read-only NAT baseline inspection prepared
+
+Prepared one bounded local-controller-API/gateway inspection for P4-W-009, pairing
+persistent rule/list IDs and order with native exports. Local capture checks
+cover both streams, partial failure, output bounds and timeout; native capability
+and persistent representation remain unproved until inspection. No target
+contact, packet probe or policy mutation occurred. Execution requires approval
+of the sealed review; correction and rollback writes remain separate.
+
+## 2026-11-30 — Return-path correction design approved
+
+Aaron approved the network-owned J1-first correction and exact-state rollback
+proposal, including scoped source NAT, UDP-only redirection and removal of the
+client upstream exemption. Prepared the remaining controller/gateway baseline
+inspection scope in that proposal; exact read commands and limits still require
+qualification before an inspection seal. No target contact or policy change
+occurred. P4-W-009 remains in progress; execution is not yet authorized.
+
+## 2026-11-30 — Network-owned return-path correction and rollback proposed
+
+Prepared one narrowly scoped LAN-source-NAT companion to the existing NTP
+redirect, with J1-first verification, UDP-only refinement, server-exemption
+correction and exact-state rollback. Retained server configuration confirms
+limited/kod controls; aggregate-source effects and direct-query scope are explicit.
+Official UniFi guidance supports the control types but does not establish the
+installed rule representation/order. Those baseline inputs remain prerequisites
+before an executable deployment review. No target contact, NAT change or handover
+occurred. P4-W-009 remains in progress.
+
+## 2026-11-30 — NTP redirect return-path defect demonstrated
+
+The approved direct-SSH observation ran one gateway capture and one unprivileged
+Volumio query. Exact nonce/payload correlation shows forward DNAT with the client
+source preserved; the matching response arrives from J1's real address while
+gateway conntrack remains UNREPLIED. This establishes the same-LAN return-path
+problem for this transaction. Native admission, query readiness, capture bounds
+and ending boot continuity passed; no staging, cleanup, retry or configuration
+change occurred. P4-W-008 measurement is resolved; P4-W-009 owns correction/recovery
+preparation. Volumio clock difference is recorded without accepting precision or
+authorizing clock repair.
+
+## 2026-11-30 — No-install reply-source query qualified
+
+Prepared an ordinary unconnected UDP query that retains actual sender and nonce,
+with direct SSH coordination after gateway capture readiness. Four contract tests
+and a real different-loopback-sender test pass. Python 3.7 syntax and the exact
+compile-only input/digest check pass. No sudo, remote staging or capture package
+is needed on Volumio. Aaron's passwordless-sudo update is recorded separately
+from the earlier observed denial. Execution review awaits approval; no target
+contact, NTP query or NAT change occurred during preparation.
+
+## 2026-11-30 — Volumio native capture path unavailable under current access
+
+Approved reads executed directly over SSH as volumio. Tcpdump was not found in
+the login path; noninteractive sudo required a password. Preserve per-command
+failures despite the outer shell's zero exit. No capture/query/install or target
+staging occurred, so no cleanup was needed. Gateway root login is operator-confirmed
+but unused. A no-install reply-source measurement remains a proposal, not live
+authority; packet visibility and the return-path diagnosis remain unresolved.
+
+## 2026-11-30 — Minimal client capture-capability inspection prepared
+
+Prepared a separate Volumio-only read-only review to establish existing native
+capture tools and privilege before another measurement. Filter compilation sends
+and captures nothing. No target contact, installation, query or policy change
+occurred. Missing capability will be retained as a measured result; no substitute
+collector or tool installation is implied. P4-W-008 remains open.
+
+## 2026-11-30 — Return-path V2 stopped before capture
+
+Native admission found no tcpdump on J1, so the approved procedure stopped before
+client staging, captures or query. V2 is consumed; no cleanup or target mutation
+was required. J1's direct eth0 route to Volumio supports a return-path hypothesis
+but does not establish reply emission or delivery. Resolve a feasible endpoint
+observation before another review; package installation and NAT changes remain
+unauthorized.
+
+## 2026-11-30 — Query coordination and return-path inspection corrected
+
+Reassessed the two incomplete transfer measurements together. The successor
+provides complete client setup and one explicit launch command before capture,
+filters out unrelated appliance traffic and adds J1 packet/return-route evidence.
+Local staging, collision rejection, cleanup, existing probe cases and retained
+capture selection pass. Native J1 capture capabilities remain unproved admission
+inputs. The successor is prepared for new approval; no target contact, query,
+NAT or physical change occurred. P4-W-008 retains the unresolved reply-path gate.
+
+## 2026-11-30 — Packet capture establishes forward translation only
+
+Operator capture ended at its packet limit. Identical ordinary Volumio NTP
+payloads correlate the original destination with J1's translated destination;
+no server reply is visible. This narrows the unresolved question to the return
+path without establishing loss or server failure. Aaron confirms no controlled query ran: `py` returned command not found.
+Optional state output remains unavailable. Preserve the consumed capture and
+reassess capture scope/operator coordination before another operation.
+
+## 2026-11-30 — Narrow NTP packet/state inspection prepared
+
+Prepared a separately sealed operator-assisted gateway/Volumio inspection after
+the consumed transfer admission stopped. The network-owned procedure permits
+one bounded capture/request and optional filtered state reads, with no policy or
+physical changes. Three local cases retain tuple/nonce evidence on success and
+failure without retry. Native gateway availability and capture visibility remain
+unproved; approval is pending and no target contact occurred. Current readiness
+and the Phase 4 proposal replace the stale admission-pending handoff; historical
+entries and accepted outcomes remain preserved.
+
+## 2026-11-30 — Transfer/network admission stopped on missing NAT evidence
+
+The supplied UniFi detail view lacked translated destination and applied policy;
+it showed one sent packet and no received packet. The operation stopped before
+controlled probes, staging or physical/network changes. This is an evidence
+limitation, not a finding that DNAT is broken. Native tuple/reply inspection is
+the next preparation; the consumed operation must not be replayed. No target
+cleanup or service recovery was required.
+
+## 2026-11-30 — Approved transfer/network admission started
+
+Aaron approved the sealed operation and confirmed attendance. The 90-minute
+window started at 11:05:56 a.m. CST. Pinned J1/J2 SSH reads recorded current
+identity, timeservice and NTP reference state, including J2 selected-association
+timestamps. Volumio capabilities and UniFi baseline/flow detail remain pending
+operator input. No probe staging, cable move or policy edit occurred; admission
+is incomplete and the operation must not be replayed.
+
+## 2026-11-30 — Combined transfer/network operation sealed
+
+Aaron elects powered cable swapping and confirms existing UniFi flows are
+visible. Exact source-bound Volumio/master probes and local ntpq reference reads
+are bound in one attended review; native capability and translated-flow detail
+must pass before cable/policy edits. The operation stops short of J1 shutdown.
+Existing nonce/freshness and real-loopback binding tests pass; initial sandbox
+socket denial is retained as an environment limitation. Wrapper scope, timeout
+evidence and helper-digest checks pass locally. The governing plan now reflects
+the three-output splitter and final J1 rev6.4/J2 rev5.9 correction. No target
+contact, live acceptance or mutation occurred; execution approval is pending.
+
+## 2026-11-30 — Combined transfer/network draft prepared
+
+Final operator hardware correction is J1 rev6.4 and J2 rev5.9; Aaron performs
+the antenna move. Volumio 10.1.0.48 is selected for DNAT queries after Aaron
+confirmed terminal access; the 10.1.3.1 appliance cannot run a manual query.
+One draft binds the three UniFi rule/list states, operator UI publication and
+rollback without an unqualified NAT API writer. Declarative state invariants
+pass, but physical handling and exact native measurements remain unqualified.
+Manufacturer splitter documentation supports the DC-pass design, not powered
+handling of these HAT revisions. Preparation integrity is recorded; no executable
+seal, target contact or mutation occurred.
+
+## 2026-11-30 — Transfer and single-rule handover qualification assessed
+
+All 16 retained V2 integrity entries match. Preparation now distinguishes direct
+master NTP probes from real redirected-client evidence, and single snapshots
+from post-transfer reference updates. Failure branches retain J1 service and
+explicitly account for restoring the unwanted client exception. Existing network
+firewall tooling does not establish a DNAT API contract. Physical handling,
+a listed test client and exact native publication/readback inputs remain open;
+no new seal, target contact or mutation occurred.
+
+## 2026-11-30 — Redirect-client exception disposition
+
+Aaron identifies 10.1.3.1 as a client that must remain redirected and must not
+have direct upstream NTP access. The planned network correction removes it
+from Local Servers: NTP while preserving all nine redirect members. Consumer
+checks, effective denial and J1/J2 upstream verification remain required before
+acceptance. No controller contact or list/policy mutation occurred.
+
+## 2026-11-30 — DNAT list completeness and IPv6 requirement confirmed
+
+Aaron confirms all nine redirect-list addresses were visible in the supplied
+view. Local Servers: NTP contains .50, .51 and 10.1.3.1; the last address also
+belongs to the redirect list and needs role/translation disposition. J1/J2
+are not redirect-list members. No IPv6 redirect exists; Aaron requires it
+before project closeout. Phase 6 and readiness now retain that open requirement,
+separate from the Phase 4 IPv4 handover. No target or policy changes occurred.
+
+## 2026-11-30 — Single-rule NTP DNAT handover clarified
+
+Aaron confirms no secondary policy and NTP/NTPsec-only intent. Supplied UniFi
+views establish the IPv4 TCP/UDP port-123 redirect to J1 and visible members of
+its source list. The proposal now uses the existing rule for J2 handover and
+J1 return, with a proposed UDP-only refinement. Full source-list contents,
+rule ID/order and firewall behavior still require verification. Screenshots
+do not establish complete list membership or actual translated-client results.
+No controller contact or policy change occurred.
+
+## 2026-11-30 — Transfer and recovery sequence prepared
+
+The Phase 4 proposal now orders baseline checks, occupied splitter-output swap,
+J2 reference/client qualification, owner DNAT handover, and only then J1 shutdown
+and card replacement. Recovery preserves the old card and J2 antenna power.
+Exact current primary/standby rule details were requested from Aaron; existing
+IPv6 policy tools do not establish DNAT coverage. Electrical compatibility and
+safe connector handling remain explicit preparation inputs. No live action
+or new execution seal was performed.
+
+## 2026-11-30 — J1 physical arrangement and DNAT destination clarified
+
+Aaron supplied the splitter mapping: J1 on DC PASS, J2 on DC BLOCK, third
+DC BLOCK capped, with a Uputronics GPS+RTC revision 6.4 HAT reported. The
+proposed transfer swaps the occupied outputs; reversal restores J1 antenna
+power. New SanDisk High Endurance microSDXC 128 GB media, retained Debian 11
+recovery card and operator KVM are confirmed. Current DNAT destination is
+operator-confirmed as 10.1.0.50; exact rules and standby disposition remain
+open. No target contact, cable/card change or cutover occurred.
+
+## 2026-11-30 — Phase 4 physical recovery inputs refined
+
+Aaron proposes moving the powered antenna cable from ntp to ntp1 and reversing
+that move for restoration; the original Debian 11 card will remain intact for
+recovery. Exact splitter/HAT mapping, replacement medium and J1 console access
+remain to confirm. The Phase 4 proposal records the continuity and recovery
+sequence and required current primary/standby DNAT fields. Historical evidence
+of one IPv4 redirect is not a current rule baseline. No target/controller
+contact, cable change, card swap or cutover occurred.
+
+## 2026-11-30 — Phase 4 readiness inspection completed
+
+All three V2 captures completed by09:26:41CST. J1 ama key/sudo admission passed;
+Debian11 microSD layout, IPv4-only addressing, legacy active/exited timeservice,
+UART/PPS and boot configuration recorded. J2 PPS timing and J1-SVMF fixed-source
+IPv4/IPv6 responses passed. No target configuration change, staging or cleanup.
+All roles are consumed; V1 remains preserved. Exact antenna/media recovery and
+network-owner DNAT inputs remain before cutover preparation; native inspection
+does not establish physical continuity or authorize rebuild. See the
+[outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v2/outcome.md).
+
+## 2026-11-30 — Corrected J1 inspection account; V2 sealed
+
+Aaron corrected the J1 account to ama and reports SSH key login verified.
+Prepared a successor changing only node.target and review wording; executable,
+key and host-trust bytes remain unchanged. Three role integrity checks pass.
+No target contact or new execution receipt. V1 remains consumed after the
+incorrect pi account failed authentication; no collector or peer/master ran.
+See the [V2 review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v2/review.md).
+
+## 2026-11-30 — Phase 4 inspection stopped at J1 authentication
+
+Approved read-only inspection attempted the sealed pi@10.1.0.50 login once.
+J1 rejected the explicit workstation public key before collector execution.
+Native stderr and the consumed node receipt are retained; the generic missing
+capture-record error is secondary. J2 and J1-SVMF were not contacted. No password
+fallback, key installation, target mutation or cleanup occurred. Resolve the
+existing authentication method before a corrected review; do not replay the role.
+See the [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v1/outcome.md).
+
+## 2026-11-30 — Bounded Phase 4 readiness inspection sealed
+
+Aaron supplied J1 login pi. Bound existing local J1/J2/master host keys and the
+verified workstation identity fingerprint. Reused the bounded collector with
+an added peer role; J1-SVMF's retained fixed sources are freshly checked by the
+reviewed master capture and one ordinary NTP query per J2 address family.
+Five collector and nine client tests passed; all three exact payloads compiled
+and rejected the local wrong host before commands. Three local seal checks pass.
+No target contact or execution receipt exists. Authentication and native paths
+remain admission uncertainties; no new trust, credential or privilege fallback.
+NAT ownership and physical antenna/media continuity remain separate prerequisites.
+See the [inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v1/review.md).
+
+## 2026-11-30 — Phase 4 lifecycle audit corrections
+
+Implemented the approved 30-minute convergence ceiling and separate 45-minute
+activation recovery deadline. Configuration-only recovery remains 30 minutes;
+recovery timers derive remaining time from the protected recorded deadline.
+Separated independent Linux client identity from server Debian 13/aarch64
+admission, retaining bound checker, source-address and fresh-result checks.
+Focused lifecycle qualification passes; native J1 acceptance remains pending.
+Current observation/dashboard entrypoints and readiness registers now distinguish
+accepted outcomes from consumed procedures. No target contact or storage cleanup.
+
+Codebase Memory's November 4 graph was stale because this parent-workspace
+session did not own its watch. Explicit refresh and source-coverage checks passed
+November 30. Both watcher switches are enabled; stable 0.12.1 only watches MCP
+session roots. Aaron chose to retain stable CBM and explicitly refresh target graphs until a
+supporting release; current upstream main supports multi-repository watching,
+the installed/latest stable release does not.
+
+The bounded J1 inspection draft records exact read limits and missing SSH
+identity/client-source inputs; it is not executable or approved for contact.
+The full pre-commit suite hit the existing maintenance-test ancestor-ownership
+limitation at /home; other applicable hooks passed. No safety guard was weakened.
+
+## 2026-11-30 — Phase 4 primary rebuild proposal prepared
+
+Prepared the [J1 readiness/rebuild proposal](docs/PHASE4-PROPOSAL.md) after
+accepted J2 and dashboard deployment. Aaron confirmed antenna continuity and
+replacement media are available; exact physical arrangements remain to be
+recorded and verified. Proposed inspection covers missing native inputs and
+network-owner DNAT state before any primary outage.
+
+Aaron approved 30-minute fresh convergence and a separate 45-minute independent
+recovery deadline. The old 20/30-minute executable bounds still require shared
+implementation and local qualification (P4-W-003/AB-W-006). No target contact,
+mutation, power change or deployment occurred. Earlier accepted limitations and
+master persistence deferral remain unchanged.
+
+## 2026-11-30 — Permanent ntpviz dashboard accepted
+
+The original November 28–29 interval passed all 24 scheduled pairs. Maximum
+render duration was 21.732 seconds; peak memory was 234.64 MiB. Current native
+monitoring, retention, DNS, protected continuity and dual-stack pages passed.
+Aaron reconfirmed browser/plots November 30; these late boundary checks do not
+establish the exact November 29 endpoint. The stale commissioning peer-plot
+404 is retained; all current page references passed without repair.
+
+Aaron approved bounded closeout and deferred reboot persistence to his next
+separately approved master maintenance reboot, including a genuine scheduled pair.
+Verified export preceded owned staging/build cleanup; permanent services/keys/
+timers and protected recovery records remain. No manual workload, restart or
+notification test occurred. Aaron approved final dashboard acceptance with the
+late-boundary and retained limitations; accepted J2 outcomes are unchanged.
+Reboot persistence remains deferred, not technically demonstrated. See the
+[acceptance record](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/acceptance.md).
+See the [closeout assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/closeout-assessment.md).
+
 ## 2026-11-28 — Permanent DNS/contacts published; 24-hour acceptance started
 
 After the delayed checkpoint, Aaron approved a bounded continuation with unchanged

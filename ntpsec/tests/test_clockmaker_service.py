@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -282,7 +283,7 @@ class ServiceLifecycle(unittest.TestCase):
         deadline = json.loads(plan.read_text())['deadline_monotonic']
         with self.assertRaisesRegex(ValueError, 'deadline'):
             s.recover(plan, checksum, automatic=True)
-        with patch.object(s.time, 'monotonic', return_value=deadline + 1):
+        with patch.object(s.time, 'monotonic', return_value=deadline):
             result = s.recover(plan, checksum, automatic=True)
             self.assertEqual(result['state'], 'restored')
             count = len(self.calls)
@@ -322,11 +323,40 @@ class ServiceLifecycle(unittest.TestCase):
         real_bytes = s.c.regular_bytes
         def reader(p):
             return b'isolated release payload' if p.name == 'check-time-client.py' else real_bytes(p)
-        with patch.object(s.c, 'regular_bytes', reader), patch.object(s, 'load', return_value=Checker()), patch.object(s.c, 'target_identity') as identity:
-            result = s.check_client(path, digest)
-            identity.assert_called_once_with(challenge['client']['hostname'])
+        with patch.object(s.c, 'regular_bytes', reader), patch.object(s, 'load', return_value=Checker()), patch.object(s.c, 'target_identity', side_effect=AssertionError('server platform validation on client')):
+            for machine in ('x86_64', 'aarch64'):
+                with patch.object(s.os, 'uname', return_value=SimpleNamespace(sysname='Linux', nodename=challenge['client']['hostname'], machine=machine)):
+                    result = s.check_client(path, digest)
+            with patch.object(s.os, 'uname', return_value=SimpleNamespace(sysname='Linux', nodename='wrong-host', machine='aarch64')):
+                with self.assertRaisesRegex(ValueError, 'client identity'):
+                    s.check_client(path, digest)
         self.assertEqual(result['nonce'], challenge['nonce'])
         self.assertEqual(result['invocation'], challenge['invocation'])
+
+    def test_approved_timing_boundaries_and_guard_deadlines(self):
+        profile = json.loads(self.profile.read_text())
+        for seconds in (90, 1800):
+            profile['health']['timeout_seconds'] = seconds
+            self.profile_sha = write(self.profile, profile)
+            s.preflight(self.profile, self.profile_sha, 'apply-configuration')
+        for seconds in (89, 1801):
+            profile['health']['timeout_seconds'] = seconds
+            self.profile_sha = write(self.profile, profile)
+            with self.assertRaisesRegex(ValueError, 'health bound'):
+                s.preflight(self.profile, self.profile_sha, 'apply-configuration')
+        profile['health']['timeout_seconds'] = 1800
+        self.profile_sha = write(self.profile, profile)
+        with patch.object(s.time, 'monotonic', return_value=1000):
+            plan, checksum = self.pending()
+        for phase, seconds in (('apply-configuration', 1800), ('activate', 2700)):
+            record = json.loads((self.root / (phase + '-journal/recovery.json')).read_text())
+            self.assertEqual(record['deadline_monotonic'], 1000 + seconds)
+        launches = [c for c in self.calls if c[0] == '/usr/bin/systemd-run']
+        self.assertIn('--on-active=1800s', launches[0])
+        self.assertIn('--on-active=2700s', launches[1])
+        with patch.object(s.time, 'monotonic', return_value=3399):
+            self.accept_trial()
+        self.assertTrue(self.enabled)
 
     def test_missing_guard_or_bad_external_result_never_enables(self):
         plan, checksum = self.pending()

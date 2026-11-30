@@ -5,7 +5,7 @@ using authenticated, pinned sources and independently operated NTP nodes.
 
 - [Architecture plan](ntpsec/docs/ntp-architecture-deployment-plan-v1.0.md): approved design, constraints, deployment stages and acceptance criteria.
 - [Operations recipe](ntpsec/docs/OPERATIONS.md): installation, configuration, recovery, operations and maintenance.
-- [Deployment history](ntpsec/HISTORY.md): accepted milestones, observations, deviations and next gate.
+- [Deployment history](ntpsec/HISTORY.md): accepted milestones, observations and deviations. Current actions belong to [readiness](ntpsec/docs/PRODUCTION-READINESS.md).
 
 Supporting assets live in [scripts](ntpsec/scripts), [configs](ntpsec/configs),
 [templates](ntpsec/templates) and [offline tests](ntpsec/tests).
