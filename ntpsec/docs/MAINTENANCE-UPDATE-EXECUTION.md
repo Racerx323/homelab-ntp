@@ -1,5 +1,11 @@
 # Guarded pre-reboot OS update
 
+> **Retained record — not a current execution instruction.**
+> Historical pre-reboot package-stage contract. The 22-payload selection and
+> consumed review do not define a new update. The legacy generator still bundles
+> this file; retain its path until that consumer is explicitly migrated.
+> Use [current maintenance](BASE-OS-MAINTENANCE.md) for current scope and obligations.
+
 This procedure defines the package stage. It does not authorize execution.
 The sealed review names the exact node, 22 payloads, input hashes and deadline.
 The governing base-OS acceptance gate and OBS-02/D1–D5 remain unchanged.

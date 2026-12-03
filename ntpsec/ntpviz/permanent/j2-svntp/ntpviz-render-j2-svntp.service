@@ -1,0 +1,31 @@
+[Unit]
+Description=Bounded private ntpviz render
+
+[Service]
+Type=oneshot
+User=ntpviz-j2-svntp
+Group=ntpviz-j2-svntp
+ExecStart=/usr/bin/python3 -I -B /opt/ntpviz/recurring.py --config /etc/ntpviz-j2-svntp.json
+TimeoutStartSec=15min
+TimeoutStopSec=15
+KillMode=control-group
+MemoryAccounting=yes
+CPUAccounting=yes
+MemoryMax=1G
+CPUQuota=50%
+TasksMax=64
+LimitFSIZE=128M
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/var/lib/ntpviz-j2-svntp /var/www/ntpviz-j2-svntp /var/lib/ntpviz-status-j2-svntp
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=

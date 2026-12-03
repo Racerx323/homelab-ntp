@@ -1,5 +1,10 @@
 # Consolidated OS maintenance plan
 
+> **Retained record — not a current execution instruction.**
+> Historical October 27 reassessment. It explains the native-operation and
+> whole-procedure lessons; it is not the next maintenance plan.
+> Use [current maintenance](BASE-OS-MAINTENANCE.md) for current scope and obligations.
+
 Local assessment, October 27, 2026. Aaron approved preparation of a simpler
 maintenance plan. This document authorizes no target access, package operation,
 control change, reboot, recovery-card boot or notification. It is not an executable

@@ -5,6 +5,8 @@ These checks neither execute commands nor grant authority. Native evidence and
 current-operation identity are inputs, never historical installation prerequisites.
 """
 import argparse
+import configparser
+import hashlib
 from html.parser import HTMLParser
 import json
 import math
@@ -107,13 +109,70 @@ def fresh_spool(observed, admitted_boot, reader_gid, now):
             'spool prime or observation too old for timer activation')
 
 
-def scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot):
+# Approved UTC schedules. The default preserves the serving peer's existing CLI.
+SCHEDULES = {
+    'j2-svntp1': ('ntpviz-render', 0, 3),
+    'j2-svntp': ('ntpviz-render-j2-svntp', 30, 33),
+}
+
+
+def check_bundle(bundle, profile):
+    """Before contact, check the bound helper, deployed profile and timer inputs."""
+    members = json.loads((bundle / 'assembly-integrity.json').read_bytes())['members']
+
+    def bound(name):
+        path = bundle / name
+        raw = path.read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == members[name], 'bundle digest mismatch: ' + name)
+        return raw
+
+    helper = 'inputs/homelab-ntp/ntpsec/ntpviz/acceptance.py'
+    require((bundle / helper).resolve() == Path(__file__).resolve(), 'use the bundled acceptance CLI')
+    bound(helper)
+    root = 'inputs/homelab-ntp/ntpsec/ntpviz/'
+    permanent = root + 'permanent/'
+    instance_dir = permanent if profile == 'j2-svntp1' else permanent + profile + '/'
+    bound(permanent + 'instance.py')
+    bound(root + 'publication.py')
+    rows = json.loads(bound('publication-manifest.json'))
+    render, spool_min, render_min = SCHEDULES[profile]
+    for role, unit, minute in [('node', 'ntpviz-spool', spool_min), ('master', render, render_min)]:
+        target = '/etc/systemd/system/' + unit + '.timer'
+        row, = [r for r in rows if r['host'] == role and r['target'] == target]
+        raw = bound(row['source'])
+        require(hashlib.sha256(raw).hexdigest() == row['sha256'], 'timer publication digest mismatch')
+        require(raw == bound(instance_dir + unit + '.timer'), 'timer differs from installer input')
+        service_target = '/etc/systemd/system/' + unit + '.service'
+        service, = [r for r in rows if r['host'] == role and r['target'] == service_target]
+        service_dir = permanent if role == 'node' else instance_dir
+        service_bytes = bound(service['source'])
+        require(service_bytes == bound(service_dir + unit + '.service') and
+                hashlib.sha256(service_bytes).hexdigest() == service['sha256'],
+                'service differs from installer input')
+        parser = configparser.ConfigParser(interpolation=None)
+        parser.read_string(raw.decode())
+        timer = parser['Timer']
+        require(timer['OnCalendar'] == f'*-*-* *:{minute:02}:00 UTC'
+                and timer['Unit'] == unit + '.service' and timer['Persistent'] == 'false',
+                'timer input disagrees with selected profile')
+    config_target = '/etc/ntpviz.json' if profile == 'j2-svntp1' else '/etc/ntpviz-j2-svntp.json'
+    row, = [r for r in rows if r['host'] == 'master' and r['target'] == config_target]
+    raw = bound(row['source'])
+    config_name = 'svmf.json' if profile == 'j2-svntp1' else 'master-profile.json'
+    require(raw == bound(instance_dir + config_name) and
+            hashlib.sha256(raw).hexdigest() == row['sha256'] and json.loads(raw)['node'] == profile,
+            'wrong render configuration')
+
+
+def scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot, profile="j2-svntp1"):
     """Assess already-correlated native calendar records, not timer enablement.
 
     Each row retains the native invocation, its UTC calendar epoch and summary.
     The caller must preserve the journal/timer evidence establishing that origin.
     This is one acceptance gate, not DNS/browser/monitoring acceptance.
     """
+    render, _, render_min = SCHEDULES[profile]
+    render_unit = render + '.service'
     require(end_epoch - start_epoch >= 86400, 'less than 24 hours observed')
     require(len(cycles) == 24, '24 calendar cycles required')
     seen = set()
@@ -124,12 +183,13 @@ def scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot):
                 and invocation not in seen, 'duplicate or invalid invocation')
         seen.add(invocation)
         slot = cycle['calendar_epoch']
-        require(type(slot) is int and slot % 3600 == 180
+        require(type(slot) is int and slot % 3600 == render_min * 60
                 and start_epoch <= slot < end_epoch, 'invalid calendar boundary')
         slots.append(slot)
-        native_success(cycle['journal'], master_boot, 'ntpviz-render.service', invocation)
+        native_success(cycle['journal'], master_boot, render_unit, invocation)
         summary = cycle['summary']
-        native = [r for r in cycle['journal'] if r.get('UNIT') == 'ntpviz-render.service'
+        require(summary['input'].get('hostname') == profile, 'wrong source hostname')
+        native = [r for r in cycle['journal'] if r.get('UNIT') == render_unit
                   and r.get('INVOCATION_ID') == invocation]
         native_start = min(int(r['__REALTIME_TIMESTAMP']) for r in native) / 1000000
         native_end = next(int(r['__REALTIME_TIMESTAMP']) for r in native
@@ -157,9 +217,10 @@ def scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot):
             'duplicate or missing hourly slot')
 
 
-def timer_definition(properties, monotonic, unit, calendar):
+def timer_definition(properties, monotonic, unit, calendar, profile="j2-svntp1"):
     """systemctl omits an empty monotonic array; use the explicit D-Bus value."""
-    calendars = {'ntpviz-spool': '*-*-* *:00:00', 'ntpviz-render': '*-*-* *:03:00'}
+    render, spool_min, render_min = SCHEDULES[profile]
+    calendars = {'ntpviz-spool': f'*-*-* *:{spool_min:02}:00', render: f'*-*-* *:{render_min:02}:00'}
     require(unit in calendars and calendar == calendars[unit], 'unexpected timer/calendar')
     values = dict(line.split('=', 1) for line in properties.splitlines() if '=' in line)
     require(values['FragmentPath'] == '/etc/systemd/system/' + unit + '.timer'
@@ -170,7 +231,7 @@ def timer_definition(properties, monotonic, unit, calendar):
 
 
 def closeout(master_journal, node_journal, summaries, start_epoch, end_epoch,
-             master_boot, node_boot):
+             master_boot, node_boot, profile="j2-svntp1"):
     """Correlate all native starts and summaries; never discard failed/extra runs.
 
     Timer definition/trigger captures and operator browser acceptance remain
@@ -184,7 +245,9 @@ def closeout(master_journal, node_journal, summaries, start_epoch, end_epoch,
                 r.get('MESSAGE_ID') == '7d4958e842da4a758f6c1cdc7b36dcc5' and
                 start_epoch <= int(r['__REALTIME_TIMESTAMP']) / 1000000 < end_epoch]
 
-    master = native_starts(master_journal, 'ntpviz-render.service')
+    render, spool_min, render_min = SCHEDULES[profile]
+    render_unit = render + '.service'
+    master = native_starts(master_journal, render_unit)
     node = native_starts(node_journal, 'ntpviz-spool.service')
     require(len(master) == len(node) == 24, 'missing or extra native start')
     selected = [s for s in summaries if start_epoch <= s['started_epoch'] < end_epoch]
@@ -193,10 +256,10 @@ def closeout(master_journal, node_journal, summaries, start_epoch, end_epoch,
     for entry in master:
         invocation = entry['INVOCATION_ID']
         begin = int(entry['__REALTIME_TIMESTAMP']) / 1000000
-        slot = int(begin // 3600) * 3600 + 180
-        native_success(master_journal, master_boot, 'ntpviz-render.service', invocation)
+        slot = int(begin // 3600) * 3600 + render_min * 60
+        native_success(master_journal, master_boot, render_unit, invocation)
         finish = next(int(r['__REALTIME_TIMESTAMP']) / 1000000 for r in master_journal
-                      if r.get('UNIT') == 'ntpviz-render.service' and
+                      if r.get('UNIT') == render_unit and
                       r.get('INVOCATION_ID') == invocation and r.get('JOB_RESULT') == 'done')
         matches = [(i, s) for i, s in enumerate(selected)
                    if begin <= s['started_epoch'] <= s['finished_epoch'] <= finish]
@@ -204,7 +267,7 @@ def closeout(master_journal, node_journal, summaries, start_epoch, end_epoch,
                 'missing, duplicate or reused summary correlation')
         index, summary = matches[0]
         used.add(index)
-        sources = [r for r in node if slot - 180 <= int(r['__REALTIME_TIMESTAMP']) / 1000000 < slot]
+        sources = [r for r in node if slot - (render_min - spool_min) * 60 <= int(r['__REALTIME_TIMESTAMP']) / 1000000 < slot]
         require(len(sources) == 1, 'missing or extra paired spool')
         source = sources[0]
         native_success(node_journal, node_boot, 'ntpviz-spool.service', source['INVOCATION_ID'])
@@ -215,20 +278,30 @@ def closeout(master_journal, node_journal, summaries, start_epoch, end_epoch,
                 'capture not from the paired completed spool')
         cycles.append(dict(invocation=invocation, calendar_epoch=slot,
                            journal=master_journal, summary=summary))
-    scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot)
+    scheduled_cycles(cycles, start_epoch, end_epoch, master_boot, node_boot, profile)
     return dict(cycles=24, first_slot=min(c['calendar_epoch'] for c in cycles),
                 last_slot=max(c['calendar_epoch'] for c in cycles))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('check', choices=['supervision', 'authentication-denied', 'units-absent',
+    parser.add_argument('check', choices=['supervision', 'authentication-denied', 'units-absent', 'check-bundle',
                                         'munin-selection', 'native-success', 'fresh-spool', 'scheduled-cycles', 'closeout', 'timer-definition'])
+    parser.add_argument('--profile', choices=SCHEDULES)
     parser.add_argument('--input', type=Path, required=True)
     args = parser.parse_args()
     # JSON contains named arguments to the selected pure predicate. Keep it with
     # the command record, including timestamps/boot and raw command status.
+    if args.check == 'check-bundle':
+        if not args.profile:
+            parser.error('check-bundle requires --profile')
+        check_bundle(args.input, args.profile)
+        print(json.dumps({'accepted': True, 'profile': args.profile}))
+        return
     values = json.loads(args.input.read_text())
+    if args.profile:
+        require('profile' not in values, 'profile supplied twice')
+        values['profile'] = args.profile
     result = globals()[args.check.replace('-', '_')](**values)
     print(json.dumps({'check': args.check, 'accepted': True, **({'result': result} if result is not None else {})}))
 

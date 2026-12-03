@@ -37,6 +37,23 @@ change, Caddy/Keepalived configuration, listener/firewall change, forced failove
 synthetic notification or credential expiry/renewal is included. Preserve J2
 acceptance and the master's separate memory-boot backup.
 
+### Controller preflight for a profiled dashboard bundle
+
+Before SSH or creating staging, verify the approved manifest digest and member
+hashes. From the bundle root run the **bundled** owner CLI:
+
+```sh
+python3 -I -B inputs/homelab-ntp/ntpsec/ntpviz/acceptance.py check-bundle --profile j2-svntp --input .
+```
+
+Use the node named by the reviewed render profile. For a serving-peer assembly
+use `j2-svntp1`. Retain the exit status before starting admission. The same
+executable and explicit profile select the `timer-definition`, `scheduled-cycles`
+and `closeout` predicates throughout the operation. Capture each node's journal
+on that node and use its admitted boot ID. Pass only the selected instance's
+summary directory. Keep the peer continuity observation separate. Existing peer
+operations using the original CLI arguments retain the peer schedule.
+
 ### Frozen command sources
 
 Use each named code block or the bound owning helper unchanged. Select blocks by
@@ -165,31 +182,20 @@ assert before['boot_ids'] == fresh['boot_ids']
 
 ## Accounts, paths and file publication
 
-After all admission passes, create only the new accounts with native commands:
+After admission, use the bundled `permanent/instance.py` for both roles. Bind
+PROFILE once to the source node name in the approved master profile. Bind ROLE
+to `node` on that source and `master` on J1-SVMF. OPERATION is the admitted,
+exclusively created root-owned 0700 staging directory. Run one native step at
+a time, retaining stdout, stderr and status. For example, from the staged root:
 
-<!-- node-bootstrap:start -->
 ```sh
-# J2
-useradd --system --user-group --home-dir /var/lib/ntpviz-read \
-  --no-create-home --shell /bin/sh --password '*' ntpviz-read
-install -d -o root -g root -m 0755 /usr/local/lib/ntpviz \
-  /var/lib/ntpviz-read /var/lib/ntpviz-read/.ssh
-install -d -o root -g ntpviz-read -m 2750 /var/lib/ntpviz-spool
+python3 -I -B inputs/homelab-ntp/ntpsec/ntpviz/permanent/instance.py "$PROFILE" "$ROLE" bootstrap --operation "$OPERATION"
 ```
-<!-- node-bootstrap:end -->
 
-<!-- master-bootstrap:start -->
-```sh
-# Master
-useradd --system --user-group --home-dir /var/lib/ntpviz \
-  --no-create-home --shell /usr/sbin/nologin --password '*' ntpviz
-install -d -o root -g root -m 0755 /opt/ntpviz
-install -d -o ntpviz -g ntpviz -m 0700 /var/lib/ntpviz \
-  /var/lib/ntpviz/snapshots /var/lib/ntpviz/summaries
-install -d -o ntpviz -g ntpviz -m 0755 /var/www/ntpviz \
-  /var/www/ntpviz/releases /var/lib/ntpviz-status
-```
-<!-- master-bootstrap:end -->
+Use the same arguments and executable for all steps below. Bootstrap claims
+the role, records the created identities and rejects existing accounts or paths.
+If it exits partway, retain its intent and reconcile before recovery. For
+replacement onboarding leave the peer and shared renderer installation intact.
 
 Record new UID/GID and group memberships; the remote reader must not join ntp or
 sudo. Copy the verified bundle into root-private staging. Execute the following
@@ -227,9 +233,29 @@ publication = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(publication)
 publication.parents(root, stage)
 records = stage/'publication'
-rows = [(i, row) for i, row in enumerate(json.loads(
-    (stage/'publication-manifest.json').read_text())) if row['host'] == host]
+manifest = json.loads((stage/'publication-manifest.json').read_text())
+replacement = any(row['target'] == '/etc/ntpviz-j2-svntp.json' for row in manifest)
+if replacement and action != 'restore':
+    import subprocess
+    helper = stage/'inputs/homelab-ntp/ntpsec/ntpviz/acceptance.py'
+    members = json.loads((stage/'assembly-integrity.json').read_bytes())['members']
+    actual = publication.snapshot(helper)[1]
+    if actual is None or actual['sha256'] != members[str(helper.relative_to(stage))]:
+        raise ValueError('replacement acceptance CLI missing or changed')
+    subprocess.run([sys.executable, '-I', '-B', str(helper), 'check-bundle',
+                    '--profile', 'j2-svntp', '--input', str(stage)], check=True)
+rows = [(i, row) for i, row in enumerate(manifest) if row['host'] == host]
 assert rows and len({row['target'] for _, row in rows}) == len(rows)
+targets = {row['target'] for _, row in rows}
+if host == 'master' and any('j2-svntp' in name or 'j2_svntp' in name for name in targets):
+    if publication.REPLACEMENT_INCLUDE not in targets or '/etc/munin/munin.conf' in targets:
+        raise ValueError('replacement deployment requires the additive Munin include')
+    if action != 'restore':
+        expected = json.loads(publication.snapshot(stage/'munin-include-baseline.json')[0])
+        observed = publication.replacement_includes(root)
+        if (expected != observed or
+                Path(publication.REPLACEMENT_INCLUDE).name in observed['members']):
+            raise ValueError('effective Munin include baseline changed')
 if action == 'restore':
     publication.parents(root, records)
     for i, row in reversed(rows):
@@ -331,17 +357,11 @@ Export/remove only recorded build staging and
 source files after readback; preserve build receipts. Native releases/build
 staging must fit the separate 1 GiB budget, not the runtime allocation.
 
-Generate one key on master as ntpviz, never on the workstation:
-
-```sh
-runuser -u ntpviz -- ssh-keygen -q -t ed25519 -N '' \
-  -f /var/lib/ntpviz/id_ed25519 -C ntpviz-j2-statistics
-```
-
-Require private mode 0600; export only the public key/fingerprint. Construct the
-single authorized line from the fixed options in PERMANENT.md plus that public
-key, without expiry. Publish it on J2 using `publication.py`, expected absent,
-root:root 0644. Record its exact generated digest. Verify `sshd -T -C` matching
+Run the master `keygen` step. Verify its public fingerprint differs from the
+peer's. Copy only that verified public file to root-owned `reader.pub` in the
+node operation directory and recheck its fingerprint. Run node `authorize`;
+it publishes the fixed-command, source-restricted key with the owner's guarded
+publisher and retains the withdrawal receipt. Verify `sshd -T -C` matching
 user/source policy. Prove raw-source read and spool-write denial as ntpviz-read.
 From master use the exact source/key/host-key options in `recurring.py` to prove
 `id` denial and remote forwarding denial. No arbitrary alternate command.
@@ -367,11 +387,11 @@ and existing plugins. Keep ntpviz contact scope unselected during rehearsal.
 Existing NTP contacts remain enabled and unchanged.
 
 Before initial timer activation, use the fresh-source transition below. Enable
-only `ntpviz-spool.timer` on node and `ntpviz-render.timer` on master. Preserve
+only the selected spool and render timers via the role-specific `enable` steps. Preserve
 all invocations, including any activation-triggered invocation; count only a
 later genuine calendar pair toward scheduled qualification. Stop both timers
 and wait for both services to terminate before rehearsal. With no active render,
-acquire the existing job lock as ntpviz and test publication rejection using one newly
+acquire the existing job lock as the selected render account and test publication rejection using one newly
 created empty numeric release directory. Invoke `pipeline.py publish` on that
 incomplete directory, require rejection and unchanged current link/page hashes,
 then remove the empty test directory. Do not render fake statistics or publish
@@ -404,7 +424,7 @@ seconds old and the metadata observation at most 60 seconds old at activation.
 These are commissioning margins; the forced reader's 600-second cutoff remains
 unchanged. Failure stops progression without another prime.
 
-Start the node timer, then the master timer within that freshness margin. Capture
+Run node `enable`, then master `enable` within that freshness margin. The instance entrypoint checks the installed service and timer bytes, fragment paths and empty drop-in lists before selecting the profile timer. Capture
 `systemctl --version` and `systemctl show` for both timers, including FragmentPath,
 DropInPaths, TimersCalendar, TimersMonotonic, Persistent, LastTriggerUSec and
 NextElapseUSecRealtime. Require the bound unit files, no unreviewed drop-ins or
@@ -436,8 +456,8 @@ systemctl show --all ntpviz-render.timer -p FragmentPath -p DropInPaths -p Timer
 busctl get-property org.freedesktop.systemd1 /org/freedesktop/systemd1/unit/ntpviz_2drender_2etimer org.freedesktop.systemd1.Timer TimersMonotonic
 ```
 
-For the node use `ntpviz-spool.timer` and
-`/org/freedesktop/systemd1/unit/ntpviz_2dspool_2etimer`. Calendar arguments are
+The preceding native property example is the serving-peer example. For the replacement select `ntpviz-render-j2-svntp.timer` and its D-Bus unit path, and pass the explicit profile to every timer/cycle predicate. For the node use `ntpviz-spool.timer` and
+`/org/freedesktop/systemd1/unit/ntpviz_2dspool_2etimer`. Serving-peer calendar arguments are
 `*-*-* *:00:00` and `*-*-* *:03:00` respectively.
 
 After both timers are stopped and both services terminal, execute the following
@@ -445,7 +465,7 @@ named block as ntpviz through Python stdin with arguments
 `/opt/ntpviz /etc/ntpviz.json reject`, then `previous`, then `previous` again.
 Each call is separately recorded and used once. Verify exact dual-stack HTML/PNG
 hashes after each previous-generation action. The supplied code directory and
-configuration must match the sealed publication. Local qualification uses the
+configuration must match the sealed publication. For the replacement run the same restoration block as `ntpviz-j2-svntp` with `/etc/ntpviz-j2-svntp.json`. Local qualification uses the
 same block with disposable paths; that does not authorize alternative live paths.
 
 <!-- restoration-step:start -->
@@ -615,11 +635,10 @@ Apache enabled link, validate and gracefully reload; verify original sites and
 Munin paths. Remove only the exact new Munin plugin link; restore its file rows
 and restart Munin-node to restore its original plugin selection.
 
-Remove the exact generated node authorization via its publication record and
-prove master authentication denial before deleting the private key. Never export
+Run `stop` on both roles before withdrawal. Run node `revoke` against its publication record and
+capture the genuine revoked-key SSH result (returncode, stdout and stderr) into the master operation directory as `revoked-key-result.json`. Run master `withdraw-key` to verify denial for the selected address before deleting that key pair. Never export
 or restore a suspect key. Restore file rows in reverse order using their CAS
-records; verify receipts before removing generated trees/accounts. Remove only
-recorded UID/GID accounts without `userdel -r`; delete owned generated regular
+records; verify receipts before removing generated trees/accounts. Run `withdraw-account` on each role after restoring file rows and retiring owned contents. It checks UID/GID and directory identities and requires empty owned directories. Export and retire owned generated regular
 files/directories after verified export, refusing symlinks/mounts outside the
 recorded publication links. Do not delete DNS backups, master boot backup,
 packages, source logs or historical evidence. Reload systemd after owned unit

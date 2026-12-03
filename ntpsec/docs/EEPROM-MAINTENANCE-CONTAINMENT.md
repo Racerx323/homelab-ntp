@@ -1,5 +1,11 @@
 # EEPROM containment and maintenance recovery
 
+> **Retained record — not a current execution instruction.**
+> Retained containment design and recovery evidence. Existing inhibition and
+> backup obligations remain open where recorded in readiness. This historical
+> proposal does not authorize publication or retirement of controls.
+> Use [current maintenance](BASE-OS-MAINTENANCE.md) for current scope and obligations.
+
 This is a proposed maintenance contract, not authorization to install controls,
 update packages, invoke the EEPROM updater or reboot. Current evidence and the
 next approved stage are recorded in [readiness](PRODUCTION-READINESS.md).

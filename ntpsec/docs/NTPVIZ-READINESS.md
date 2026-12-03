@@ -1,5 +1,10 @@
 # ntpviz readiness qualification scope
 
+> **Retained record — not a current execution instruction.**
+> Historical November 26 inspection scope. The inspection and later permanent
+> deployment completed; this document is not an outstanding readiness gate.
+> Use [current readiness](PRODUCTION-READINESS.md) for current scope and obligations.
+
 Aaron approved J1-SVMF qualification and ntpviz.local.theama.co on November 26.
 The concrete [executable review](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-readiness-20261126-v1/review.md)
 binds one read-only capture per host. Preparation does not approve execution

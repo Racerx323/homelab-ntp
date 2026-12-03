@@ -1,4 +1,5 @@
-/* Linux SysV IPC metadata only. Never create, attach, remove or write a segment. */
+/* Linux SysV IPC metadata only; ensure may create an empty private NTP0.
+ * Never attach, remove or write sample data. */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <limits.h>
@@ -32,6 +33,21 @@ static void report(int id, const struct shmid_ds *s) {
 }
 
 int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "ensure")) {
+        if (geteuid()) { errno = EPERM; fail("root required"); }
+        int id = shmget(0x4e545030, 96, IPC_CREAT | IPC_EXCL | 0600);
+        if (id < 0 && errno == EEXIST) id = shmget(0x4e545030, 96, 0600);
+        if (id < 0) fail("NTP0 lookup/create");
+        struct shmid_ds s;
+        if (shmctl(id, IPC_STAT, &s)) fail("IPC_STAT");
+        report(id, &s);
+        if (s.shm_segsz != 96 || s.shm_nattch || s.shm_perm.cuid ||
+            s.shm_perm.cgid || s.shm_perm.uid || s.shm_perm.gid ||
+            s.shm_perm.mode != 0600) {
+            errno = EPERM; fail("unattached root:root 0600 NTP0 required");
+        }
+        return 0;
+    }
     if (argc < 3) { errno = EINVAL; fail("arguments"); }
     unsigned long long n = number(argv[2]);
     if (n > INT_MAX) { errno = EINVAL; fail("shmid"); }

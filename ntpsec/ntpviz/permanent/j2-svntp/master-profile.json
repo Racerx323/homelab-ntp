@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "node": "j2-svntp",
+  "address": "10.1.0.50",
+  "source": "10.1.3.83",
+  "host_key_alias": "10.1.3.21",
+  "state": "/var/lib/ntpviz-j2-svntp",
+  "web": "/var/www/ntpviz-j2-svntp",
+  "status": "/var/lib/ntpviz-status-j2-svntp/status.json",
+  "key": "/var/lib/ntpviz-j2-svntp/id_ed25519",
+  "known_hosts": "/etc/ntpviz-j2-svntp-known-hosts",
+  "renderer": "/opt/ntpviz/release/launcher.py"
+}

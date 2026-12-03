@@ -1,5 +1,11 @@
 # Fleet input reconciliation
 
+> **Retained record — not a current execution instruction.**
+> Dated November 26 input comparison, retained for provenance. Exact-match
+> statements below apply to that comparison, not subsequent repository edits.
+> The fleet procedure owns current reusable input rules.
+> Use [current readiness](PRODUCTION-READINESS.md) for current scope and obligations.
+
 Repository review, November 26, 2026. No live reads or runtime edits. Comparison
 uses the accepted OBS-09 entry hashes, whose continuity passed the full window,
 and current repository files. Evidence informs this review; fresh installation

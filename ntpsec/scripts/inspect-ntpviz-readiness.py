@@ -63,6 +63,12 @@ def collect(spec, helper):
                 healthy = False
         for path in spec['files']:
             row = helper.file_record(path, content=True)
+            expected = spec.get('export_sha256', {}).get(path)
+            if expected is not None and (row.get('sha256') != expected
+                                         or row.get('changed_during_read')
+                                         or 'base64' not in row):
+                row.pop('base64', None)
+                row['error'] = 'stable file with approved digest required'
             emit('file:'+path, row)
             healthy &= not row.get('error') and not row.get('changed_during_read')
         for path in spec['metadata']:

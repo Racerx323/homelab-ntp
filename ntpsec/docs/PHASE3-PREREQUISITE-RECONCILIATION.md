@@ -1,5 +1,11 @@
 # Phase 3 prerequisites and final observation
 
+> **Retained record — not a current execution instruction.**
+> Historical Phase 3 reconciliation. J2 Phase 3 was accepted November 26 with
+> D6/D7; OBS-05 was accepted November 27. Pending checkpoints below describe
+> their original dates and do not reopen those decisions.
+> Use [current readiness](PRODUCTION-READINESS.md) for current scope and obligations.
+
 Reconciled October 30, 2026, using retained October 26–29 evidence and Aaron's
 October 30 acceptance decisions. No new target contact or execution occurred.
 Historical observation proposals below retain their original scope; the current
@@ -57,6 +63,9 @@ proves OBS-05 recurrence. Aaron approved its bounded phase-gate deferral in the
 [final contract](FINAL-OBSERVATION-CONTRACT.md#obs-05-approved-phase-gate-deferral).
 
 ## Final observation decisions and next checkpoint
+
+Historical decisions below are superseded as a work queue by accepted OBS-09 and
+[current readiness](PRODUCTION-READINESS.md). No new observation is requested.
 
 Aaron selected a new 48-hour OBS-09 ordinary-service window with five-minute
 node/client samples and existing Munin records. OBS-09 has not started. The

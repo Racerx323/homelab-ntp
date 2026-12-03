@@ -84,7 +84,7 @@ class Scheduled(unittest.TestCase):
                              finished_epoch=slot+21, elapsed_seconds=20,
                              memory_peak_bytes=240*1024**2,
                              resource_admission=dict(accepted=True), accounting=dict(complete=True),
-                             input=dict(captured_epoch=slot-180))))
+                             input=dict(hostname='j2-svntp1', captured_epoch=slot-180))))
         def check(rows):
             app.scheduled_cycles(rows, 0, 86400, 'b'*32, 'c'*32)
         check(cycles)
@@ -122,7 +122,7 @@ class Scheduled(unittest.TestCase):
                                   started_epoch=i*3600+181, finished_epoch=i*3600+201,
                                   elapsed_seconds=20, memory_peak_bytes=1024,
                                   resource_admission=dict(accepted=True), accounting=dict(complete=True),
-                                  input=dict(captured_epoch=i*3600+1)))
+                                  input=dict(hostname='j2-svntp1', captured_epoch=i*3600+1)))
         def check(m=master, n=node, s=summaries):
             return app.closeout(m,n,s,0,86400,'b'*32,'c'*32)
         self.assertEqual(check()['cycles'],24)

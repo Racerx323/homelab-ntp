@@ -1,8 +1,11 @@
 # Phase 4 — J1 readiness and rebuild proposal
 
-Prepared November 30, 2026. Repository preparation only; no target contact,
-controller change, power change, installation or execution is authorized.
-Aaron approved the timing contract below. The bounded read-only inspection completed November 30; the rebuild remains preparation only.
+Originally prepared November 30, 2026. The replacement now runs as j2-svntp;
+V9 completed foundation technical acceptance December 1. The current Window 2
+candidate and execution state are in [readiness](PRODUCTION-READINESS.md).
+This proposal itself grants no target authority. Preserve Aaron's later scope
+amendment: safe fail-forward holds on deadline expiry, with native activation
+recovery unchanged and Kuma review at production acceptance.
 
 The [architecture plan](ntp-architecture-deployment-plan-v1.0.md#phase-4-rebuild-and-accept-j1-svntp)
 owns requirements; [OPERATIONS](OPERATIONS.md) and
@@ -14,7 +17,7 @@ not a second task ledger.
 ## Intended result and accepted baseline
 
 Clean-install the primary role currently named `j1-svntp` with replacement
-hostname `J2-SVNTP`, planned production IPv4 `10.1.0.50` and ULA
+hostname `j2-svntp`, planned production IPv4 `10.1.0.50` and ULA
 `fd36:5aa8:6971:1::50`, using the reusable `clockmaker.py` lifecycle. Preserve
 its working Debian 11 card intact as the exclusive replacement recovery medium.
 Aaron selected DHCP for first boot and will supply its address. Production static
@@ -43,61 +46,13 @@ hardware, current client continuity or authorize primary shutdown.
 
 ### Original operator arrangement — before November 30 transfer
 
-Aaron identified a Uputronics three-way GPS splitter with one DC PASS and two
-DC BLOCK outputs. J1-svntp connects to DC PASS and supplies antenna power;
-J2-svntp1 connects to one DC BLOCK output. The unused DC BLOCK output is capped.
-Aaron's final correction identifies J1-svntp's Uputronics Raspberry Pi GPS+RTC
-HAT as revision 6.4 and J2-svntp1's as revision 5.9. This supersedes the earlier
-both-6.4 statement. Aaron performs the antenna-cable move; the agent observes
-only within separately approved scope.
+Completed preparation; retained in the [Phase 4 preparation history](PHASE4-PREPARATION-HISTORY.md#original-operator-arrangement--before-november-30-transfer).
+Current state and pending work remain in [readiness](PRODUCTION-READINESS.md).
 
 ### Historical transfer procedure — completed under V3
 
-Aaron explicitly elects to perform the powered cable exchange; shutdown is not
-required under his handling disposition. Record this as the operator's decision,
-not a manufacturer hot-plug certification. J1 rev6.4/J2 rev5.9 identities are
-resolved. No HAT removal, power-control command or added antenna supply is
-included. The agent assesses measurements; Aaron handles the connections.
-
-1. Identify both hosts at the KVM, label the occupied splitter ports and host
-   cables, and retain the original mapping. Leave the unused DC BLOCK capped.
-   Capture J2's current GPS/PPS selection and independent IPv4/IPv6 client
-   responses before touching the connections. A failed baseline stops transfer.
-2. Using the verified connector-handling method, exchange the two occupied
-   connections: J2 to DC PASS, J1 to DC BLOCK. Do not bridge the outputs or add
-   another power feed. Record the start/end of the antenna-power interruption;
-   do not describe this as uninterrupted GPS reception.
-3. Keep J1 running. Verify fresh receiver/PPS observations, selected PPS with
-   fresh reference timestamps, stratum 1/leap 0, and independent source-bound IPv4/IPv6
-   client responses from J1-SVMF. Cached selection or a single response alone
-   does not establish reference recovery. Proposed bound: allow up to the
-   approved 30-minute convergence allowance, then require three consecutive
-   samples 90 seconds apart meeting offset ≤5 ms and jitter ≤1 ms.
-   Record any client-response failures; do not silently waive them.
-4. If the reference or client gate fails, stop cutover preparation, reverse the
-   occupied-port exchange using the same safe handling, and verify service in
-   the original mapping. Retain the failure; do not repeat the transfer
-   automatically. J1 remains powered and its original card unchanged.
-5. Once J2 continuity passes, execute only the separately bound network-owner
-   DNAT handover. Verify the intended rule state and real redirected client
-   traffic; direct probes to J2 do not prove DNAT. If this fails, restore the
-   recorded network baseline and keep J1 running. Do not invent a standby rule
-   or assume automatic failover.
-6. Only after both gates pass and the separately reviewed shutdown scope verifies
-   Kuma maintenance for J1 host and NTP monitors, shut down J1 through its console, isolate its
-   PoE power, remove and label the working Debian 11 card, and install the new
-   SanDisk High Endurance microSDXC 128 GB card. The image and installation
-   procedure must be bound separately before this step. Keep the recovery card
-   intact and never boot a second host with the same J1 address.
-7. For failed rebuild recovery, retain partial results, shut down/isolate J1,
-   reinstall the original card, and verify its console, network and NTP service.
-   Keep J2 supplying antenna power and serving redirected clients during this
-   recovery. Return DNAT to J1 only after verified service under the approved
-   recovery branch. Restoring the card does not require moving antenna power
-   back; any later reversal must repeat continuity checks.
-
-Replacement media and operator KVM access are confirmed by Aaron. The actual transfer and J2 continuity remain unverified; powered handling is
-an explicit operator disposition, not a completed physical qualification. No power, cable, card or network change has occurred.
+Completed preparation; retained in the [Phase 4 preparation history](PHASE4-PREPARATION-HISTORY.md#historical-transfer-procedure--completed-under-v3).
+Current state and pending work remain in [readiness](PRODUCTION-READINESS.md).
 
 ### Current network handover baseline — November 30
 
@@ -133,88 +88,13 @@ remains open. No broad alert suppression or notification test is included.
 
 ### Historical preparation and consumed observations — November 30
 
-The following records describe earlier preparation, not the current network
-baseline or authority. The renewed review above owns the next handover inputs.
-
-Retained V2 inspection integrity was rechecked locally: all 16 entries in its
-result-integrity manifest match. No consumed collector was executed. The peer
-scope uses the installed `/usr/local/bin/ntpq` and `timeservice.service`; master
-probes explicitly bind `10.1.3.83` and `fd36:5aa8:6971:1::83`. Reuse those
-repository-owned measurement paths in a new operation, not archived executable
-imports. Their successful retained results establish previous command behavior,
-not present health or post-transfer continuity.
-
-| Transition | Qualification result and remaining evidence |
-| --- | --- |
-| Original wiring → J2-powered antenna | Mapping and reverse operation are defined. J2 HAT identity is operator-confirmed as revision 5.9; Aaron elects the powered cable exchange; no manufacturer hot-plug certification or completed physical qualification is claimed. |
-| Reference reacquisition → shutdown permission | A single peer snapshot is insufficient. Bind repeated selected-association/reference observations and independently responding clients to the transfer interval; require current reference updates, not just a retained reach register. The measurement appendix binds local ntpq system/selected-association reads; native selected-association fields still need read-only admission. Reach may remain 377 and is not a freshness clock. |
-| UDP-only refinement → IPv4 handover | Preserve existing rule identity and source/interface scope. The nine-member list is complete and the server-list correction is decided. Exact controller baseline/readback and all list consumers remain to bind. |
-| Listed-client request → translated reply | J1-SVMF `.83` is not a redirect-list member. Select volumio 10.1.0.48 (operator terminal access confirmed); bind its query tool and a reviewed destination, then correlate its ordinary UDP/123 request/reply with gateway translation evidence. Never spoof a listed source or add the master to the list for the test. |
-| Client exception removal → no upstream bypass | A successful redirected reply is expected, not a denial failure. Establish that the matching flow was translated and did not leave toward the original external destination; a timeout alone is also insufficient. Inspect other matching allows, preserve J1/J2 upstream access and account for stateful flow entries without flushing unrelated state. |
-| Failed network verification → restoration | Restore captured rule/list values and order, verify readback and J1 traffic, and prohibit J1 shutdown. If restoration reinstates the known client exception, retain it as unresolved remediation. |
-| Failed installation → old card | KVM and original card are confirmed. Restore only with J1 powered off and as an exclusive replacement; keep J2-powered antenna and redirected service until J1 is verified. |
-
-The network owner's existing `Ubiquiti/ntp-ipv6/run.py` implements firewall
-policy/list reads and writes, not a qualified DNAT transaction. Do not invoke
-that mutation-capable runner as a read-only NAT inspection or guess an endpoint.
-The smallest remaining network baseline is an operator-assisted inspection of
-the named NAT rule, both named address lists, their consuming firewall rules
-and native ordering/identifiers. Alternatively prepare a strictly GET-only
-capture after confirming supported controller endpoints. No authenticated
-controller access is included in this preparation.
-
-The [combined operation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-transfer-network-20261130-v1/outcome.md)
-was approved, entered admission and stopped on November 30 because supplied
-UniFi flow detail did not establish translated tuples. J1/J2 admission and
-Volumio operator inputs were retained; no controlled probe or physical/network
-change occurred. It is consumed, with no cleanup needed.
-
-The network-owned [return-path procedure](../../../homelab-network/Ubiquiti/ntp-path-inspection.md)
-and [V2 review](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-path-inspection-20261130-v2/review.md)
-address the missing reply observation and operator coordination together. The
-consumed V1 packet capture proves ordinary forward translation; no controlled
-query ran. V2 prepares a complete, verified query before any capture, excludes
-appliance traffic, and adds J1's route and bounded packet observation. V2 was subsequently approved and stopped at native admission: J1 lacks tcpdump.
-No client staging, capture or query occurred; it remains consumed. The direct
-J1-to-Volumio route is observed, but reply emission/receipt are unproved. Resolve
-a feasible endpoint observation before another review; no installation or NAT
-change is authorized. See
-P4-W-008 for the reassessment and closure condition.
-
-The [Volumio capability inspection](/home/aaron/code/.local-evidence/homelab-network/current/phase4-volumio-capture-readiness-20261130-v1/outcome.md)
-completed: tcpdump was not in the login path, and noninteractive sudo was denied.
-Aaron subsequently reports passwordless sudo configured; preserve the dated
-observation. The locally qualified [reply-source alternative](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-reply-source-20261130-v1/review.md)
-requires neither sudo nor endpoint capture: one unconnected UDP query records
-the actual sender and nonce alongside a narrow gateway capture. Direct SSH and
-compile-only readiness remove manual query-paste timing. The real loopback test
-establishes implementation behavior, not live reply delivery. Fresh execution
-approval/native admission remain required; no installation or NAT repair is included.
+Completed preparation; retained in the [Phase 4 preparation history](PHASE4-PREPARATION-HISTORY.md#historical-preparation-and-consumed-observations--november-30).
+Current state and pending work remain in [readiness](PRODUCTION-READINESS.md).
 
 ### Measured return-path defect — November 30
 
-The [completed reply-source observation](/home/aaron/code/.local-evidence/homelab-network/current/phase4-ntp-reply-source-20261130-v1/outcome.md)
-received J1's nonce-matching response at Volumio from the actual J1 address, while
-gateway conntrack retained UNREPLIED. Forward DNAT preserved the client's source.
-With the retained direct return route, this establishes a reply bypassing reverse
-translation for the tested same-LAN transaction. It does not establish every
-client's behavior. The diagnostic is consumed, with no configuration change.
-
-Before S1/S2 handover, prepare the network-owned return-path correction and exact
-rollback using actual supported UniFi controls; merely changing `.50` to `.51`
-does not correct this observed mechanism. Verify client-visible reply identity,
-server exemptions and policy scope in a new approved operation. Source NAT/hairpin
-support is a candidate to assess, not a chosen or authorized rule. P4-W-009 owns
-this preparation, separate from the IPv6 closeout obligation.
-
-The network owner now maintains the concrete [correction and rollback proposal](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md):
-a scoped source-NAT companion to gateway LAN address, restricted to the nine
-clients and active backend UDP/123, with no forced source port. J1 repair must
-pass before the future paired J2 handover. The proposal explicitly covers shared
-server-side identity/rate controls, routed direct-query side effects, state expiry,
-server-list correction and exact baseline restoration. Native/controller IDs,
-order and supported post-DNAT matching remain to bind; this is not executable
-approval. No live reads or changes occurred during this preparation.
+Completed preparation; retained in the [Phase 4 preparation history](PHASE4-PREPARATION-HISTORY.md#measured-return-path-defect--november-30).
+Current state and pending work remain in [readiness](PRODUCTION-READINESS.md).
 
 ## Approved timing contract and implementation gap
 
@@ -249,35 +129,8 @@ J1 acceptance.
 
 ## Smallest current-state inspection to prepare
 
-Prepare one read-only readiness scope, with separately bound host/controller
-captures where ownership requires it. Derive checks from the reusable execution
-requirements rather than a weaker parallel preflight. Use established host keys
-and hostname, admitting the current boot ID per operation. Missing known-host
-identity or authentication is an input gap, not permission to accept a new key.
-
-- **J1:** read OS/architecture/board identifiers, boot/root mapping, package and
-  installed tool versions, service/unit state and configuration, accounts,
-  network/listeners, device metadata, bounded time/GPS state through existing
-  endpoints, storage/inodes and hardware-health observations. Record current
-  boot configuration and update policy. No apt refresh/upgrade, UART open,
-  receiver command, stress test, watchdog open, write or service invocation.
-- **J2 and independent client:** bounded current NTP/GPS/PPS service observations
-  and IPv4/IPv6 client responses. Identify the actual client/source addresses.
-  Use the Windows network stack for workstation mDNS checks; known WSL multicast
-  limitations are not proof of absent advertisement.
-- **Network owner:** inspect current primary/standby DNAT, address families,
-  enablement, ordering, source scope and rollback identities. Controller GET
-  output that omits NAT state is insufficient; use a supported read-only export
-  or operator-provided rule view. No mutation fallback or broad secret export.
-- **Operator physical inputs:** exact antenna maintenance mapping and replacement
-  card/console details. Read-only software cannot establish power continuity.
-
-Bound commands, log size, duration and permitted queries in the executable
-inspection review; preserve partial output and status before assertions. The
-result must identify which execution prerequisites are established and which
-remain unproved. The [bounded inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-readiness-20261130-v2/review.md)
-completed J1/J2/master reads and fixed-source client probes; all roles are consumed.
-NAT export and physical continuity are excluded and remain separately required.
+Completed preparation; retained in the [Phase 4 preparation history](PHASE4-PREPARATION-HISTORY.md#smallest-current-state-inspection-to-prepare).
+Current state and pending work remain in [readiness](PRODUCTION-READINESS.md).
 
 ## Proposed rebuild sequence and approval boundaries
 
@@ -315,6 +168,22 @@ owner-controlled network/power actions. Include bounded diagnostics and recovery
 inside their approval instead of asking at each command. Do not seal while exact
 hardware, execution inputs or affected client behavior remain unspecified.
 
+## Replacement monitoring and maintenance after reboot
+
+Use the December 3 reboot as the core-service baseline. Foundation V9 verified 29 generic Munin plugins from J1-SVMF over both families and left master configuration untouched. The remaining P4-AC-05 evidence belongs to `j2-svntp` (.50 / ::50). [Foundation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v9/outcome.md) · [Reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md)
+
+Start with one bounded read-only inventory of the replacement and J1-SVMF. Record effective unit, timer and cron definitions, last/next triggers, producer records, node plugins and access rights. On the master, resolve effective includes, canonical node names, update targets, RRD directories, rendered sites and contact bindings for the legacy host, replacement and serving peer. Use these observations to identify which owner changes are actually needed.
+
+| Owner and integration | Evidence needed for the replacement |
+| --- | --- |
+| NTP leap maintenance | Read the installed leapfile, expiry, owner, effective fetch service and timer, and latest native result. Bind the replacement paths and service account before enabling any missing schedule. Distinguish initial invocation from genuine four-week recurrence. If recurrence falls beyond acceptance, record its due date, owner and disposition. [Fleet timer](../templates/ntpleapfetch.timer) |
+| Statistics retention and fleet reporting | Check actual stats output, rotation, free bytes/inodes and retention configuration. Trace the retention and needrestart reporting schedules to their own successful completions and root-private records. Confirm that Munin reads both records and reports their ages. A guarded needrestart scan alone cannot establish scheduled reporting or mail delivery. [Statistics retention](../scripts/statistics-retention.py) · [Producer record contract](../../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md#producer-success-record-contract) · [Needrestart owner](../../../homelab-server-configs/Needrestart/README.md) |
+| Munin node and master (P4-W-025) | Bind NTP health, statistics, storage and job readers to replacement paths and actual receiver associations. Verify config/fetch from the master over both families. Register one canonical updater after resolving legacy names and RRD ownership. Verify successive scheduled updates, fresh graphs, limits and private HTML/PNG for the replacement while the peer continues updating. Reconcile alert routing and delivery with the notification owner. [Node profile](../../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md) · [Master lifecycle](../../../homelab-monitoring-observability/Munin/master/configuration-lifecycle.md) |
+| ntpviz | The permanent master profile names .51 and uses shared output and status paths. Bind a distinct replacement source, restricted read access, publication paths and freshness monitoring before onboarding .50. The [replacement onboarding proposal](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntpviz-onboarding-preparation-20261203-v1/review.md) binds the source, candidate paths, schedule and remaining owner changes. Verify genuine refresh, correctly labelled 1-, 7- and 30-day reports, available input span and last-good recovery for each affected site. [Master profile](../ntpviz/permanent/svmf.json) · [Publication owner](../ntpviz/PERMANENT.md) |
+| Hardware, watchdog and notifications | Capture replacement cooling, thermal and undervoltage state under ordinary load. Reconcile effective watchdog/reset controls and actual mail receipt against fleet requirements. Record any missing native proof or operator disposition. The peer’s watchdog exception applies only to .51. [Watchdog owner](../../../homelab-server-configs/watchdog/readme.md) · [Observation criteria](FINAL-OBSERVATION-CONTRACT.md#acceptance-criteria) |
+
+After integration evidence and any explicit deferrals are recorded, prepare the separate 48-hour review with replacement-specific streams, graph identities, fresh independent client boundaries and job schedules. Keep Kuma monitors 14 and 3 paused until Aaron’s production-acceptance review (P4-W-010). The serving peer retains redirected traffic and antenna power.
+
 ## Recovery and acceptance criteria
 
 | ID | Required result |
@@ -350,13 +219,22 @@ not claim an unmeasured optimum or guarantee that no future error can occur.
 
 ### Imaging and initial access record
 
-The new 128 GB card is not imaged. Prepare it away from the running server. Before
-any write, Aaron identifies the new removable device by model and hardware/device
-identity; the preserved Debian 11 card must not be the selected destination.
-Use the plan's Raspberry Pi OS Lite 64-bit Trixie image. Record exact image
-release, source/digest verification, Imager version, selected device and successful
-write verification. Aaron selected `J2-SVNTP`, `ama`, DHCP for first boot and the existing operator
-SSH public key. He supplies the DHCP address after boot. Never place a private key,
+Aaron reported December 1 that Raspberry Pi OS Lite 64-bit, release dated
+**2026-12-01**, was written to the replacement SD card and successfully verified.
+This supersedes his earlier same-day report that imaging had not started. Record
+this as operator-reported write verification. Subsequent read-only inspection of
+Windows G: confirmed the boot-partition release and provisioning files; it does
+not independently verify the entire image or establish first-boot success. The selected medium is the new SanDisk High Endurance
+128 GB card; preserve the working Debian 11 card intact.
+
+The exact image filename/source digest and Imager version were not supplied.
+Trixie remains the selected platform; confirm the installed OS and provisioning
+at first-boot admission rather than treating the release date as proof of them.
+Aaron selected `j2-svntp`, `ama`, DHCP for first boot and the existing operator
+SSH public key. The card actually contains lowercase `j2-svntp`, `ama` and password
+SSH, without a public key. Aaron approved lowercase identity and installing the
+reviewed public key through KVM before the first remote login. He supplies the
+DHCP address after boot. Never place a private key,
 password or Wi-Fi secret in repository inputs or the review.
 
 Set locale/timezone to the intended operating values (America/Chicago), with
@@ -370,7 +248,7 @@ card is an exclusive replacement, never another running .50 host.
 
 | Output/input | Bound policy and source | Native completion rule |
 | --- | --- | --- |
-| Host/platform | Replacement J2-SVNTP (legacy recovery j1-svntp); Raspberry Pi OS Lite Trixie arm64; rev6.4 HAT; new 128 GB card | Record board, OS/kernel, boot/root device, firmware and image identity after first boot; admit new boot ID |
+| Host/platform | Replacement j2-svntp (legacy recovery j1-svntp); Raspberry Pi OS Lite Trixie arm64; rev6.4 HAT; new 128 GB card | Record board, OS/kernel, boot/root device, firmware and image identity after first boot; admit new boot ID |
 | Network | .50/22, gateway 10.1.0.1, planned ULA fd36:5aa8:6971:1::50/64; DNS VIP .55/::55; Ethernet | First boot uses DHCP at the operator-reported address. Network owner binds actual interface/MAC, connection owner, IPv6 route/RA and resolver configuration before later static publication; preserve current .51 NAT |
 | host.json | Closed clockmaker schema, verified replacement hostname, hash-bound source-build-recipe.json | Populate exact installed package map and actual Python version/module directory after base commissioning; no guessed package versions |
 | Source artifacts | Existing recipe: GPSD 3.27.5, NTPsec 1.2.5, two build jobs and pinned publisher hashes | Verify signatures/provenance and cache bytes; select any source update through explicit review, not an implicit latest-version download |
@@ -392,6 +270,12 @@ unreviewed configuration changes.
 
 ### Fleet commissioning ownership and verification
 
+Follow the [governing foundation-first order](ntp-architecture-deployment-plan-v1.0.md#foundation-first-commissioning-order):
+base OS, fleet application baselines, clockmaker GPSD/NTPsec, then service-dependent
+integration and acceptance. Webmin, mail, needrestart, watchdog and Munin baseline
+installation/configuration precede the core trial. Explicitly control watchdog
+reset behavior and defer only NTP-dependent checks/triggers until NTP is ready.
+
 Base OS imaging, full update and required reboot precede the core trial. Bind
 firmware/EEPROM behavior and package simulation to the image; do not repeat the
 J2 historical update wrappers. Provision runtime accounts, UART/PPS/RTC/network
@@ -406,6 +290,37 @@ core installation success is not completion of host maintenance, mail delivery,
 watchdog recovery, graph integration or final production observation. No notification
 test or failure injection is authorized by this preparation.
 
+### Commissioning command binding — December 1 preparation
+
+The release date and successful write verification are now operator-reported.
+Imager version and image provenance details remain unrecorded. Keep the old card
+running until an approved operation verifies both Kuma pauses. Preserve the
+November 30 preparation records as historical inputs; do not reseal them to
+imply that imaging had already occurred then.
+
+Use the existing [clockmaker command sequence](FLEET-QUALIFICATION.md#execution-sequence-after-approval)
+for the core installation, with phase-specific preflight and current-run receipts.
+Complete the following owner bindings in the same rebuild review before sealing;
+these are remaining preparation tasks, not instructions to run on a target now.
+
+| Commissioning boundary | Reusable implementation and remaining binding |
+| --- | --- |
+| New OS admission | Bind console-verified hostname, DHCP address and new SSH fingerprint; record image, root medium, OS/architecture, package state and current boot. Do not reuse the old card's key as proof of the new OS. |
+| Base OS and build prerequisites | Bind native package refresh, simulation, full update, dependency installation and required reboot commands to the selected image. Include firmware/EEPROM effects, package-hook notification effects, pending package state and old-card recovery. A package list alone is not an executable update procedure. |
+| Accounts, boot and network | Bind the fleet-owned non-root ntp account, actual UID/GID, UART/PPS/RTC settings and network-owner transition from DHCP to planned static addresses. Preserve the .51 NAT pair and J2 antenna power. Do not copy legacy or J2 SHM mappings. |
+| Webmin | Use the [Webmin owner](../../../homelab-server-configs/Webmin/README.md) with Aaron's December 1 host-specific exception: direct HTTP at `http://ntp.local.theama.co:10000`, restricted to trusted LAN management. Caddy onboarding and the proposed webmin-ntp alias are cancelled. Bind exact listener/access configuration, authenticated browser checks and restoration; require only `10.1.0.50:10000` and `[fd36:5aa8:6971:1::50]:10000`, with no localhost listener requirement. |
+| Watchdog | Use the [watchdog owner](../../../homelab-server-configs/watchdog/readme.md): identify and adopt or explicitly change the native owner/settings. No generic daemon installation or replay of a J2 panic test. Fresh J1 recovery qualification remains distinct. |
+| Needrestart and mail | Bind the [Needrestart owner](../../../homelab-server-configs/Needrestart/README.md) producer, Raspberry Pi kernel filter and schedule to the fleet mail configuration. Establish supported recipient/sender and notification authority before enabling jobs; no delivery test follows from preparation. |
+| Core NTPsec | Use only clockmaker prepare/build/configure/install/apply/activate/check-client/accept-service. Generate closed-schema inputs from the approved discovery rules and validate with the execution implementation. Preserve the approved 1800/2700-second limits and separate stability period. |
+| Monitoring and closeout | Bind J1 Munin objects, dashboard source and Kuma IDs 14/3 to their actual endpoints; require fresh results after resume. Use current-run restore commands and old-card fallback without changing J2. Bind reboot persistence and the separate 48-hour observation before their execution. |
+
+The foundation README explicitly excludes use as a standalone fleet installer;
+its existing application inventory must not be used as a shortcut for j2-svntp.
+Local lifecycle qualification already exists, but it does not qualify these
+unbound owner transitions or establish native compatibility with the replacement
+image. Finish those command/result/recovery bindings together; do not claim an
+executable seal on the basis of policy tables alone.
+
 The native trial must preserve complete build/test logs, fresh phase-specific
 preflight results, installation/configuration receipts, real client-challenge
 results, recovery outcomes and reboot measurements. Export them off-node. Require
@@ -416,16 +331,413 @@ a fixture. Existing local lifecycle tests support contracts, not J1 qualificatio
 
 ## Concrete next checkpoint
 
-The [J1 shutdown/rebuild review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-rebuild-preparation-20261130-v2/review.md)
-now binds the ordered maintenance/shutdown, fresh-card commissioning, clockmaker
-lifecycle, conditional old-card recovery and Kuma restoration. It is review-only;
-the new card is not imaged and image/provisioning and native-derived J1 execution inputs remain
-unbound. Replacement identity is J2-SVNTP/ama with DHCP first boot and the
-existing public key; Aaron supplies its address. Aaron reports Kuma host ID 14 and NTP ID 3 both UP; exact configuration
-and active-state readbacks remain admission requirements. He approved 30-minute
-stability and 48-hour J1 observation. The four-hour attended window is approved; select its start when ready. P4-W-004 and P4-W-010 own these gaps.
+[Readiness](PRODUCTION-READINESS.md#decision-and-next-action) owns the current next
+action. The preparation checkpoints retained below describe their dated stage;
+the December 2 whole-commissioning reassessment supersedes them as a work queue.
 
-The transfer is complete and consumed, with J2 supplying antenna power and both
-IPv4 NAT targets at .51. Do not replay it or use its approval for shutdown.
-No target access, pause, imaging, installation or shutdown occurred while
-preparing this review. Preserve current J2 acceptance and separate obligations.
+The [December 1 commissioning review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-commissioning-20261201-v1/review.md)
+binds inspected boot inputs, approved lowercase `j2-svntp`, KVM public-key
+installation, native input generation and bounded GPSD pairing. The full offline
+suite and local Windows boot-pair publication/restoration qualification pass.
+The [network-owner procedure](../../../homelab-network/Ubiquiti/ntp-primary-host-network.md)
+binds the DHCP-to-fixed-address transition and KVM recovery; actual new-OS profile
+and connectivity remain native admission checks.
+
+The coordinated candidate now binds the foundation owner phase entrypoint,
+signed runtime package resolution, guarded Munin publication/containment and
+native clockmaker deadline recovery, independent acceptance, stability and
+ordinary persistence reboot. Local qualification supports these contracts;
+actual new-host behavior remains live admission/acceptance. Review its exact
+seal before execution. P4-W-012/013 track preparation and native acceptance;
+P4-W-010 owns Kuma readback/restoration. Later NTP-dependent integration and the
+48-hour final observation are separate, not implicit in core qualification.
+Aaron approved two attended windows of up to four hours each: foundation
+acceptance first, then clockmaker/recovery/stability. In each window, stop forward
+work at hour three and reserve the final hour for recovery. Choose each start
+when ready; J2 continues serving throughout. Between windows retain verified
+foundation state and the recorded Kuma maintenance/restoration disposition.
+
+The November 30 transfer is complete and consumed. J2 supplies antenna power;
+both IPv4 NAT targets remain .51. The old card stays running until verified
+maintenance of Kuma monitors 14 and 3 and an approved shutdown. This preparation
+made no card writes, target connection, monitor changes or shutdown. Preserve
+accepted J2 state, historical preparation records and separate obligations.
+
+### Foundation Webmin RAM selection
+
+Follow the governing foundation-first sequence and the Webmin owner's RAM policy:
+apply memory caps only to hosts with at most 1 GiB RAM. Above that threshold,
+select no Webmin memory or swap cap using current host facts. Keep accounting
+and require working authenticated dashboard content over both families with no
+new OOM/restarts before foundation acceptance. This does not modify accepted
+peer deployments or reopen their historical acceptance.
+
+## Whole commissioning reassessment — December 2
+
+The required deliverable is a repeatable **complete host commissioning and NTPsec
+installation**, with clockmaker as the NTP entrypoint and fleet applications in
+their owning repositories. It is not a collection of successful continuation
+receipts. j2-svntp1 production acceptance remains valid; the replacement has not
+proved that end-to-end build process. Local component tests did not establish it.
+No new target operation or successor is authorized by this reassessment.
+
+### What the accepted peer actually established
+
+The accepted [peer configuration](../configs/j2-svntp1-ntp.conf) already defines
+drift, leapfile, statistics/protostats, preferred PPS, selectable NMEA, NTS and
+access restrictions. Those directives are also in the fleet template and the
+replacement's applied configuration. They were not missing. The stale candidate
+comment is corrected in the repository mirror and template; active directives
+are unchanged. Frozen deployments, captured originals and seals retain their
+original bytes. A repository comment correction does not change a deployed file.
+
+The retained [October 14 commissioning result](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v5/outcome.md)
+used PPS-first acquisition and promoted the final sources without restarting
+ntpd. The [October 15 inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/production-inspection-20261015-v1/outcome.md)
+then observed learned drift on that host. Its capture has an unrelated assumed
+GPSD-account failure, which remains recorded; the drift observation is retained.
+The later [ordinary all-source transition](/home/aaron/code/.local-evidence/homelab-ntp/current/production-transition-20261015-v2/convergence-outcome.md)
+passed convergence, followed by separately accepted client/restart/boot checks.
+This chronology does not prove that a fresh host without learned drift follows
+the same startup behavior or converges within the same bound.
+
+Before this correction, `prepare-fleet-inputs.py` emitted ordinary all-source
+startup directly. That omitted the accepted peer's first acquisition sequence.
+The corrected generator binds the existing supervisor/PPS helper with this host's
+observed units and declared upstreams; absent drift selects PPS-first promotion,
+and present numeric drift selects ordinary startup. Both retain the 30-minute
+precision gate. Present drift alone is not evidence of learned-frequency quality.
+Historical records explain this design gap; they must not become installation
+inputs or require copying another host's drift, UID/GID, SHM mapping or old bundle.
+
+### Lessons mapped to current owners and remaining work
+
+| Accepted lesson or observed failure | Current reusable owner/path | Disposition before another successor |
+| --- | --- | --- |
+| Foundation installs use one signed package selection/cache, explicit stdin and native prerequisites | Server-configs `foundation/ansible/prepare.yaml`, `configure.yaml`, package-root/cache helpers | Cache, mail EOF and Socket6 corrections exist. Bind the same owner entrypoint from preparation through acceptance; do not add missing executable behavior in reviews. Successful continuations do not prove a fresh uninterrupted install. |
+| Webmin must tolerate generated settings, use host-appropriate resources and prove its real browser session | Server-configs `foundation/ansible/commission-ntp.yaml`, `correct-webmin.yaml`, shared Webmin start tasks and browser finish | V9 passed on the replacement after the preceding failures. Preserve that accepted baseline; do not reinstall it. Future fresh commissioning must use the same corrected tasks and native predicates, with canonical-hostname dashboard and independent family transport checks. |
+| Monitoring installation includes its actual downstream consumer | Monitoring Munin installer and master registration procedure | V9 proved node plugins and master queries, not dashboard registration. P4-W-025 remains an owner integration; node installation is not complete monitoring onboarding. |
+| Every host has its own network identity and permits | Network-owner per-host NTS admission, followed by clockmaker authenticated-peer checks | Replacement permits and native NTS exchange now pass. Keep this prerequisite before activation; a peer MAC permit or fixture cannot substitute. |
+| First frequency acquisition differs from a restart using learned drift | NTP `prepare-fleet-inputs.py`, `clockmaker-service.py`, existing supervisor/PPS helper | P4-W-030: local implementation binds observed drift state and reuses PPS-led commissioning for absence; qualify that path natively. Preserve all-source production startup and selectable NMEA; changes to commissioning behavior/duration require a reviewed decision. Do not just retry or increase a timeout. |
+| Runtime evidence must survive failure | Clockmaker native measurement/journal/export boundary | Capture bounded drift metadata/content and protocol/loop/peer statistics before and after the relevant transition, recording absence on a fresh host. Canonical path directives do not prove runtime contents were collected. Preserve learned state through recovery; do not delete it or seed an unsettled/foreign frequency. |
+| Independent recovery is a separate result from controller recovery | Clockmaker service helper and FLEET-QUALIFICATION recovery procedure | P4-W-029: the new prove-recovery mode reaches its timer handoff after service start without requiring precision. It shares activation's guard/restoration and cannot commit production. Ordinary activation still restores on health failure. Native expiry remains required. Keep both deadlines and failure containment; never report early controller recovery as timer-expiry proof. |
+| Acceptance covers the final host, not just installation | Foundation owner, clockmaker and monitoring/maintenance owners | Still require actual independent clients, stability, boot persistence, maintenance/statistics/dashboard integration, the 48-hour observation and production acceptance before Kuma resumption. Keep accepted foundation/build/pairing/configuration results; no replay to obtain a clean history. |
+
+### Small implementation scope and order
+
+1. Use the retained peer sequence above as the design baseline. Finish the
+   first-start/learned-state decision in the existing fleet inputs and owner
+   lifecycle. Record present, absent or unusable drift as an observation; absence
+   is a valid fresh-install condition, not a prerequisite requiring pilot data.
+2. Close only the missing native evidence with bounded read-only drift and
+   protocol/statistics capture. That informs the startup decision; it does not
+   replace this whole-procedure reassessment or authorize another activation.
+3. Reuse existing supervisor, journal and recovery functions for the selected
+   transition. Qualify the actual owner path and its relevant failure boundary;
+   do not build a parallel commissioning runner or simulate oscillator convergence
+   to claim target acceptance. Preserve the presently approved precision limits.
+4. Reconcile the remaining owner handoffs, including Munin master registration,
+   before assembling one coordinated review. Bind executable owner files and
+   declared inputs; state unfinished native checks. Retain the healthy foundation
+   and installed source release instead of rebuilding them.
+
+P4-W-031 tracks this transfer of accepted lessons into the reusable procedure.
+P4-W-030 and P4-W-029 remain the concrete startup and recovery obligations.
+Foundation V9 acceptance remains valid; repeatability of the complete fresh-host
+procedure remains unproved. No accepted-host tuning or sealed operation is changed.
+
+## Implementation and retirement assessment — December 2
+
+Aaron authorized repository correction and retirement assessment using the
+accepted peer's evidence, without target contact or deletion. The existing
+Phase 4 ledger remains the work record; no new deployment runner is introduced.
+
+### Implementation result and evidence limits
+
+The [local qualification record](/home/aaron/code/.local-evidence/homelab-ntp/analysis/commissioning-lessons-20261202/qualification.json)
+binds source digests and retained test logs. The full NTP offline suite passed in
+the native local runtime, as did the focused foundation regressions. The initial
+sandbox run exposed different `/home` ownership to an unchanged maintenance guard;
+native metadata resolved that environment mismatch without changing permissions,
+fixtures or production checks. Markdown, file-link and whitespace checks passed.
+The workspace-root vexp completion check was unavailable; repository tests supplied
+the executable validation.
+
+| Lesson | Implemented owner path and local verification | Remaining native result |
+| --- | --- | --- |
+| Acquisition precedes ordinary production startup | `prepare-fleet-inputs.py` binds version 3 of `pps-startup.py`; its existing state machine uses observed SHM units and declared upstreams. Tests run the real input generator, bootstrap construction, promotion decisions and file handling for absent/present/invalid drift. Legacy trial policies remain unchanged. | Observe replacement drift before selecting the next reviewed transition; prove PPS acquisition, frequency events, same-process promotion and final precision on the host. A numeric file is not acceptance. |
+| Completed source installation is preserved | `clockmaker.py refresh-cli --include-startup` stages the two CLI helpers and startup helper from the current owner source against the retained release. Release hashes bind the runtime dependency; other payloads and build provenance remain unchanged. Existing update/install/reverse recovery owns publication. | Install only the qualified delta under a new approved review; verify the actual installed helper and profile. No build replay. |
+| Failure must retain useful observations | Service preflight records drift identity/content; activation and restoration save bounded runtime records, including statistics inventory, protocol tail and supervisor decision before stop. Local file tests cover bounds and non-following of protocol symlinks. | Capture actual replacement files and native journal/timer records; tails are not complete or atomic history. Diagnostic errors do not suppress restoration. |
+| Independent recovery must not depend on precision | `prove-recovery` shares activation admission, start, 45-minute guard and restore. It returns `awaiting_recovery`, emits no acceptance challenge and does not enable startup. Tests exercise that execution/recovery path and reject early expiry. | Observe actual expiry and restored bootstrap after controller exit, with same-boot continuity and native service journal. Local command seams do not prove systemd execution. |
+| Repairs must reach fresh foundation installation | Fresh foundation configure and Webmin correction import the same owner configure/start/accept tasks. The existing parity test now covers the fresh path as well. Native local APT cache resolution and actual localhost Ansible package-root, mail EOF/timeout and start-predicate regressions pass. | A future fresh host must exercise the complete installation; replacement V9 repairs are retained as repairs, not relabeled uninterrupted success. |
+| Integration includes downstream consumers | The fleet handoff sequence requires per-host network permits before activation, then Munin master registration, leap/statistics maintenance and ntpviz onboarding through their owners. | P4-W-025 master registration passed December 3 with two scheduled updates; replacement ntpviz onboarding and producer acceptance remain open. |
+
+The local PPS tests use controlled measurement inputs to verify decisions, not
+to simulate or certify oscillator convergence. No target startup, native expiry,
+reboot, live source update or production acceptance is claimed. Foundation V9,
+source build/install and receiver pairing remain valid completed stages.
+
+### Retirement dispositions
+
+Aaron owns retirement decisions. Component maintainers own the replacements
+listed below. Eligibility requires both a verified replacement and discharged
+consumers/obligations; a historical label alone establishes neither.
+
+| Material and purpose | Consumers and verified replacement | Disposition and retirement trigger |
+| --- | --- | --- |
+| The 32 retired review paths repaired under P4-W-033 | Historical links use the verified locator table in OPERATIONS-HISTORY. Twenty reviews resolve in the historical archive; twelve match the original hash/size in three retained nested archives. The private resolution record retains that verification. | Duplicate working copies are already retired. Do not recreate them or count their bytes as a new saving. Keep the archive copies while their linked decisions/acceptance/recovery obligations remain. |
+| OPERATIONS-HISTORY and PHASE4-PREPARATION-HISTORY | Current procedures are replaced by OPERATIONS, fleet qualification and owner procedures; referenced failure/decision history remains unique. | Superseded as instructions, retained as supporting evidence. Trim a section only after its unique lessons, inbound anchors and recovery references have verified replacements. No whole-file deletion candidate. |
+| MAINTENANCE-UPDATE-EXECUTION and monitoring-job-success-review | `review-maintenance-update.py` and `run-munin-readiness.py` still bundle these files; Munin owner documents also link the latter. | Defer retirement until those executable consumers bind current owner procedures and their exact inputs are qualified. Removing the documents first would break preparation. |
+| PRODUCTION-OBSERVATION-CONTRACT | Munin `review_ntp_observation.py` bundles it; attribution/statistics docs consume its coverage anchor. It also retains accepted OBS-02 limitations. | Retain contract/limitations. Migrate producer/schema detail only with consumer updates and preserved acceptance provenance. |
+| MAINTENANCE-NATIVE-RUNBOOK and historical maintenance reassessment | Dated host-specific recovery context; current maintenance mechanics belong to foundation. | Retain while EEPROM inhibition/protected-backup obligations remain. Owner transfer and explicit discharge, not completion of a documentation cleanup, permit retirement. |
+| Consumed Phase 4 continuations and their release/controller/backups | Current fail-forward state and reverse-order source/configuration recovery depend on them; P4-W-029/030/031 still use failure evidence. | Keep until corrections are natively verified and each recovery obligation has a verified replacement or explicit discharge. Local tests alone do not release these records. |
+| Accepted J2/ntpviz/OBS records | Support deployed state, D1–D7/OBS-02 limitations and deferred dashboard reboot persistence. | Retain while those systems/limitations remain supported. Preserve the smallest verified acceptance and recovery set when obligations eventually close. |
+| NTP task staging under `.local-workspaces` | No NTP/foundation/Webmin-named task directory was present in the checked shared parent. Current task tests use scoped temporary directories. | No registered inactive NTP staging was identified for removal in this assessment. This is not a claim about unrelated workspace directories. |
+
+This assessment establishes **no new deletion set**. Existing duplicate removal
+is verified; the remaining named material has current consumers, unique evidence
+or unresolved recovery obligations. Reassess those specific triggers rather than
+retain every future copy indefinitely or defer all assessment to project closeout.
+
+## Replacement runtime observations and native preparation — December 2
+
+P4-W-030's missing runtime input is now observed: [bounded read-only collection](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-drift-observation-20261202-v1/outcome.md)
+found no configured drift file. Both retained protocol starts entered frequency
+acquisition; neither establishes learned frequency. Bootstrap synchronization and
+foundation service health passed, NTPsec remained inactive/disabled, and boot
+continuity and the retained release manifest digest matched. Protocol/loop files
+and legitimate mixed-owner active/dated aliases are retained. An initial metadata
+command failed; its receipt remains alongside the successful declared-path reads.
+
+The [native qualification preparation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-drift-observation-20261202-v1/native-qualification-preparation.md)
+binds three helper updates with 162 payloads preserved, generated PPS policy v3,
+independent 45-minute recovery expiry plus five-minute restoration, intended
+30-minute convergence, client/commit, 30-minute stability and planned reboot checks.
+No observed drift is seeded or discarded. P4-W-029 and native P4-W-030/031 acceptance
+remain open. Assemble exact generated inputs and owner invocations and verify
+provenance before sealing; this preparation grants no execution authority.
+
+## Exact continuation assembly — December 2
+
+The [unsealed candidate](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v2/review.md)
+binds the verified installed stage, three helper updates with 162 preserved
+payloads, exact configuration/service inputs, current-phase command bindings and
+reverse-order configuration/helper recovery. The fresh renderer cannot represent
+this continuation without new same-boot pairing; P4-W-035 is resolved by the owner
+`refresh-service` path, which preserves bound installed mapping and configuration.
+It makes no fresh pairing or native-readiness claim.
+
+Actual owner generation and 18 lifecycle command forms pass locally, along with
+focused regression, candidate schema checks and repository-wide pre-commit.
+Source-to-bundle provenance and member integrity are checked before sealing.
+The initial local candidate validation substituted retained NTP account IDs.
+The refreshed assembly instead calls shared offline profile validation without
+account substitution; native identity/account/configuration admission remains mandatory. No target
+contact, activation, archive or seal is part of assembly. Native cold acquisition,
+timer expiry, client/commit, stability and reboot remain open. Start deadline and
+execution approval must be recorded separately; no historical receipt is replayed.
+
+## Shared installer-contract reassessment — December 2
+
+P4-W-036 follows Aaron's challenge to the update-only refresh path. The initial
+local resolution of P4-W-035 did not establish fresh-install correctness.
+
+| Concern | Finding and disposition |
+| --- | --- |
+| Same-boot pairing | Justified for a fresh native observation within one operation. It is not a permanent host-identity requirement or permission to fabricate pairing for a helper update. Refresh preserves bound installed mapping and still requires fresh native admission. |
+| Common validation | Defect: generators had separate partial checks while native admission owned the complete service-profile contract. `validate_service_profile` is now shared by both generation paths and live admission. Native account lookup remains in admission, without an offline bypass parameter. |
+| Duplicate generation | Defect: two file/profile writers could diverge. Both now use `publish_service_inputs`, validating before output. Paths differ only as declared inputs; policy, health, client and file checks are common. |
+| Retained-release scope | The refresh label alone was insufficient. Refresh now verifies the previous manifest bound by the service profile and rejects any non-helper payload addition, removal or change before reusing mapping. |
+| Verification | Both entrypoints reject a non-independent client before writing output. Fresh same-boot/partial-pairing rejection remains; refresh rejects foreign predecessor/host and runtime payload changes. Actual CLI generation from the verified installed stage preserves NTP/unit/leap bytes, mapping and health/client criteria. |
+
+Evidence is in [shared-contract qualification](/home/aaron/code/.local-evidence/homelab-ntp/analysis/shared-input-contract-20261202/).
+Tests establish local input/transition contracts, not uninterrupted fresh installation
+or target acceptance. No larger framework or operation-only installer was added.
+The prior V2 assembly and integrity result are preserved as historical preparation
+in [the refresh record](/home/aaron/code/.local-evidence/homelab-ntp/analysis/shared-input-contract-20261202/assembly-refresh/).
+V2 now binds the corrected source, regenerated release/service inputs and explicit
+predecessor-release argument. All 50 members pass provenance/integrity; 18 lifecycle
+command forms parse. Three helpers change; 162 payloads, mapping, raw configuration
+and acceptance limits remain unchanged. Recovery references verify. The sealed review requires admission to start by December 3, 2026 at 3:45 p.m.
+CST (21:45 UTC). All 50 members, archive contents and recovery references verify.
+Execution approval and actual start remain pending; no target contact or activation
+occurred.
+
+## Installed-release inspection correction — December 2
+
+P4-W-037's initial diagnosis (missing predecessor arguments) was incomplete.
+`inspect` dispatched to the pre-install snapshot validator. That validator requires
+predecessor bytes still installed; adding predecessor arguments cannot verify a
+completed update. The owner CLI now verifies the supplied installed release when
+no predecessor is given. Update preflight/install still require and verify the
+predecessor. The legacy explicit-predecessor inspection form remains compatible.
+
+The defect was reproduced with V2's retained 165-payload release and verified
+export. Real CLI dispatch and filesystem comparisons now pass before update,
+after copying the three candidate helpers, and after restoring predecessor bytes.
+Old-manifest and corrupt-helper checks fail with expected/observed records. Only
+host identity and the filesystem root were substituted; installed bytes, modes,
+links, manifest validation and comparison logic were real. No target operation ran.
+
+| Remaining invocation | Contract and qualification boundary |
+| --- | --- |
+| inspect before/after | Verify the manifest representing the current files. Actual retained before/update/after/drift/restored checks pass. Neither check supplies installation preflight state. |
+| refresh-cli / refresh-service | Retained generation already exercises real owner functions; the changed clockmaker helper requires a new release digest before future assembly. Shared service validation and predecessor payload restrictions remain. |
+| install preflight / install / rollback | Candidate plus predecessor are required before publication. State comes from the matching preflight, not inspect. Existing actual file-publication/rollback regression now verifies the new release and restored predecessor through the CLI. Root metadata/package/daemon observations in that local test are substituted; native publication remains unproved. |
+| apply / proof / intended activation | Each uses its own matching preflight state and new journal. Existing owner transition tests cover configuration, failures and recovery. Actual accounts, hardware, unit parser, journal, sockets and service behavior remain native admission/acceptance; local service responses are not proof of these. |
+| independent expiry / recover / restore | Use the current journal plan and its digest. Proof returns awaiting_recovery without requiring precision or permitting commit; completed restoration differs from incomplete recovery. Owner regression coverage does not prove native expiry. |
+| client / accept | Fresh challenge and actual fixed-family observations bind nonce, boot, invocation, sources and age. Acceptance requires the intended activation and live guard margin. No historical successful response can be substituted. |
+| stability / reboot sample | Require actual first/final client boundaries and current boot health. Reboot changes boot identity deliberately; never reuse old-boot recovery plans. Local model responses cannot qualify this target. |
+
+The prior parser check was not semantic qualification. The correction does not
+turn the remaining native checks into passes or add an operation-only executor.
+V2 stays consumed and immutable; no successor is assembled or sealed by this work.
+Evidence: [retained CLI qualification](/home/aaron/code/.local-evidence/homelab-ntp/analysis/installed-inspection-20261202/retained-cli-qualification.json).
+
+## V3 continuation assembly — December 2
+
+The [new unsealed review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/review.md)
+binds P4-W-037's corrected installed inspection. Actual owner release/service
+generation preserves the installed V1 baseline, changes three helpers and leaves
+162 payloads unchanged. Before/after inspect requires installed_release_verified;
+installation state still comes from predecessor-aware preflight. The review no
+longer attributes the installation receipt state to preflight output.
+
+All 55 manifest members pass owner provenance/integrity; 15 retained references
+verify. V2's seal/archive and all sealed payloads are unchanged. Its exact seven
+controller files and empty directories have conditional retirement inputs, with
+export identity, current content/metadata and no-usage/dependency checks. No
+recursive deletion, installed payload or recovery backup is included.
+
+Local qualification retains its actual limits: real retained-file inspection,
+actual offline generation, semantic file-transition regressions and separately
+identified native service/network checks. V3 was subsequently sealed with a December 3, 2026, 4:30 p.m. CST (22:30 UTC)
+start-by deadline. All 55 members, archive contents and 15 retained references verify.
+Aaron subsequently approved V3 and confirmed attendance. Execution started
+December 2 at 4:18:29 p.m. CST; read-only admission was retained while a controller
+output-retrieval issue was diagnosed and corrected. Retained preliminary admission
+was followed by refreshed three-host continuity, verified controller/client publication
+and a successful native installed-release inspection of all 165 payloads. Helper
+installation and service activation remain pending.
+The approved timing extension is recorded in
+[V3's execution record](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/execution.json):
+forward cutoff 8:18:29 p.m. CST, window end 9:18:29 p.m. CST on December 2.
+Preserve the original start and recheck remaining-tail time before the next phase.
+V3 source staging is published; installed helpers/configuration/services are unchanged.
+Native service acceptance remains unproved.
+
+V3 subsequently generated the exact sealed update candidate: three changed helpers,
+162 unchanged payloads. Native predecessor-aware installation preflight passed;
+all 165 predecessor entries and the root0600 state digest were verified. See the
+[candidate/preflight assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/candidate-preflight-assessment.json).
+Helper installation remains next, subject to the remaining-tail budget. No
+installed helper, configuration or service was changed by these steps.
+
+V3's bound helper installation subsequently passed: exactly three helpers changed,
+no removals, 162 unchanged payloads. Native inspection verified all 165 installed
+files against the candidate, and 161 regular-file recovery backups matched the
+predecessor. The receipt remains `copied_not_activated`; configuration and services
+are unchanged. Bound service refresh and configuration preflight/apply are next,
+subject to the unchanged timing limits. See the
+[helper-install assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/helper-install-assessment.json).
+
+V3 service generation matched all six bound inputs exactly. Fresh configuration
+preflight/apply completed as `configured_inactive`: only supervisor startup policy
+and upstream settings changed; NTP/unit/leap bytes stayed unchanged. Recovery
+backups and export passed verification; the apply guard was disarmed. Same-boot
+bootstrap synchronization and active Webmin/Munin passed native readback. NTPsec
+remains inactive/disabled. Independent recovery proof is next within the existing
+window; it has not started. See the
+[configuration assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/configuration-apply-assessment.json).
+
+V3 independent recovery proof completed December 2: original 45-minute expiry
+started recovery at 18:14:48 CST and finished at 18:14:52. Same-boot synchronized
+bootstrap, stopped/disabled core, absent core processes/UDP123, unchanged protected
+configuration and active Webmin/Munin passed. Native guard result was successful;
+raw post-teardown transient-unit lookup warnings remain retained. No additional
+post-arm reload was exercised, so this run does not add that separate proof.
+
+The trial restarted three times after `partial or unexpected promotion membership`.
+P4-W-038 holds intended activation for whole startup-path reassessment against the
+retained measurements and accepted peer lessons. Recovery success does not establish
+acquisition/stability or allow a retry. No manual expiry, intended activation,
+client acceptance, stability run or reboot occurred. See the
+[proof assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/proof-assessment.json).
+
+### P4-W-038 whole startup-path reassessment — December 2
+
+All three failed promotions have a native `REFCLOCK: SHM shmget (unit 0):
+Permission denied` immediately before `partial or unexpected promotion membership`.
+The failure is an NMEA shared-memory access boundary, not evidence of slow timing
+convergence or an upstream-provider fault. The bound helper matches repository
+source; relaxing membership or extending the wait would not fix this denial.
+
+The accepted peer's October 14 review explicitly required a metadata-only NTP0
+handoff from root:root 0600 to root:ntp 0660, with exact segment identity, a durable
+receipt and stopped-consumer restoration. Its retained handoff receipt confirms
+that grant ran. `service-monitor-stage.py` integrates the existing `shm-access.py`
+and native helper; the reusable `clockmaker-service.py`/`timeservice.py` path does
+not. The earlier extraction transferred PPS-first promotion but omitted its access
+prerequisite. Do not copy the peer's segment ID, ownership assumptions or receipt.
+
+The existing missing-NMEA regression already reproduces an acknowledged command
+followed by SHM permission denial. Its focused rerun passes: it proves failure
+recording, not successful commissioning. The isolated native promotion test starts
+ntpd without the production `-u ntp:ntp` boundary and with empty IPC. That test did
+not establish access to an existing restricted segment after privilege drop.
+
+A second gap affects diagnosis: fleet startup records are held in the runtime
+directory, and automatic restarts replace them. The captured runtime record is
+from the subsequent invocation. The raw journal preserves the three denials, but
+exact failed association snapshots and segment metadata are not retained. Do not
+claim that the replacement's segment owner/mode was measured as root:root 0600.
+
+The smallest correction is to integrate the existing metadata-access mechanism
+into the common owner commissioning/activation/recovery path, with live identity,
+credential and attachment checks, write-ahead grant/restore state and unchanged
+unrelated segments. Its reusable interface must not depend on a historical monitor
+transaction or private archive. Fresh segment creation, disappearance/replacement,
+interruption and stopped-consumer restoration need explicit decisions. Preserve
+bounded terminal startup observations across automatic restarts without retaining
+control secrets. Keep all final membership, NTS, process-continuity and precision
+criteria unchanged.
+
+Qualification must exercise the actual owner entrypoint through preparation,
+credentialed attach/promotion and recovery, using the retained denial and a
+representative successful permission boundary. Component failure tests or an
+unprivileged-mismatch-free fixture do not close this gap. Stop local testing when
+those correctness questions are answered; remaining target segment observations
+and native startup acceptance require the smallest approved operation. No retry,
+new seal, target contact or executable correction occurred in this reassessment.
+
+The successful original timer expiry/restoration remains valid. It did not prove
+startup stability or post-arm reload behavior. Preserve installed helpers/applied
+configuration, successful foundation/build/pairing, protected recovery material,
+paused Kuma monitors and the serving peer. See the
+[retained reassessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/startup-reassessment.json).
+
+#### P4-W-038 implementation and local qualification
+
+The common installer now packages `shm-access.py`, its C source and a native
+metadata helper. Fresh build and startup refresh share compilation; service-input
+refresh shares native admission's helper binding. The supervisor uses the existing
+write-ahead grant/restoration state machine with this boot's segment and configured
+ntpd credentials. Clockmaker restores interrupted grants after bootstrap recovery.
+No convergence deadline, membership, NTS or precision criterion changed.
+
+Local private-IPC qualification used actual UID999/GID985 attachment: denial before
+grant, success afterward, denial after restoration, and unchanged sample bytes.
+Attached/replaced identities were rejected. An interrupted grant recovered through
+`clockmaker-service.restore_shm`; the supervisor stopped its substitute daemon
+workloads and restored access on failure. Separate attempt records survived restart.
+Hardware discovery and daemon workloads in that containment check were substituted;
+this is not native GPSD/NTPsec acquisition or promotion acceptance.
+
+Actual retained V3 payloads were reconstructed by digest for both owner refresh
+entrypoints. The local result preserves 161 existing files, changes four Python
+helpers and adds three SHM payloads. NTP/unit/leap bytes, health and client criteria
+are unchanged. The compiled helper is local architecture qualification only; bind
+an actual ARM build before deployment. Retained evidence is in
+[SHM qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/shm-qualification).
+No target contact, retry, cleanup, successor assembly or seal occurred. Current
+segment admission, native promotion, clients and stability remain unproved.

@@ -121,13 +121,16 @@ automatic rerun, reboot, mail test or package change is authorized by deferral.
 
 ## Next checkpoint
 
-Prepare one bounded
-observation review with explicit node/master/client scopes and any missing
-read-only entry checks. Qualify only the required collector behavior locally;
-use current repository implementations, never consumed-operation code or a new
-unrelated test harness. Start requires separate execution authorization.
+The contracted J2 window completed and was accepted November 26 with D6/D7.
+There is no next execution under this consumed operation. Use
+[readiness](PRODUCTION-READINESS.md) for current work. A replacement-host window
+needs explicit host inputs and its own approval; J2 exceptions do not transfer
+implicitly.
 
 ## November 24 controller-location amendment
+
+Historical approved scope and preparation wording follow. The hosted operation
+subsequently completed; they are not a new approval request.
 
 Aaron selected J1-SVMF to host the next observation and independent client probes
 because the operator workstation had to reboot. Node-local measurements remain

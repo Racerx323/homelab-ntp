@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly ntpviz render
+
+[Timer]
+OnCalendar=*-*-* *:33:00 UTC
+AccuracySec=1s
+Persistent=false
+Unit=ntpviz-render-j2-svntp.service
+
+[Install]
+WantedBy=timers.target

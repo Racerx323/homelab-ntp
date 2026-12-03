@@ -1,4 +1,4 @@
-# Bounded final-observation procedure
+# Historical OBS-09 observation procedure
 
 Use this procedure with the [approved OBS-09 contract](FINAL-OBSERVATION-CONTRACT.md).
 The controller is [observe-service-window.py](../scripts/observe-service-window.py).

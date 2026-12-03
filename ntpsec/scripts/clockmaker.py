@@ -24,8 +24,12 @@ import tempfile
 PREFIX = '/usr/local'
 APPLICATIONS = ('gpsd', 'ntpsec')
 BASE_HELPERS = {'clockmaker.py', 'pinup.py', 'timeservice.py'}
-FLEET_HELPERS = BASE_HELPERS | {'clockmaker-service.py', 'gpsd-pairing.py',
-                                'pps-startup.py', 'measure-time-service.py', 'check-time-client.py'}
+LEGACY_FLEET_HELPERS = BASE_HELPERS | {'clockmaker-service.py', 'gpsd-pairing.py',
+                                       'pps-startup.py', 'measure-time-service.py', 'check-time-client.py'}
+PRE_SHM_FLEET_HELPERS = LEGACY_FLEET_HELPERS | {'observe-clockmaker-pair.py'}
+FLEET_HELPERS = PRE_SHM_FLEET_HELPERS | {'shm-access.py', 'shm-access.c'}
+STARTUP_UPDATE_HELPERS = ('timeservice.py', 'pps-startup.py', 'shm-access.py', 'shm-access.c')
+SHM_PAYLOADS = {'usr/local/libexec/' + name for name in ('shm-access.py', 'shm-access.c', 'shm-access-native')}
 
 
 def digest(data):
@@ -104,7 +108,7 @@ def validate_profile(profile, native=True):
                 or (native and directory not in set(sys.path) | {sysconfig.get_path('purelib'), sysconfig.get_path('platlib')})
                 or '..' in PurePosixPath(directory).parts):
             raise ValueError('observed Python interpreter/version and local module directory required')
-    if set(profile['helpers']) not in (BASE_HELPERS, FLEET_HELPERS):
+    if set(profile['helpers']) not in (BASE_HELPERS, LEGACY_FLEET_HELPERS, PRE_SHM_FLEET_HELPERS, FLEET_HELPERS):
         raise ValueError('reviewed maintained helper hashes required')
     if not profile['packages']:
         raise ValueError('reviewed build prerequisite versions required')
@@ -267,6 +271,34 @@ def build_inputs(profile_path, expected, artifact_cache=None):
     return profile, sources, helpers
 
 
+def compile_shm(stage):
+    """Compile the bound metadata helper on the build host, never at service start."""
+    source = stage / 'usr/local/libexec/shm-access.c'
+    binary = source.with_name('shm-access-native')
+    compiler = Path('/usr/bin/cc').resolve(strict=True)
+    record = {'source_sha256': digest(regular_bytes(source)), 'machine': os.uname().machine,
+              'compiler': str(compiler), 'compiler_sha256': digest(regular_bytes(compiler))}
+    argv = [str(compiler), '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', str(source), '-o', str(binary)]
+    record['argv'] = argv
+    try:
+        result = subprocess.run(argv, capture_output=True, timeout=30,
+                                env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
+    except subprocess.TimeoutExpired as error:
+        record.update(returncode=None, timed_out=True,
+            stdout=(error.stdout or b'')[-8192:].decode(errors='replace'),
+            stderr=(error.stderr or b'')[-8192:].decode(errors='replace'))
+        write_record(stage.parent/'shm-build.json', record)
+        raise
+    record.update({'returncode': result.returncode,
+        'stdout': result.stdout.decode(errors='replace')[-8192:],
+        'stderr': result.stderr.decode(errors='replace')[-8192:]})
+    write_record(stage.parent/'shm-build.json', record)
+    result.check_returncode()
+    if digest(regular_bytes(compiler)) != record['compiler_sha256']:
+        raise ValueError('SHM compiler changed during build')
+    binary.chmod(0o755)
+
+
 def build(profile_path, expected, output, updating=False, artifact_cache=None):
     if os.geteuid() == 0:
         raise ValueError('build/update must be unprivileged')
@@ -314,7 +346,9 @@ def build(profile_path, expected, output, updating=False, artifact_cache=None):
         destination = stage / ('usr/local/bin' if name in ('clockmaker.py', 'pinup.py', 'clockmaker-service.py') else 'usr/local/libexec') / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
-        destination.chmod(0o755)
+        destination.chmod(0o644 if name.endswith('.c') else 0o755)
+    if 'shm-access.c' in helpers:
+        compile_shm(stage)
     files = inventory(stage)
     manifest = {'schema': 1, 'hostname': profile['hostname'], 'profile_sha256': expected,
                 'sources': profile['sources'], 'packages': profile['packages'],
@@ -371,11 +405,27 @@ def read_release(path, expected):
     return manifest
 
 
+def inspect_installed(path, expected):
+    """Verify the currently installed release, including an already applied update."""
+    manifest = read_release(path, expected)
+    target_identity(manifest['hostname'])
+    observed = {name: snapshot(safe_destination(name)) for name in manifest['files']}
+    mismatches = {name: {'expected': record, 'observed': observed[name]}
+                  for name, record in manifest['files'].items()
+                  if observed[name] is None or any(observed[name].get(k) != v for k, v in record.items())}
+    if mismatches:
+        raise ValueError('installed release mismatch: ' + json.dumps(mismatches, sort_keys=True))
+    return {'release_sha256': expected, 'hostname': manifest['hostname'],
+            'state': 'installed_release_verified', 'files': observed}
+
+
 def inspect_install(path, expected, previous_path=None, previous_hash=None):
     manifest = read_release(path, expected)
     target_identity(manifest['hostname'])
     if manifest.get('operation') == 'update' and previous_path is None:
         raise ValueError('updates require the accepted previous release manifest')
+    if manifest.get('previous_release_sha256', previous_hash) != previous_hash:
+        raise ValueError('previous release digest mismatch')
     old_files = {}
     if previous_path is not None:
         previous = read_release(previous_path, previous_hash)
@@ -478,6 +528,10 @@ def install(path, expected, state_path, state_hash, journal,
     write_record(receipt_path, receipt)
     for relative, record in manifest['files'].items():
         destination = safe_destination(relative)
+        before = state['files'][relative]
+        if (before is not None and before['uid'] == 0 and before['gid'] == 0
+                and all(before.get(k) == v for k, v in record.items())):
+            continue
         destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
         fd, temporary_name = tempfile.mkstemp(prefix='.clockmaker-', dir=destination.parent)
         temporary = Path(temporary_name)
@@ -673,7 +727,7 @@ def prepare(profile_path, expected, output, artifact_cache):
 def preflight(profile_path, expected, phase, artifact_cache=None,
               previous_path=None, previous_hash=None):
     """Run execution's input checks; creates no output or approval receipt."""
-    if phase in ('apply-configuration', 'activate'):
+    if phase in ('apply-configuration', 'activate', 'prove-recovery'):
         return service_module().preflight(profile_path, expected, phase)
     if phase == 'build':
         profile, _, _ = build_inputs(profile_path, expected, artifact_cache)
@@ -702,9 +756,71 @@ def service_module():
     return module
 
 
+def observe_pairing(path, checksum, output):
+    spec = importlib.util.spec_from_file_location(
+        'clockmaker_pair', Path(__file__).with_name('observe-clockmaker-pair.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.observe(path, checksum, output, 1800)
+
+
+def refresh_cli(path, expected, output, include_startup=False):
+    """Stage selected owner helpers; retain build provenance and other payloads."""
+    previous = read_release(path, expected)
+    if not include_startup and (not SHM_PAYLOADS.issubset(previous['files']) or any(
+            previous['files'].get('usr/local/libexec/' + name, {}).get('sha256') != digest(
+                regular_bytes(Path(__file__).with_name(name))) for name in STARTUP_UPDATE_HELPERS)):
+        raise ValueError('current service helper requires --include-startup for this older release')
+    payload = {}
+    for name, record in previous['files'].items():
+        source = path.parent / 'stage' / name
+        if record['type'] == 'file':
+            payload[name] = regular_bytes(source)
+            if digest(payload[name]) != record['sha256']:
+                raise ValueError('previous staged payload drift: ' + name)
+        else:
+            target = os.readlink(source)
+            resolved = os.path.normpath(str(PurePosixPath(name).parent / target))
+            if (target != record['target'] or PurePosixPath(target).is_absolute()
+                    or resolved not in previous['files']):
+                raise ValueError('unsafe previous staged symlink: ' + name)
+    updated = copy.deepcopy(previous)
+    selected = ('clockmaker.py', 'clockmaker-service.py') + (STARTUP_UPDATE_HELPERS if include_startup else ())
+    for helper in selected:
+        name = ('usr/local/libexec/' if helper in STARTUP_UPDATE_HELPERS else 'usr/local/bin/') + helper
+        record = updated['files'].get(name)
+        if record is None and name not in SHM_PAYLOADS:
+            raise ValueError('missing prior helper: ' + helper)
+        if record is not None and (record['type'] != 'file' or previous['helpers'][helper] != record['sha256']):
+            raise ValueError('CLI provenance mismatch: ' + helper)
+        payload[name] = regular_bytes(Path(__file__).with_name(helper))
+        if record is None:
+            record = updated['files'][name] = {'type': 'file', 'mode': 0o644 if helper.endswith('.c') else 0o755}
+        record['sha256'] = digest(payload[name])
+        updated['helpers'][helper] = record['sha256']
+    updated.update(operation='update', update_kind='cli-and-startup' if include_startup else 'cli-only',
+                   previous_release_sha256=expected)
+    output.mkdir(mode=0o700)
+    for name, record in updated['files'].items():
+        destination = output / 'stage' / name
+        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+        if record['type'] == 'file':
+            destination.write_bytes(payload[name]); destination.chmod(record['mode'])
+        else:
+            destination.symlink_to(record['target'])
+    if include_startup:
+        compile_shm(output/'stage')
+        name = 'usr/local/libexec/shm-access-native'
+        updated['files'][name] = {'type': 'file', 'mode': 0o755,
+                                  'sha256': digest(regular_bytes(output/'stage'/name))}
+    write_record(output / 'release.json', updated)
+    return {'release': str(output / 'release.json'),
+            'sha256': digest(regular_bytes(output / 'release.json'))}
+
+
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = ('prepare', 'preflight', 'build', 'update', 'configure', 'inspect', 'install', 'rollback', 'apply-configuration', 'activate', 'recover-service', 'restore-service', 'expire-service', 'check-client', 'accept-service')
+    modes = ('refresh-cli', 'prepare', 'preflight', 'build', 'update', 'configure', 'inspect', 'install', 'rollback', 'apply-configuration', 'activate', 'prove-recovery', 'recover-service', 'restore-service', 'expire-service', 'check-client', 'accept-service', 'observe-pairing', 'sample-service', 'observe-stability')
     aliases = {prefix + alias: mode for mode in modes for prefix in ('-', '--')
                for alias in ((mode, 'config') if mode == 'configure' else (mode,))}
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -718,7 +834,7 @@ def parse_arguments(argv=None):
     parser.add_argument('--sha256', required=True)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--artifact-cache', type=Path)
-    parser.add_argument('--for', dest='phase', choices=('build', 'configure', 'install', 'apply-configuration', 'activate'))
+    parser.add_argument('--for', dest='phase', choices=('build', 'configure', 'install', 'apply-configuration', 'activate', 'prove-recovery'))
     parser.add_argument('--state', type=Path)
     parser.add_argument('--state-sha256')
     parser.add_argument('--journal', type=Path)
@@ -726,7 +842,11 @@ def parse_arguments(argv=None):
     parser.add_argument('--client-result-sha256')
     parser.add_argument('--previous', type=Path, help='accepted previous release.json for an update')
     parser.add_argument('--previous-sha256')
+    parser.add_argument('--include-startup', action='store_true',
+                        help='refresh-cli: stage supervisor/PPS/SHM helpers and compile the native SHM helper')
     args = parser.parse_args(argv)
+    if args.include_startup and args.mode != 'refresh-cli':
+        parser.error('--include-startup applies only to refresh-cli')
     if args.mode == 'accept-service':
         if args.client_result is None or args.client_result_sha256 is None:
             parser.error('accept-service requires --client-result and --client-result-sha256')
@@ -734,14 +854,14 @@ def parse_arguments(argv=None):
         parser.error('client result applies only to accept-service')
     if (args.previous is None) != (args.previous_sha256 is None):
         parser.error('--previous and --previous-sha256 must be supplied together')
-    if args.mode in ('prepare', 'build', 'update', 'configure') and args.output is None:
-        parser.error('--output required for prepare/build/update/configure')
-    if args.mode in ('install', 'apply-configuration', 'activate') and None in (args.state, args.state_sha256, args.journal):
-        parser.error('--state, --state-sha256 and --journal required for install/apply-configuration/activate')
-    if args.mode not in ('prepare', 'build', 'update', 'configure') and args.output is not None:
-        parser.error('--output applies only to prepare/build/update/configure')
-    if args.mode not in ('install', 'apply-configuration', 'activate') and any(value is not None for value in (args.state, args.state_sha256, args.journal)):
-        parser.error('--state/--state-sha256/--journal apply only to install/apply-configuration/activate')
+    if args.mode in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability') and args.output is None:
+        parser.error('--output required for refresh-cli/prepare/build/update/configure/observe-pairing/sample-service/observe-stability')
+    if args.mode in ('install', 'apply-configuration', 'activate', 'prove-recovery') and None in (args.state, args.state_sha256, args.journal):
+        parser.error('--state, --state-sha256 and --journal required for install/apply-configuration/activate/prove-recovery')
+    if args.mode not in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability') and args.output is not None:
+        parser.error('--output applies only to refresh-cli/prepare/build/update/configure/observe-pairing/sample-service/observe-stability')
+    if args.mode not in ('install', 'apply-configuration', 'activate', 'prove-recovery') and any(value is not None for value in (args.state, args.state_sha256, args.journal)):
+        parser.error('--state/--state-sha256/--journal apply only to install/apply-configuration/activate/prove-recovery')
     if args.mode not in ('inspect', 'install') and not (args.mode == 'preflight' and args.phase == 'install') and args.previous is not None:
         parser.error('--previous/--previous-sha256 apply only to inspect/install or install preflight')
     if (args.mode == 'preflight') != (args.phase is not None):
@@ -757,7 +877,15 @@ def parse_arguments(argv=None):
 def main(argv=None):
     parser, args = parse_arguments(argv)
     try:
-        if args.mode in ('apply-configuration', 'activate'):
+        if args.mode == 'refresh-cli':
+            result = refresh_cli(args.input, args.sha256, args.output, include_startup=args.include_startup)
+        elif args.mode == 'observe-stability':
+            result = service_module().observe_stability(args.input, args.sha256, args.output)
+        elif args.mode == 'sample-service':
+            result = service_module().sample_service(args.input, args.sha256, args.output)
+        elif args.mode == 'observe-pairing':
+            result = observe_pairing(args.input, args.sha256, args.output)
+        elif args.mode in ('apply-configuration', 'activate', 'prove-recovery'):
             result = service_module().execute(args.input, args.sha256, args.mode, args.state, args.state_sha256, args.journal)
         elif args.mode in ('recover-service', 'restore-service', 'expire-service'):
             result = service_module().recover(args.input, args.sha256,
@@ -776,7 +904,8 @@ def main(argv=None):
                       else build(args.input, args.sha256, args.output, args.mode == 'update',
                                  **({'artifact_cache': args.artifact_cache} if args.artifact_cache else {})))
         elif args.mode == 'inspect':
-            result = inspect_install(args.input, args.sha256, args.previous, args.previous_sha256)
+            result = (inspect_installed(args.input, args.sha256) if args.previous is None else
+                      inspect_install(args.input, args.sha256, args.previous, args.previous_sha256))
         elif args.mode == 'rollback':
             result = rollback(args.input, args.sha256)
         else:

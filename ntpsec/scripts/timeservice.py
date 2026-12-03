@@ -4,6 +4,8 @@ import argparse
 import importlib.util
 import json
 import os
+import pwd
+import grp
 import re
 from pathlib import Path
 import signal
@@ -57,7 +59,16 @@ def validate_startup_gate(config):
             or set(gate['units'])!={'TOFF','PPS'} or len(set(gate['units'].values()))!=2
             or any(not isinstance(v,str) or not re.fullmatch(r'NTP[0-9]+',v) for v in gate['units'].values())):
         raise ValueError('reviewed bounded startup gate and observed units required')
+    if config.get('pps_startup', {}).get('version') == 3 and 'NTP1' in gate['units'].values():
+        raise ValueError('private NTP1 access is not qualified')
     return gate
+
+
+def shm_module():
+    path = Path(__file__).resolve().parent/'shm-access.py'
+    spec = importlib.util.spec_from_file_location('shm_access', path)
+    helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+    return helper
 
 
 def supervise(config):
@@ -72,8 +83,33 @@ def supervise(config):
     previous = {sig: signal.signal(sig, requested_stop) for sig in (signal.SIGTERM, signal.SIGINT)}
     children = []
     startup = None
+    access = None
+    attempt = None
+    record = {'started_epoch': time.time(), 'started_monotonic': time.monotonic()}
+
+    def retain(status=None):
+        if status is not None:
+            record['startup'] = status
+        if access and attempt:
+            if hasattr(access, 'last_native'): record['last_native'] = access.last_native
+            record['updated_monotonic'] = time.monotonic()
+            access.write(attempt, record)
+
     stop_reason = 'startup interrupted'
     try:
+        if config.get('pps_startup', {}).get('version') == 3:
+            access = shm_module().FleetAccess()
+            attempt = access.new_attempt()
+            record.update(boot_id=access.boot, phase='preparing', supervisor_pid=os.getpid())
+            retain()
+            if 'NTP0' in gate['units'].values():
+                user, group = config['ntpd'][config['ntpd'].index('-u') + 1].split(':')
+                uid = pwd.getpwuid(int(user)).pw_uid if user.isdigit() else pwd.getpwnam(user).pw_uid
+                gid = grp.getgrgid(int(group)).gr_gid if group.isdigit() else grp.getgrnam(group).gr_gid
+                access.prepare(uid, gid)
+                access.grant()
+                record['shm_grant'] = access.read()
+                retain()
         subprocess.run(['/usr/bin/stty', '-F', config['uart_device'], 'raw',
                         '115200', 'cs8', '-parenb', 'clocal', '-cstopb', '-crtscts'],
                        check=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
@@ -87,7 +123,7 @@ def supervise(config):
                     path = Path(__file__).resolve().parent/'pps-startup.py'
                     spec = importlib.util.spec_from_file_location('pps_startup', path)
                     helper = importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
-                    startup = helper.Startup(config)
+                    startup = helper.Startup(config, durable=retain)
             argv = startup.argv if name == 'ntpd' and startup else config[name]
             children.append(subprocess.Popen(argv, env={
                 'PATH': '/usr/local/bin:/usr/local/sbin:/usr/bin:/bin', 'LC_ALL': 'C'}))
@@ -103,8 +139,10 @@ def supervise(config):
             time.sleep(0.1)
         stop_reason = 'requested stop'
         return 0
-    except BaseException:
+    except BaseException as error:
         stop_reason = 'supervisor failure'
+        record.update(phase='failed', error=str(error)[:2000], error_type=type(error).__name__)
+        retain()
         raise
     finally:
         try:
@@ -114,13 +152,32 @@ def supervise(config):
                 if startup:
                     try:
                         startup.finish(stop_reason)
-                    except BaseException:
+                    except BaseException as error:
+                        record.update(phase='failed', startup_evidence_error=str(error)[:2000])
+                        retain()
                         print('terminal startup evidence write failed', file=sys.stderr)
+                        if stop_reason != 'supervisor failure': raise
                     finally:
                         startup.close()
             finally:
-                for sig, handler in previous.items():
-                    signal.signal(sig, handler)
+                try:
+                    if access:
+                        try:
+                            access.restore()
+                            if access.path.exists(): record['shm_restoration'] = access.read()
+                        except BaseException as error:
+                            record['restoration_error'] = str(error)[:2000]
+                            retain()
+                            raise
+                        record.update(stopped_epoch=time.time(), stop_reason=stop_reason,
+                                      children=[{'pid': p.pid, 'returncode': p.returncode} for p in children])
+                        if record.get('phase') != 'failed':
+                            record['phase'] = 'stopped' if stop_reason == 'requested stop' else 'failed'
+                        retain()
+                finally:
+                    if access: access.close()
+                    for sig, handler in previous.items():
+                        signal.signal(sig, handler)
 
 
 def check_startup(gpsd, stopping, gate):

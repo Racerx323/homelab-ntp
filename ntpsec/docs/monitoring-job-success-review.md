@@ -1,5 +1,10 @@
 # Maintenance job-success recording review
 
+> **Historical October 21 installation/observation record.**
+> Genuine producer completion was subsequently accepted October 22 under
+> OBS-01/03. Pending schedules below describe the October 21 observation only.
+> Use [readiness](PRODUCTION-READINESS.md) for current disposition; do not replay.
+
 Reconciled October 21, 2026. Master static networking and DNS are accepted;
 the [v2 node/producer readiness capture](/home/aaron/code/.local-evidence/homelab-ntp/current/munin-node-producer-readiness-20261021-v2/outcome.md)
 completed at 10:51:48 CDT. The approved producer bundle executed once and passed
@@ -22,29 +27,11 @@ each real record/provenance independently. No job was forced and no mail sent.
 
 ## Intended producer contract
 
-The selected [Munin reader](../../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md)
-expects two independent root-owned mode-0600 regular files under protected,
-non-symlink directories:
-
-| Actual completed job | Success record | Schema job |
-| --- | --- | --- |
-| NTP statistics retention rule | `/var/lib/ntpstats-retention/last-success.json` | `retention` |
-| Needrestart production reporter | `/var/lib/needrestart-reporting/last-success.json` | `reporting` |
-
-Schema 1 has `job`, `status: success` and finite `completed_epoch`, at most 4096
-bytes. Write atomically only after the actual job succeeds. Preserve locking,
-quiet successful scans, daily schedule, failure exit status and existing mail
-behavior. A lock skip, `-t` test, dry run, partial failure or global logrotate
-success must not advance the record. A quiet successful real reporter run does.
-No backdated or synthetic production records; until actual completion the reader
-must continue reporting missing evidence as a fault.
-
-The retention record must prove execution of this exact four-stream cleanup
-rule, including a successful no-op when the rule genuinely runs. A scheduled
-logrotate run that skips this trigger is not a cleanup completion. It must not
-depend on files being old enough for deletion or a postrotate hook that may not
-run. Bind completion to the actual cleanup producer. Reporter success records
-must not assert downstream delivery merely because sendmail returned zero.
+The canonical [Munin producer/reader contract](../../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md#producer-success-record-contract)
+owns schema, metadata, atomic publication and missing-evidence behavior.
+[Needrestart](../../../homelab-server-configs/Needrestart/README.md#job-success-record)
+owns its producer; [NTP operations](OPERATIONS.md#statistics-monitoring-and-dashboard)
+owns the retention integration. This filename remains a legacy runner input.
 
 ## Current source and ordering
 

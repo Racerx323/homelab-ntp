@@ -1,8 +1,9 @@
 #!/usr/bin/python3
 """Local file-transaction tests; systemd/hardware seams are not native acceptance."""
 import copy
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stderr
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('service', ROOT / 'scripts/clockmaker-service.py')
 s = importlib.util.module_from_spec(spec); spec.loader.exec_module(s)
+NATIVE_UNIT = s.unit
 
 
 def write(path, value):
@@ -53,6 +55,7 @@ class ServiceLifecycle(unittest.TestCase):
         self.add_patch(s.c, 'safe_destination', lambda p: self.root / p)
         self.add_patch(s, 'unit', self.unit)
         self.add_patch(s, 'command', self.command)
+        self.add_patch(s, 'restore_shm', lambda journal, status: None)
         self.add_patch(s, 'hardware', lambda config: {'uart': 'isolated-character-device-seam'})
         self.active = False; self.enabled = False; self.bootstrap_active = True; self.bootstrap_enabled = True
         self.override = ''
@@ -72,11 +75,14 @@ class ServiceLifecycle(unittest.TestCase):
         names = ['usr/local/sbin/ntpd', 'usr/local/sbin/gpsd', 'usr/local/bin/gpspipe',
                  'usr/local/bin/ntpshmmon', 'usr/local/libexec/timeservice.py',
                  'usr/local/libexec/gpsd-pairing.py', 'usr/local/libexec/measure-time-service.py',
+                 'usr/local/libexec/pps-startup.py', 'usr/local/libexec/shm-access.py',
+                 'usr/local/libexec/shm-access.c', 'usr/local/libexec/shm-access-native',
                  'usr/local/libexec/check-time-client.py']
         files = {}
         for name in names:
             path = self.root / name; path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(b'isolated release payload'); path.chmod(0o755)
+            path.write_bytes((ROOT / 'scripts' / Path(name).name).read_bytes() if Path(name).name in ('pps-startup.py', 'timeservice.py', 'shm-access.py', 'shm-access.c')
+                             else b'isolated release payload'); path.chmod(0o755)
             files[name] = {'type': 'file', 'mode': 0o755, 'sha256': s.c.digest(path.read_bytes())}
         release = self.root / 'release.json'
         release_sha = write(release, {'schema': 1, 'hostname': config['hostname'], 'files': files})
@@ -109,7 +115,11 @@ class ServiceLifecycle(unittest.TestCase):
     def command(self, argv, journal=None, timeout=20, allowed=(0,)):
         self.calls.append(argv)
         if self.fail and self.fail(argv): raise ValueError('injected native failure')
-        if argv[0] == '/usr/bin/systemd-run': self.guard = True
+        if argv[0] == '/usr/bin/busctl':
+            return 't 100000000' if argv[-1] == 'UserspaceTimestampMonotonic' else 't ' + str(self.guard_deadline)
+        if argv[0] == '/usr/bin/systemd-run':
+            self.guard = True
+            self.guard_deadline = 100000000 + int(next(x for x in argv if x.startswith('--on-startup=')).split('=')[1][:-1]) * 1000000
         if argv[0] == '/usr/bin/systemctl' and len(argv) == 3 and argv[2].startswith('clockmaker-recovery-'):
             self.guard = False
             return ''
@@ -131,6 +141,46 @@ class ServiceLifecycle(unittest.TestCase):
 
     def good_health(self, spec, journal):
         return {'service': self.unit(s.UNIT), 'measurement': {'local_fixture': True}, 'epoch': time.time()}
+
+    def test_recovery_proof_arms_same_guard_without_precision_or_commit(self):
+        self.execute('apply-configuration')
+        with patch.object(s, 'health_sample', side_effect=AssertionError('must not require convergence')):
+            result = self.execute('prove-recovery')
+        journal = self.root / 'prove-recovery-journal'
+        plan = journal / 'recovery.json'
+        checksum = s.c.digest(plan.read_bytes())
+        self.assertEqual(result['state'], 'awaiting_recovery')
+        self.assertTrue(self.guard); self.assertTrue(self.active)
+        self.assertFalse(self.bootstrap_active); self.assertFalse(self.enabled)
+        self.assertFalse((journal / 'client-challenge.json').exists())
+        with self.assertRaisesRegex(ValueError, 'pending trial'):
+            s.accept(plan, checksum, journal / 'not-a-client-result', '0' * 64)
+        self.assertEqual(s.RECOVERY_SECONDS['prove-recovery'], s.RECOVERY_SECONDS['activate'])
+        with self.assertRaisesRegex(ValueError, 'deadline'):
+            s.recover(plan, checksum, automatic=True)
+        with patch.object(s.time, 'monotonic', return_value=result['deadline_monotonic'] + 1):
+            restored = s.recover(plan, checksum, automatic=True)
+        self.assertEqual(restored['state'], 'restored')
+        self.assertTrue(self.bootstrap_active); self.assertFalse(self.active)
+        self.assertFalse(self.guard)
+        self.assertTrue((journal / 'runtime-before-restoration.json').is_file())
+
+    def test_runtime_export_preserves_frequency_and_bounded_protocol_tail(self):
+        self.execute('apply-configuration')
+        drift = Path(self.directories[1]) / 'ntp.drift'
+        drift.write_bytes(b'100.801\n')
+        protocol = Path(self.directories[2]) / 'protostats.20261202'
+        protocol.write_bytes(b'x'*70000)
+        journal = self.root / 'apply-configuration-journal'
+        profile = json.loads(self.profile.read_text())
+        result = s.runtime_evidence(journal, 'test', profile)
+        self.assertEqual(result['frequency']['state'], 'present')
+        self.assertEqual(result['protocol_tail']['offset'], 4464)
+        self.assertEqual(len(s.base64.b64decode(result['protocol_tail']['base64'])), 65536)
+        self.assertEqual(drift.read_bytes(), b'100.801\n')
+        protocol.unlink(); protocol.symlink_to(drift)
+        result = s.runtime_evidence(journal, 'symlink', profile)
+        self.assertNotIn('protocol_tail', result)
 
     def accept_trial(self):
         journal = self.root / 'activate-journal'
@@ -154,6 +204,32 @@ class ServiceLifecycle(unittest.TestCase):
         self.assertFalse(any(c[1:2] == ['start'] for c in self.calls))
         self.assertTrue(any(c[:2] == ['/usr/bin/systemd-analyze', 'verify'] for c in self.calls))
         with self.assertRaises(FileExistsError): self.execute('apply-configuration')
+
+    def test_apply_uses_native_unit_parser_for_absent_socket_and_rejects_conflict(self):
+        # Native systemd 257 absent socket shape retained from V2. Other file,
+        # hardware and service effects still use this existing local fixture.
+        socket_raw = ('ControlPID=0\nResult=success\nLoadState=not-found\n'
+                      'ActiveState=inactive\nSubState=dead\nFragmentPath=\n'
+                      'DropInPaths=\nUnitFileState=\nInvocationID=\n')
+        active = [False]
+        def native_output(argv, journal=None, timeout=20, allowed=(0,)):
+            if argv[:2] == ['/usr/bin/systemctl', 'show']:
+                if argv[2] == 'gpsd.socket':
+                    return socket_raw.replace('ActiveState=inactive', 'ActiveState=active') if active[0] else socket_raw
+                if argv[2].startswith('clockmaker-recovery-'):
+                    return ('LoadState=loaded\nUnitFileState=transient\nActiveState=' +
+                            self.unit(argv[2])['ActiveState'] + '\n')
+                return ''.join(k + '=' + v + '\n' for k, v in self.unit(argv[2]).items())
+            return self.command(argv, journal, timeout, allowed)
+        with patch.object(s, 'unit', NATIVE_UNIT), patch.object(s, 'command', side_effect=native_output), \
+                redirect_stderr(io.StringIO()) as observations:
+            result = self.execute('apply-configuration')
+            self.assertEqual(result['state'], 'configured_inactive')
+            self.assertIn('"ControlPID": "0"', observations.getvalue())
+            active[0] = True
+            with self.assertRaisesRegex(ValueError, 'conflicting service/socket: gpsd.socket'):
+                s.preflight(self.profile, self.profile_sha, 'activate')
+        self.assertFalse(self.active)
 
     def test_health_then_boot_enable_and_no_predecessor_input(self):
         self.execute('apply-configuration')
@@ -184,6 +260,38 @@ class ServiceLifecycle(unittest.TestCase):
         self.assertEqual(before, {n: Path(p).read_bytes() for n, p in self.destinations.items()})
         status = json.loads((self.root / 'activate-journal/status.json').read_text())
         self.assertEqual(status['state'], 'restored'); self.assertIn('error', status)
+
+    def test_recovery_skips_inactive_reset_and_restores_bootstrap(self):
+        self.execute('apply-configuration')
+        self.add_patch(s, 'health_sample', self.good_health)
+        self.add_patch(s.time, 'sleep', lambda _: None)
+        self.execute('activate')
+        # Retained V3 failure: reset-failed can reject an already inactive unit.
+        self.fail = lambda argv: argv == ['/usr/bin/systemctl', 'reset-failed', s.UNIT]
+        plan = self.root / 'activate-journal/recovery.json'
+        result = s.recover(plan, s.c.digest(plan.read_bytes()))
+        self.assertEqual(result['state'], 'restored')
+        self.assertTrue(self.bootstrap_active and self.bootstrap_enabled)
+        self.assertNotIn(['/usr/bin/systemctl', 'reset-failed', s.UNIT], self.calls)
+
+    def test_failed_state_reset_failure_cannot_prevent_bootstrap_start(self):
+        self.execute('apply-configuration')
+        self.add_patch(s, 'health_sample', self.good_health)
+        self.add_patch(s.time, 'sleep', lambda _: None)
+        self.execute('activate')
+        def failed_unit(name, journal=None):
+            result = self.unit(name, journal)
+            if name == s.UNIT and not self.active:
+                result.update(ActiveState='failed', SubState='failed')
+            return result
+        self.add_patch(s, 'unit', failed_unit)
+        self.fail = lambda argv: argv == ['/usr/bin/systemctl', 'reset-failed', s.UNIT]
+        plan = self.root / 'activate-journal/recovery.json'
+        with self.assertRaisesRegex(ValueError, 'injected native failure'):
+            s.recover(plan, s.c.digest(plan.read_bytes()))
+        self.assertTrue(self.bootstrap_active and self.bootstrap_enabled)
+        result = json.loads((plan.parent / 'status.json').read_text())
+        self.assertEqual(result['state'], 'manual_recovery_required')
 
     def test_apply_failure_restores_old_bytes_and_retains_runtime_data(self):
         target = Path(self.destinations['ntp.conf']); target.write_bytes(b'old'); target.chmod(0o640)
@@ -225,6 +333,18 @@ class ServiceLifecycle(unittest.TestCase):
         self.assertEqual(s.recover(plan, s.c.digest(plan.read_bytes()))['state'], 'restored')
         self.assertTrue(self.bootstrap_active); self.assertFalse(self.active)
 
+    def test_permanent_journal_rejection_restores_before_next_sample(self):
+        self.execute('apply-configuration')
+        with patch.object(s, 'health_sample', side_effect=s.PermanentHealthError('unexpected journal entry')) as health, \
+                patch.object(s.time, 'sleep', side_effect=AssertionError('retried permanent failure')):
+            with self.assertRaisesRegex(s.PermanentHealthError, 'unexpected journal entry'):
+                self.execute('activate')
+        health.assert_called_once()
+        status = json.loads((self.root / 'activate-journal/status.json').read_text())
+        self.assertEqual((status['state'], status['error']), ('restored', 'unexpected journal entry'))
+        self.assertTrue(self.bootstrap_active)
+        self.assertFalse(self.active)
+
     def test_timeout_does_not_enable_and_records_failed_samples(self):
         self.execute('apply-configuration')
         clock = [0]
@@ -257,6 +377,11 @@ class ServiceLifecycle(unittest.TestCase):
     def test_installed_layout_uses_libexec_supervisor(self):
         original_exists = Path.exists
         original_load = s.load
+        original_read = s.c.regular_bytes
+        def read(path, *args, **kwargs):
+            if path.parent == Path('/usr/local/libexec'):
+                path = ROOT / 'scripts' / path.name
+            return original_read(path, *args, **kwargs)
         loaded = []
         def exists(path):
             if path == Path(s.__file__).with_name('timeservice.py'): return False
@@ -266,7 +391,7 @@ class ServiceLifecycle(unittest.TestCase):
             if path == Path('/usr/local/libexec/timeservice.py'):
                 return original_load(ROOT / 'scripts/timeservice.py')
             return original_load(path)
-        with patch.object(Path, 'exists', exists), patch.object(s, 'load', loader):
+        with patch.object(Path, 'exists', exists), patch.object(s, 'load', loader), patch.object(s.c, 'regular_bytes', read):
             self.execute('apply-configuration')
         self.assertIn('/usr/local/libexec/timeservice.py', loaded)
 
@@ -291,6 +416,18 @@ class ServiceLifecycle(unittest.TestCase):
             self.assertEqual(len(self.calls), count + 1)  # only stale timer cleanup
         self.assertFalse(self.active or self.enabled or self.guard)
         self.assertTrue(self.bootstrap_active and self.bootstrap_enabled)
+
+    def test_shm_restoration_failure_does_not_prevent_bootstrap_recovery(self):
+        plan, checksum = self.pending()
+        def failed_shm(journal, status):
+            self.assertFalse(self.active or self.enabled)
+            self.assertTrue(self.bootstrap_active and self.bootstrap_enabled)
+            raise ValueError('SHM segment replaced')
+        with patch.object(s, 'restore_shm', side_effect=failed_shm):
+            with self.assertRaisesRegex(ValueError, 'SHM segment replaced'):
+                s.recover(plan, checksum)
+        status = json.loads((plan.parent/'status.json').read_text())
+        self.assertEqual(status['state'], 'manual_recovery_required')
 
     def test_completed_restoration_preserves_completion_and_timer_cannot_undo_commit(self):
         plan, checksum = self.pending(); self.accept_trial()
@@ -352,8 +489,8 @@ class ServiceLifecycle(unittest.TestCase):
             record = json.loads((self.root / (phase + '-journal/recovery.json')).read_text())
             self.assertEqual(record['deadline_monotonic'], 1000 + seconds)
         launches = [c for c in self.calls if c[0] == '/usr/bin/systemd-run']
-        self.assertIn('--on-active=1800s', launches[0])
-        self.assertIn('--on-active=2700s', launches[1])
+        self.assertIn('--on-startup=2700s', launches[0])
+        self.assertIn('--on-startup=3600s', launches[1])
         with patch.object(s.time, 'monotonic', return_value=3399):
             self.accept_trial()
         self.assertTrue(self.enabled)
@@ -422,6 +559,7 @@ class ServiceLifecycle(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'native'): self.execute('apply-configuration')
         self.assertFalse((self.root / 'apply-configuration-journal').exists())
         self.fail = None
+        self.add_patch(s, 'restore_shm', lambda journal, status: None)
         self.add_patch(s, 'hardware', lambda _: (_ for _ in ()).throw(ValueError('missing device')))
         with self.assertRaisesRegex(ValueError, 'missing device'): self.execute('apply-configuration')
         self.assertFalse((self.root / 'apply-configuration-journal').exists())
@@ -464,12 +602,105 @@ class HealthAndCommands(unittest.TestCase):
             self.assertEqual(s.unit('example.timer')['ActiveState'], 'active')
             with self.assertRaisesRegex(ValueError, 'incomplete'): s.unit('example.service')
 
+    def test_incomplete_unit_and_failed_command_preserve_native_observations(self):
+        with patch.object(s, 'command', return_value='LoadState=not-found\n'), \
+                redirect_stderr(io.StringIO()) as captured:
+            with self.assertRaisesRegex(ValueError, 'missing=ActiveState,MainPID,UnitFileState'):
+                s.unit('example.service')
+        observation = json.loads(captured.getvalue())
+        self.assertEqual(observation['properties'], {'LoadState': 'not-found'})
+        result = subprocess.CompletedProcess(['systemctl'], 1, b'partial native output', b'native error')
+        with patch.object(s.subprocess, 'run', return_value=result):
+            with self.assertRaisesRegex(ValueError, 'partial native output') as failure:
+                s.command(['systemctl'])
+        self.assertIn('"returncode": 1', str(failure.exception))
+        self.assertIn('native error', str(failure.exception))
+
     def test_journal_boundary_uses_monotonic_time_and_rejects_errors(self):
-        with patch.object(s, 'command', return_value='{"__MONOTONIC_TIMESTAMP":"99"}\n'):
-            s.journal_errors('boot', 100)
+        boot = '58d2ab39-a380-4a28-863f-1c9161e6800d'
+        with patch.object(s, 'command', return_value='{"__MONOTONIC_TIMESTAMP":"99"}\n') as command:
+            result = s.journal_errors(boot, 100)
+            self.assertEqual(result['before_interval'], [{'__MONOTONIC_TIMESTAMP': '99'}])
+            self.assertIn('--boot=58d2ab39a3804a28863f1c9161e6800d', command.call_args.args[0])
         for raw in ('{"__MONOTONIC_TIMESTAMP":"100"}\n', '{"MESSAGE":"missing timestamp"}\n'):
             with patch.object(s, 'command', return_value=raw), self.assertRaises((ValueError, KeyError)):
-                s.journal_errors('boot', 100)
+                s.journal_errors(boot, 100)
+
+    def test_startup_policy_matches_accepted_peer_and_preserves_failures(self):
+        peer = s.load(ROOT / 'scripts/service-cutover-stage.py')
+        boot = '58d2ab39-a380-4a28-863f-1c9161e6800d'
+        row = {'_BOOT_ID': boot.replace('-', ''), '__MONOTONIC_TIMESTAMP': '101000000',
+               'PRIORITY': '3', '_SYSTEMD_UNIT': s.UNIT, '_EXE': '/usr/local/sbin/ntpd',
+               '_COMM': 'ntpd', '_TRANSPORT': 'syslog', 'SYSLOG_IDENTIFIER': 'ntpd', '_PID': '42',
+               'MESSAGE': peer.MINSANE_MESSAGE}
+        good = [row, dict(row, MESSAGE='NTSc: read 816 bytes'),
+                dict(row, MESSAGE='NTSc: Got 8 cookies, length 96, aead=15.')]
+        cases = [good, good[:1], good + [row], good[:-1], good * 4]
+        for key, value in (('_PID', '43'), ('_SYSTEMD_UNIT', 'avahi-daemon.service'),
+                           ('__MONOTONIC_TIMESTAMP', '221000000'), ('PRIORITY', '2'),
+                           ('MESSAGE', 'NTSc: connect failed: Connection refused'),
+                           ('MESSAGE', 'NTSc: TLS handshake failed'),
+                           ('MESSAGE', 'NTSc: read 2049 bytes')):
+            cases.append([dict(row, **{key: value})])
+        with tempfile.TemporaryDirectory() as directory, patch.object(s, 'save', side_effect=write):
+            journal = Path(directory)
+            for rows in cases:
+                raw = '\n'.join(json.dumps(r) for r in rows)
+                expected = peer.journal_health(raw, boot, 100, 42)['healthy']
+                with self.subTest(rows=rows), patch.object(s, 'command', return_value=raw):
+                    if expected:
+                        result = s.journal_errors(boot, 0, journal, ntpd_pid=42, startup_us=100_000_000)
+                        self.assertTrue(result['healthy'])
+                    else:
+                        with self.assertRaises(ValueError):
+                            s.journal_errors(boot, 0, journal, ntpd_pid=42, startup_us=100_000_000)
+                    self.assertEqual(json.loads((journal / 'journal-health.json').read_text())['healthy'], expected)
+            with patch.object(s, 'command', return_value=json.dumps(row)):
+                with self.assertRaises(ValueError): s.journal_errors(boot, 0, journal)
+            with patch.object(s, 'command', return_value=(json.dumps(row) + '\n') * 1001):
+                with self.assertRaises(ValueError):
+                    s.journal_errors(boot, 0, journal, ntpd_pid=42, startup_us=100_000_000)
+
+    def test_health_path_binds_current_pid_and_invocation_start_for_committed_sample(self):
+        boot = '58d2ab39-a380-4a28-863f-1c9161e6800d'
+        service = {'ActiveState': 'active', 'NRestarts': '0', 'MainPID': '10',
+                   'InvocationID': 'current', 'FragmentPath': s.DESTINATIONS['timeservice.service'],
+                   'DropInPaths': '', 'ExecMainStartTimestampMonotonic': '100000000'}
+        def command(argv, journal=None):
+            if argv[0] == '/usr/bin/ps': return '11 12'
+            raise ValueError('measurement reached')
+        def link(path): return '/usr/local/sbin/' + ('ntpd' if path.parent.name == '12' else 'gpsd')
+        credentials = {'uid': [0] * 4, 'gid': [0] * 4}
+        with patch.object(s, 'unit', side_effect=lambda name, journal: service if name == s.UNIT else {'ActiveState': 'inactive'}), \
+                patch.object(s, 'command', side_effect=command), \
+                patch.object(s.os, 'readlink', side_effect=link), \
+                patch.object(Path, 'read_text', return_value='Uid: 0 0 0 0\nGid: 0 0 0 0\n'), \
+                patch.object(s, 'journal_errors') as classifier:
+            with self.assertRaisesRegex(ValueError, 'measurement reached'):
+                s.health_sample({'health': {'credentials': {'ntpd': credentials, 'gpsd': credentials}}},
+                                Path('/unused'), committed_boot=boot)
+            classifier.assert_called_once_with(boot, 100_000_000, Path('/unused'), ntpd_pid=12, startup_us=100_000_000)
+
+    def test_recovery_timer_native_deadline_mismatch_is_rejected(self):
+        with patch.object(s, 'command', return_value='t 201000001'):
+            with self.assertRaisesRegex(ValueError, 'deadline mismatch'):
+                s.recovery_timer_deadline('clockmaker-recovery-abc', 200)
+        with patch.object(s, 'command', return_value='t 199999999'):
+            with self.assertRaisesRegex(ValueError, 'deadline mismatch'):
+                s.recovery_timer_deadline('clockmaker-recovery-abc', 200)
+        with patch.object(s, 'command', return_value='s unavailable'):
+            with self.assertRaisesRegex(ValueError, 'native monotonic property'):
+                s.recovery_timer_deadline('clockmaker-recovery-abc', 200)
+        with patch.object(s.time, 'monotonic', return_value=200), patch.object(s, 'command') as command:
+            with self.assertRaisesRegex(ValueError, 'elapsed'):
+                s.recovery_timer_option(200)
+            command.assert_not_called()
+
+    def test_journal_boot_selection_rejects_offsets_before_native_command(self):
+        with patch.object(s, 'command') as command:
+            with self.assertRaises(ValueError):
+                s.journal_errors('0', 100)
+            command.assert_not_called()
 
     def test_native_command_failure_retains_both_streams(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -488,6 +719,106 @@ class HealthAndCommands(unittest.TestCase):
             record = json.loads((journal / 'commands.jsonl').read_text())
             self.assertEqual((record['stdout'], record['stderr']), ('partial out', 'partial err'))
             self.assertIsNone(record['returncode']); self.assertTrue(record['error'])
+
+
+class CommittedSample(unittest.TestCase):
+    def test_current_boot_sample_and_configuration_drift_preserve_results(self):
+        # Hardware/service responses are seams; this tests state binding and failure retention.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / 'config'; target.write_bytes(b'config')
+            before = s.c.snapshot(target)
+            spec = {'hostname': 'second.example.test', 'health': {'ipv4': '192.0.2.50', 'ipv6': '2001:db8::50'}, 'client': {'hostname': 'client.example.test'}}
+            release = {'files': {'usr/local/libexec/check-time-client.py': {'sha256': 'a'*64}}}
+            sample = {'service': {'UnitFileState': 'enabled', 'InvocationID': 'current'}}
+            with patch.object(s.os, 'geteuid', return_value=0), \
+                 patch.object(s, 'protected'), \
+                 patch.object(s, 'save', side_effect=lambda p, value: p.write_text(json.dumps(value))), \
+                 patch.object(s, 'inputs', return_value=(spec, release, {'config': b'config'}, (1, 1))), \
+                 patch.object(s.c, 'target_identity'), patch.object(s, 'installed'), \
+                 patch.object(s, 'hardware'), patch.object(s, 'DESTINATIONS', {'config': str(target)}), \
+                 patch.object(s, 'desired', return_value=before), \
+                 patch.object(s, 'health_sample', return_value=sample) as health:
+                result = s.sample_service(root/'profile', 'digest', root/'success')
+                self.assertTrue(result['measurement_complete'])
+                self.assertFalse(result['accepted'])
+                challenge = json.loads((root/'success/client-challenge.json').read_text())
+                self.assertEqual(challenge['boot_id'], result['boot_id'])
+                self.assertEqual(challenge['invocation'], 'current')
+                self.assertEqual(result['boot_id'], Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+                self.assertEqual(health.call_args.kwargs, {'committed_boot': result['boot_id']})
+                target.write_bytes(b'drift')
+                with self.assertRaisesRegex(ValueError, 'configuration mismatch'):
+                    s.sample_service(root/'profile', 'digest', root/'failure')
+                failure = json.loads((root/'failure/result.json').read_text())
+                self.assertFalse(failure['measurement_complete'])
+                self.assertIn('configuration mismatch', failure['error'])
+                self.assertIn('configuration', failure)
+                self.assertEqual(health.call_count, 1)
+                with self.assertRaises(FileExistsError):
+                    s.sample_service(root/'profile', 'digest', root/'success')
+
+    def test_sample_cli_requires_new_output(self):
+        _, args = s.c.parse_arguments(['sample-service', '--input', '/profile',
+                                      '--sha256', 'a'*64, '--output', '/new'])
+        self.assertEqual(args.mode, 'sample-service')
+        with self.assertRaises(SystemExit):
+            s.c.parse_arguments(['sample-service', '--input', '/profile', '--sha256', 'a'*64])
+
+
+class StabilityObservation(unittest.TestCase):
+    def test_complete_interval_and_continuity_failure_retain_samples(self):
+        # Fake time and health test scheduling/retention, never native convergence.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            now = [0.0]
+            change = [False]
+            calls = [0]
+            def sleep(delay):
+                # V7 woke later for slot zero than for the final slot.
+                now[0] += delay + (0.000087611 if calls[0] == 0 else 0)
+            def sample(*args):
+                calls[0] += 1
+                now[0] += 1
+                return {'measurement_complete': True, 'boot_id': 'new-boot' if change[0] and calls[0] == 2 else 'admitted',
+                        'configuration': {'config': 'hash'},
+                        'sample': {'service': {'InvocationID': 'running'}}}
+            with patch.object(s.os, 'geteuid', return_value=0), patch.object(s, 'protected'), \
+                 patch.object(s, 'save', side_effect=lambda p, d: p.write_text(json.dumps(d))), \
+                 patch.object(s.time, 'monotonic', side_effect=lambda: now[0]), \
+                 patch.object(s.time, 'sleep', side_effect=sleep), \
+                 patch.object(s, 'sample_service', side_effect=sample):
+                result = s.observe_stability(root/'profile', 'digest', root/'pass')
+                self.assertTrue(result['measurement_complete'])
+                self.assertFalse(result['accepted'])
+                self.assertEqual(len(result['samples']), 61)
+                self.assertEqual(result['samples'][0]['start_seconds'], 0)
+                self.assertGreaterEqual(result['samples'][-1]['start_seconds'], 1800)
+                change[0] = True; calls[0] = 0
+                with self.assertRaisesRegex(ValueError, 'changed'):
+                    s.observe_stability(root/'profile', 'digest', root/'drift')
+                failed = json.loads((root/'drift/result.json').read_text())
+                self.assertEqual(len(failed['samples']), 2)
+                self.assertFalse(failed['measurement_complete'])
+                self.assertEqual(failed['samples'][-1]['boot_id'], 'new-boot')
+                with self.assertRaises(FileExistsError):
+                    s.observe_stability(root/'profile', 'digest', root/'pass')
+
+    def test_late_measurement_retains_result_and_stops(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(s.os, 'geteuid', return_value=0), patch.object(s, 'protected'), \
+                 patch.object(s, 'save', side_effect=lambda p, d: p.write_text(json.dumps(d))), \
+                 patch.object(s.time, 'monotonic', side_effect=[0, 0, 0, 61]), \
+                 patch.object(s.time, 'sleep'), patch.object(s, 'sample_service', return_value={
+                     'measurement_complete': True, 'boot_id': 'boot', 'configuration': {},
+                     'sample': {'service': {'InvocationID': 'same'}}}) as sample:
+                with self.assertRaisesRegex(ValueError, 'late'):
+                    s.observe_stability(root/'profile', 'digest', root/'late')
+                result = json.loads((root/'late/result.json').read_text())
+                self.assertEqual(sample.call_count, 1)
+                self.assertEqual(result['samples'][0]['finish_seconds'], 61)
+                self.assertFalse(result['measurement_complete'])
 
 
 if __name__ == '__main__': unittest.main()

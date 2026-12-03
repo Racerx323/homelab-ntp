@@ -49,6 +49,20 @@ class Readiness(unittest.TestCase):
                 self.assertEqual(rows[1]['record'], 'command:version')
                 self.assertFalse(rows[-1]['value']['capture_complete'])
 
+    def test_pinned_file_exports_only_exact_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'munin.conf'
+            source.write_bytes(b'[master]\n')
+            name = str(source)
+            spec = dict(self.spec(), files=[name], export_sha256={name: H.sha(source.read_bytes())})
+            for changed in (False, True):
+                if changed:
+                    source.write_bytes(b'[other]\n')
+                rows, _ = self.capture(spec, ['current', 'current'], {'returncode': 0})
+                record = next(r['value'] for r in rows if r['record'] == 'file:' + name)
+                self.assertEqual('base64' in record, not changed)
+                self.assertEqual(rows[-1]['value']['capture_complete'], not changed)
+
     def test_wrong_host_never_runs_commands(self):
         rows, calls = self.capture(self.spec(), ['a'], {}, host='wrong')
         self.assertEqual(calls, 0)

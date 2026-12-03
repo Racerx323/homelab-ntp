@@ -120,12 +120,16 @@ or have an explicit operator-approved phase disposition with owner/checkpoint.
 
 ## Final Phase 3 window: inputs still required
 
+Historical October 30 preparation, retained at this anchor. The master-hosted
+November 24–26 window was accepted November 26 with D6/D7. OBS-05 recurrence
+was accepted November 27. [Readiness](PRODUCTION-READINESS.md) owns current status.
+
 See the [dedicated OBS-09 contract](FINAL-OBSERVATION-CONTRACT.md) and
 [current prerequisite reconciliation](PHASE3-PREREQUISITE-RECONCILIATION.md).
 On October 30 Aaron selected 48 hours with five-minute node/client samples and
 existing Munin records, and approved the bounded OBS-05 phase-gate deferral.
-Aaron also approved the remaining completeness/tolerance/reset criteria; execution is not
-authorized and OBS-09 has not started. The watchdog prerequisite is satisfied
+Aaron also approved the remaining completeness/tolerance/reset criteria; at that preparation point execution was not
+authorized and OBS-09 had not started. The watchdog prerequisite is satisfied
 with its accepted one-test exception; OBS-06 initial invocation is accepted.
 Accepted OBS-02/D1–D5 and the original growth measurement policy remain unchanged.
 

@@ -49,6 +49,79 @@ def qualified():
 
 
 class PolicyTests(unittest.TestCase):
+    def test_fleet_uses_observed_units_and_upstreams_through_promotion(self):
+        config = {'startup_gate': {'units': {'TOFF': 'NTP4', 'PPS': 'NTP7'}},
+                  'pps_upstreams': ['a.example.test', 'b.example.test', 'c.example.test']}
+        pps, nmea, servers, commands = s.fleet_sources(config)
+        raw = (ROOT/'templates/ntp-fleet.conf').read_bytes().replace(b'@INTERFACE@', b'eth0').replace(
+            b'@TOFF_UNIT@', b'4').replace(b'@PPS_UNIT@', b'7')
+        for old, new in zip(s.SERVERS, servers): raw = raw.replace(old.encode(), new.encode())
+        candidate = s.bootstrap(raw, Path('/run/ntpsec-startup/control.key'),
+                                'refclock shm unit 7 prefer refid PPS flag4 1', commands)
+        self.assertIn(b'refclock shm unit 7', candidate)
+        self.assertNotIn(b'refclock shm unit 4', candidate)
+        self.assertNotIn(b'server a.example.test', candidate)
+        for directive in (b'tos minsane 1', b'driftfile ', b'leapfile ', b'statsdir ', b'protostats'):
+            self.assertIn(directive, candidate)
+        machine = s.Machine(s.FLEET_POLICY, pps, nmea, servers)
+        for i, elapsed in enumerate((10, 600, 664, 728, 800, 864, 928), 1):
+            row = observation(i, elapsed >= 800)
+            row['peers'][0]['variables']['srcadr'] = 'SHM(7)'
+            if elapsed >= 800:
+                row['peers'][1]['variables']['srcadr'] = 'SHM(4)'
+                for peer, host in zip(row['peers'][2:], servers): peer['variables']['srchost'] = host
+            action = machine.observe(elapsed, row, JOURNAL if elapsed >= 600 else [])
+            if elapsed == 728:
+                self.assertEqual(action, 'promote'); machine.promoted(elapsed)
+        self.assertEqual(action, 'ready')
+        self.assertEqual(machine.pps_id, 7)
+        with self.assertRaisesRegex(ValueError, 'exact final'):
+            s.bootstrap(raw, Path('/run/key'))  # Pilot topology cannot authorize this host.
+
+    def test_frequency_absent_present_and_invalid_are_distinct_and_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'drift'
+            self.assertEqual(s.frequency_state(path, os.getuid()), {'state': 'absent'})
+            path.write_bytes(b'100.801000\n'); path.chmod(0o640)
+            self.assertEqual(s.frequency_state(path, os.getuid())['frequency_ppm'], 100.801)
+            for raw in (b'NaN\n', b'', b'1 2\n', b'1'*129):
+                path.write_bytes(raw)
+                with self.assertRaises(ValueError): s.frequency_state(path, os.getuid())
+                self.assertEqual(path.read_bytes(), raw)
+            path.unlink(); path.symlink_to(Path(directory)/'missing')
+            with self.assertRaises(OSError): s.frequency_state(path, os.getuid())
+
+    def test_fleet_constructor_selects_cold_or_ordinary_without_changing_drift(self):
+        config = json.loads((ROOT/'configs/service-cutover-recipe.json').read_text())['timeservice']
+        config.update(pps_startup=s.FLEET_POLICY, pps_upstreams=list(s.SERVERS),
+                      startup_gate={'units': {'TOFF': 'NTP0', 'PPS': 'NTP2'}})
+        config['ntpd'] = ['/usr/local/sbin/ntpd', '-n', '-m', '-c', '/etc/ntp.conf',
+                          '-u', str(os.getuid()) + ':' + str(os.getgid())]
+        native_frequency = s.frequency_state
+        raw = (ROOT/'configs/j2-svntp1-ntp.conf').read_bytes()
+        for present in (False, True):
+            with self.subTest(present=present), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); drift = root/'drift'
+                if present: drift.write_bytes(b'-9.315765\n')
+                with patch.object(s.Path, 'lstat', return_value=types.SimpleNamespace(st_mode=0o40700, st_uid=0)), \
+                        patch.object(s, 'protected_read', return_value=raw), \
+                        patch.object(s, 'frequency_state', side_effect=lambda path, uid: native_frequency(drift, os.getuid())):
+                    startup = s.Startup(config, root)
+                self.assertEqual(startup.ordinary, present)
+                self.assertEqual(drift.exists(), present)
+                if present:
+                    self.assertEqual(startup.argv, config['ntpd'])
+                    self.assertFalse((root/'control.key').exists())
+                    self.assertEqual(drift.read_bytes(), b'-9.315765\n')
+                else:
+                    self.assertEqual(startup.argv[startup.argv.index('-c') + 1], str(root/'bootstrap.conf'))
+                    self.assertNotIn(b'server time.cloudflare.com', (root/'bootstrap.conf').read_bytes())
+                startup.finish('local contract check')
+                with patch.object(s, 'protected_read', side_effect=lambda path: path.read_bytes()):
+                    startup.close()
+                self.assertFalse((root/'control.key').exists())
+                self.assertTrue((root/'promotion.json').is_file())
+
     def test_fresh_updates_then_promotion_without_pps_replacement(self):
         m = qualified(); m.promoted(730)
         for n in range(5, 8):
@@ -128,7 +201,7 @@ class PolicyTests(unittest.TestCase):
 class MutationTests(unittest.TestCase):
     def test_acknowledged_but_missing_nmea_retains_reply_and_shm_error(self):
         with tempfile.TemporaryDirectory() as temporary:
-            runner = object.__new__(s.Startup); runner.root = Path(temporary)
+            runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS; runner.root = Path(temporary)
             runner.session = Mock()
             def acknowledged(command):
                 runner.session.response = b'Config Succeeded\n'
@@ -158,7 +231,7 @@ class MutationTests(unittest.TestCase):
             self.assertEqual(runner.session.config.call_count, 4)
 
     def test_diagnostic_journal_rejects_wrong_provenance_and_bounds(self):
-        runner = object.__new__(s.Startup); runner.pid = 45; runner.boot = 'a'*32
+        runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS; runner.pid = 45; runner.boot = 'a'*32
         runner.started = 0
         row = {'_BOOT_ID': 'b'*32, '_PID': '45', '_EXE': '/usr/local/sbin/ntpd',
                '__MONOTONIC_TIMESTAMP': '1000000', 'MESSAGE': 'SHM: failure'}
@@ -180,7 +253,7 @@ class MutationTests(unittest.TestCase):
 
     def test_successful_promotion_checks_membership_and_preserves_process(self):
         with tempfile.TemporaryDirectory() as temporary:
-            runner = object.__new__(s.Startup); runner.root = Path(temporary)
+            runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS; runner.root = Path(temporary)
             runner.session = Mock(); runner.session.config.return_value = True
             runner.machine = qualified(); runner.started = 0; runner.next_poll = 0
             runner.pid = None; runner.boot = 'a'*32
@@ -218,7 +291,7 @@ class MutationTests(unittest.TestCase):
 
     def test_close_removes_only_private_credentials_and_keeps_status(self):
         with tempfile.TemporaryDirectory() as temporary:
-            runner = object.__new__(s.Startup); runner.root = Path(temporary); runner.session = Mock()
+            runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS; runner.root = Path(temporary); runner.session = Mock()
             for name in ('control.key', 'bootstrap.conf', 'promotion.json'):
                 (runner.root/name).write_text('private fixture')
             with patch.object(s, 'protected_read', side_effect=lambda p: p.read_bytes()): runner.close()
@@ -246,7 +319,7 @@ class MutationTests(unittest.TestCase):
 
     def test_partial_promotion_is_recorded_and_not_replayed(self):
         with tempfile.TemporaryDirectory() as temporary:
-            runner = object.__new__(s.Startup); runner.root = Path(temporary)
+            runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS; runner.root = Path(temporary)
             runner.session = Mock(); runner.session.config.side_effect = [True, TimeoutError('uncertain')]
             runner.machine = qualified(); runner.started = 0; runner.next_poll = 0
             runner.pid = None; runner.boot = 'a'*32
@@ -264,7 +337,7 @@ class MutationTests(unittest.TestCase):
 
 class MonitorTests(unittest.TestCase):
     def runner(self, root):
-        runner = object.__new__(s.Startup)
+        runner = object.__new__(s.Startup); runner.pps_unit = 2; runner.commands = s.COMMANDS
         runner.root = root/'runtime'; runner.root.mkdir()
         runner.evidence = root/'startup-monitor.json'
         runner.statistics = root/'statistics'; runner.statistics.mkdir()

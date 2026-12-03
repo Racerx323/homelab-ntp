@@ -2,7 +2,7 @@
 
 `scripts/clockmaker.py` is the master source lifecycle interface. It provides
 `prepare`, `preflight`, `build`, `update`, `configure`, `inspect`, `install` and
-`rollback`, plus `apply-configuration`, `activate`, `check-client`,
+`rollback`, plus `apply-configuration`, `activate`, `prove-recovery`, `check-client`,
 `accept-service`, `recover-service` and `restore-service`. Fresh profile preparation, configuration staging and source-file
 installation need no previous pilot operation. Existing aliases still work.
 
@@ -11,6 +11,27 @@ isolated file installation, configuration, activation and recovery. Native sourc
 service activation, boot persistence and hardware acceptance are **not established**
 by these tests. Use the fresh service lifecycle below; historical activation wrappers are retained
 for their existing callers and are not fresh-install prerequisites.
+
+## Documentation by task
+
+| Task | Canonical document |
+| --- | --- |
+| Invoke clockmaker and understand its inputs | This README and the CLI command reference below |
+| Commission a fresh host, including foundation/owner handoffs | [Fleet qualification](docs/FLEET-QUALIFICATION.md) |
+| Operate, diagnose, maintain or recover an installed service | [Operations](docs/OPERATIONS.md) |
+| Understand topology, ownership and acceptance requirements | [Architecture plan](docs/ntp-architecture-deployment-plan-v1.0.md) |
+| Find current state, one next action and open obligations | [Production readiness](docs/PRODUCTION-READINESS.md) |
+| Review this replacement host's inputs, deviations and acceptance | [Phase 4 proposal](docs/PHASE4-PROPOSAL.md) |
+| Operate the accepted dashboard and its approved P1–P6 policies | [Permanent ntpviz](ntpviz/PERMANENT.md) |
+| Consider optional tuning without reopening accepted settings | [Future optimizations](docs/FUTURE-OPTIMIZATIONS.md) |
+| Trace a dated decision or deployment result | [HISTORY](HISTORY.md) and its original outcome links |
+
+Historical operations, completed preparation and approved observation contracts
+remain for provenance. They are labelled at their entrypoints and must not be
+used as fresh-install prerequisites or authorization to replay. The supported
+fresh-host first-start/recovery path still has open qualification work; reorganized
+documentation does not close it. Foundation and other fleet packages stay with
+their owning repositories.
 
 ## Fresh source lifecycle
 
@@ -52,6 +73,16 @@ Preparation and staging outputs must not already exist. Preflight does not grant
 authorization or suppress execution-time checks. Build logs and installation
 journals remain after failure; partial installation requires state inspection
 before recovery. Fleet baseline applications are not installed by these modes.
+
+`inspect --input RELEASE --sha256 SHA` verifies the files currently installed
+against that release, whether it was a fresh install or an update. Use the old
+installed manifest before an update and the new manifest afterward. It rejects
+missing or changed files and reports expected/observed records. It does not
+establish daemon health or create installation preflight state. The legacy
+`inspect --previous ... --previous-sha256 ...` form retains predecessor snapshot
+semantics; prefer `preflight --for install` for that purpose. Adding predecessor
+arguments to a post-install check is wrong: the predecessor files are no longer
+the expected installed state.
 
 ## Fresh configuration and service lifecycle
 
@@ -119,6 +150,22 @@ protected root-owned parent. Application backs up replaced files, installs the
 four configuration files atomically, creates runtime directories with explicit
 ownership, reloads systemd and leaves the service inactive. It leaves bootstrap
 time service unchanged.
+
+The fleet input generator now selects PPS-first acquisition when local drift is
+absent and ordinary all-source startup when a usable numeric drift file is
+present. It preserves that file; neither presence nor local qualification proves
+convergence. See [first-start commissioning](docs/FLEET-QUALIFICATION.md#first-start-commissioning-status).
+For an installed release needing the corrected startup helpers, stage them with
+`refresh-cli --include-startup`; publish through the existing update path, without
+rebuilding GPSD/NTPsec. This refresh includes the supervisor, PPS and SHM lifecycle
+sources and compiles the small native SHM metadata helper on the build host.
+See [SHM access and failure retention](docs/FLEET-QUALIFICATION.md#shm-access-and-persistent-startup-evidence).
+
+Use `preflight --for prove-recovery` followed by `prove-recovery` with the normal
+service/state/journal arguments for an explicitly approved expiry trial. It
+returns with the native guard armed, without precision acceptance or a client
+challenge. Observe actual timer expiry and restoration before a separate intended
+activation; see [recovery](docs/FLEET-QUALIFICATION.md#recovery-and-interruptions).
 
 Activation first arms a root-owned systemd recovery timer, stops bootstrap time,
 then starts the supervised GPSD/NTP pair. Consecutive samples require the same
@@ -228,12 +275,20 @@ Script names above are relative to `scripts/`. Remaining diagnostics and tests
 must be classified by actual callers during each migration, not deleted by name.
 Keep release recipes in `configs/`; distinguish host overrides and accepted pilot
 snapshots from defaults. Keep templates separate from rendered configurations.
+`configs/j2-svntp1-ntp.conf` represents the accepted peer configuration. Its stale
+candidate comment was corrected locally; executable directives are unchanged.
+Captured originals and sealed operations remain byte-exact historical records.
+Neither that host mirror nor the final fleet template alone specifies the complete
+first-start commissioning process.
 
 ## Implementation sequence and acceptance
 
 Use the [second-host qualification procedure](docs/FLEET-QUALIFICATION.md) for
 the complete command sequence, prerequisites and acceptance boundaries. It is
-prepared locally; native execution remains unapproved.
+implemented in parts; the complete fresh-host procedure remains unqualified.
+Use [current readiness](docs/PRODUCTION-READINESS.md#decision-and-next-action) and
+the [commissioning reassessment](docs/PHASE4-PROPOSAL.md#whole-commissioning-reassessment--december-2)
+for the accepted baseline and remaining first-start/owner-handoff work.
 
 1. Implemented shared preparation/preflight inputs, offline two-host checks and
    fresh configuration/activation with recovery. Qualify the actual second-host
@@ -261,3 +316,13 @@ and working dual-stack/mDNS paths; it does not need the server's Debian 13/aarch
 platform. Check actual probe capabilities before activation. The current checker
 is not a native Windows implementation; WSL multicast failure cannot establish
 absence of discovery. Configuration-only recovery retains its 1800-second bound.
+
+### Native fresh-host input preparation
+
+`prepare-fleet-inputs.py` renders host and service profiles from a digest-bound
+policy and current package, Python and account observations. After installation,
+`clockmaker.py observe-pairing` measures actual GPSD serial/PPS mapping and
+credentials in a bounded native unit. Neither helper imports pilot records. See
+[the fleet sequence](docs/FLEET-QUALIFICATION.md#native-input-rendering-and-pairing-discovery)
+for ordering, protection and cleanup. Local qualification does not establish
+fresh-host activation, recovery or reboot acceptance.

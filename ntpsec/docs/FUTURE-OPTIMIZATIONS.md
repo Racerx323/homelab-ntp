@@ -7,9 +7,9 @@ improvement hypothesis. Rejected commands remain rejected. Required hardware,
 security and Phase 3B dashboard work are not optional tuning.
 
 This preserves the detailed OPT-001–007 assessments from the governing plan.
-The original sections remain as stable references. Future changes should update
-this document and link their disposition from the plan, rather than duplicate
-new experiments there. No experiment or target action is authorized here.
+The plan retains stable section links; this document owns the detailed
+assessments and revisit conditions. Update them here rather than duplicating
+experiments in the plan. No experiment or target action is authorized here.
 
 Use the plan’s Phase 3A baseline/change/restore procedure, one change at a time,
 with comparable measurements, approved recovery and peer/antenna continuity.

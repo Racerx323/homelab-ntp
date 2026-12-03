@@ -1,5 +1,10 @@
 # Attended native OS maintenance runbook
 
+> **Retained record — not a current execution instruction.**
+> Historical October 27 operation-specific runbook. Its host, inherited controls,
+> package inputs and one-use commands are not a generic commissioning procedure.
+> Use [current maintenance](BASE-OS-MAINTENANCE.md) for current scope and obligations.
+
 This is an ordered, operator-reviewed command runbook, not an automatic installer.
 The sealed review supplies the operation ID, fixed paths, exact package manifest,
 SSH identity, expiry and recovery scope. Run each block once only after its stated

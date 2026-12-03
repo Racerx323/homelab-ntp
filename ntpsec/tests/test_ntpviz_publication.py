@@ -41,6 +41,28 @@ class Publication(unittest.TestCase):
         with self.assertRaises(OSError):pub.publish(self.root,'/etc/ntpviz.json',b'x','absent',self.record)
         with self.assertRaises(ValueError):pub.publish(self.root,'/etc/shadow',b'x','absent',self.record)
 
+    def test_maintenance_scope_requires_exact_source_target_and_mode(self):
+        target = '/etc/cron.d/needrestart_check'
+        path = self.root / target[1:]
+        path.parent.mkdir()
+        source = self.root / 'candidate'
+        source.write_bytes(b'new')
+        base = [sys.executable, '-I', '-B', str(SOURCE), 'publish', '--root', str(self.root),
+                '--target', target, '--source', str(source), '--expected', 'absent',
+                '--record', str(self.record)]
+        def run(extra):
+            return subprocess.run(base + extra, capture_output=True).returncode
+        self.assertNotEqual(run([]), 0)
+        self.assertNotEqual(run(['--scope', 'maintenance', '--source-sha256', 'wrong']), 0)
+        valid = ['--scope', 'maintenance', '--source-sha256', pub.digest(b'new')]
+        self.assertNotEqual(run(valid + ['--mode', '0755']), 0)
+        self.assertFalse(self.record.exists())
+        self.assertEqual(run(valid), 0)
+        with self.assertRaises(ValueError):
+            pub.restore(self.root, self.record)
+        self.assertEqual(pub.restore(self.root, self.record, 'maintenance'), 'restored')
+        self.assertFalse(path.exists())
+
     def sequence_inputs(self):
         stage = self.root/'stage'
         source = stage/'inputs/homelab-ntp/ntpsec/ntpviz/publication.py'
@@ -60,6 +82,32 @@ class Publication(unittest.TestCase):
         return subprocess.run([sys.executable, '-I', '-B', '-', action,
                                str(self.root), str(stage), 'master'],
                               input=code, capture_output=True, text=True)
+
+    def test_replacement_include_preserves_main_proof_and_rejects_live_drift(self):
+        stage, code = self.sequence_inputs()
+        manifest = stage/'publication-manifest.json'
+        row = json.loads(manifest.read_text())[0]
+        row['target'] = pub.REPLACEMENT_INCLUDE
+        manifest.write_text(json.dumps([row]))
+        target = self.root / row['target'][1:]
+        target.parent.mkdir(parents=True)
+        main = target.parent.parent/'munin.conf'
+        main.write_text('includedir /etc/munin/munin-conf.d\n')
+        proof = self.root/'protected-main'
+        os.link(main, proof)
+        (stage/'munin-include-baseline.json').write_text(json.dumps(
+            pub.replacement_includes(self.root)))
+        drift = target.parent/'unexpected'
+        drift.write_text('[another-node]\n')
+        self.assertNotEqual(self.sequence(stage, code, 'publish').returncode, 0)
+        self.assertFalse((stage/'publication').exists())
+        drift.unlink()
+        for action in ('check', 'publish', 'restore'):
+            result = self.sequence(stage, code, action)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(target.exists())
+        self.assertTrue(main.samefile(proof))
+        self.assertEqual(main.stat().st_nlink, 2)
 
     def test_exact_sequence_claim_publication_and_restoration(self):
         stage, code = self.sequence_inputs()

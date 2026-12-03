@@ -7,22 +7,31 @@ defines acceptance. This procedure separates preparation from live changes.
 
 ## Current maintenance approach
 
-The [attended native runbook](MAINTENANCE-NATIVE-RUNBOOK.md) implements the next
-review: one native package invocation, conditional reboot, verification and owned
-restoration, with explicit hold/fallback branches. It is an ordered command
-runbook with operator/agent gates, not an automatic installer. Readiness names the
-current sealed review; only its exact-hash approval authorizes target access.
+Use the fleet owner's [base OS maintenance and retained-control boundary](../../../homelab-server-configs/foundation/README.md#base-os-maintenance-and-retained-controls)
+for reusable package preparation, execution, containment and recovery. NTP adds:
 
-Use the [consolidated assessment and plan](MAINTENANCE-SIMPLIFICATION.md) for the
-next maintenance review. It replaces the repeated inspection/update/reboot
-handoffs with one bounded scope using native package management. Cleanup state
-and effective EEPROM controls belong in its preflight. A successful generated
-initramfs check does not itself require a second approval before the planned reboot.
-This changes the proposed workflow, not the governing acceptance gate or any
-consumed authorization. No new live operation is authorized.
+- Preserve a serving peer and verify the actual shared-antenna power source.
+- Admit the declared combined timeservice lifecycle; a missing standalone
+  gpsd.service is not by itself a failure.
+- Preserve drift, leapfile, receiver/source configuration and statistics.
+- Verify independent dual-stack service and ordinary precision/health after the
+  approved update/reboot, without inventing a new startup policy.
+- Account for EEPROM inhibition, protected boot backups and any inherited package
+  controls before changing them. Removing a control is not implicit cleanup.
 
-The stages and tools below describe the earlier preparation chain. Preserve their
-evidence and reusable checks; do not repeat that chain as a mandatory checklist.
+The [governing update gate](ntp-architecture-deployment-plan-v1.0.md#base-os-update-completion-gate)
+retains acceptance requirements. Readiness owns current state; an operation binds
+current inputs and explicit effects. No historical package count or date is a
+new-operation requirement.
+
+The remaining sections preserve the earlier preparation chain because review
+scripts still bundle this path. They are historical design/qualification context,
+not steps to repeat. The [native runbook](MAINTENANCE-NATIVE-RUNBOOK.md),
+[package-stage contract](MAINTENANCE-UPDATE-EXECUTION.md),
+[reassessment](MAINTENANCE-SIMPLIFICATION.md) and
+[EEPROM record](EEPROM-MAINTENANCE-CONTAINMENT.md) retain their original scope.
+Changing their consumers is a separate implementation task; no executable file
+or consumed bundle is changed by this documentation consolidation.
 
 ## Earlier preparation stages
 

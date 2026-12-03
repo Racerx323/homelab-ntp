@@ -66,8 +66,8 @@ class ClockmakerTests(unittest.TestCase):
                 CLOCK.target_identity('fixture')
 
     def test_all_retained_flags_dispatch_to_the_correct_operation(self):
-        operations = {'build': 'build', 'update': 'build', 'configure': 'configure',
-                      'inspect': 'inspect_install', 'install': 'install', 'rollback': 'rollback'}
+        operations = {'refresh-cli': 'refresh_cli', 'build': 'build', 'update': 'build', 'configure': 'configure',
+                      'inspect': 'inspect_installed', 'install': 'install', 'rollback': 'rollback'}
         for mode, operation in operations.items():
             aliases = [mode, '--' + mode, '-' + mode]
             if mode == 'configure':
@@ -75,7 +75,7 @@ class ClockmakerTests(unittest.TestCase):
             for alias in aliases:
                 with self.subTest(flag=alias):
                     argv = [alias, '--input', 'input.json', '--sha256', 'a' * 64]
-                    if mode in ('build', 'update', 'configure'):
+                    if mode in ('refresh-cli', 'build', 'update', 'configure'):
                         argv += ['--output', 'candidate']
                     if mode == 'install':
                         argv += ['--state', 'state.json', '--state-sha256', 'b' * 64,
@@ -182,6 +182,8 @@ class ClockmakerTests(unittest.TestCase):
             profile = base / 'profile.json'
             build_profile = self.profile(base)
             build_profile['jobs'] = 2
+            for name in CLOCK.FLEET_HELPERS:
+                build_profile['helpers'][name] = CLOCK.digest((SCRIPTS/name).read_bytes())
             build_profile['python'] = {'executable': '/usr/bin/python3',
                 'version': list(CLOCK.sys.version_info[:2]),
                 'module_directory': CLOCK.sysconfig.get_path('purelib')}
@@ -212,9 +214,17 @@ class ClockmakerTests(unittest.TestCase):
                     patch.object(CLOCK, 'require_no_package_applications'), \
                     patch.object(CLOCK.subprocess, 'check_output', return_value=b'1\tii '), \
                     patch.object(CLOCK, 'run', side_effect=native):
-                result = CLOCK.build(profile, expected, base / 'candidate', updating=True)
+                result = CLOCK.build(profile, expected, base / 'candidate')
             manifest = CLOCK.bound_json(Path(result['manifest']), result['sha256'])
-            self.assertEqual(manifest['operation'], 'update')
+            self.assertEqual(manifest['operation'], 'build')
+            for name in CLOCK.SHM_PAYLOADS:
+                self.assertIn(name, manifest['files'])
+                staged = base / 'candidate/stage' / name
+                self.assertEqual(manifest['files'][name]['sha256'], CLOCK.digest(staged.read_bytes()))
+                self.assertEqual(stat.S_IMODE(staged.stat().st_mode),
+                                 0o644 if name.endswith('.c') else 0o755)
+            self.assertIn('usr/local/bin/clockmaker-service.py', manifest['files'])
+            self.assertFalse(any(name.startswith('usr/local/bin/shm-access') for name in manifest['files']))
             self.assertIn('usr/local/libexec/timeservice.py', manifest['files'])
             self.assertTrue(any('check' in c for c in commands))
             self.assertTrue(all('-j2' in c for c in commands[3:]))
@@ -376,6 +386,95 @@ class ClockmakerTests(unittest.TestCase):
                     CLOCK.install(release, sha, state, state_sha, journal)
             self.assertFalse(journal.exists())
 
+    def test_refresh_cli_preserves_payload_and_rejects_staged_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            files = {}
+            helpers = {}
+            for name in ('clockmaker.py', 'clockmaker-service.py', *CLOCK.STARTUP_UPDATE_HELPERS, 'ntpd'):
+                relative = ('usr/local/libexec/' if name in CLOCK.STARTUP_UPDATE_HELPERS else 'usr/local/bin/') + name
+                staged = base / 'stage' / relative
+                staged.parent.mkdir(parents=True, exist_ok=True)
+                staged.write_bytes((SCRIPTS / name).read_bytes() if name in CLOCK.STARTUP_UPDATE_HELPERS else name.encode())
+                files[relative] = {'type': 'file', 'mode': 0o755,
+                                   'sha256': CLOCK.digest(staged.read_bytes())}
+                if name != 'ntpd': helpers[name] = files[relative]['sha256']
+            CLOCK.compile_shm(base/'stage')
+            native = 'usr/local/libexec/shm-access-native'
+            files[native] = {'type': 'file', 'mode': 0o755, 'sha256': CLOCK.digest((base/'stage'/native).read_bytes())}
+            release = base / 'release.json'
+            sha = write_json(release, {'schema': 1, 'hostname': 'fixture',
+                'operation': 'build', 'files': files, 'helpers': helpers,
+                'build_log_sha256': 'a' * 64, 'sources': {'retained': True}})
+            binary = base / 'stage/usr/local/bin/ntpd'
+            binary.write_bytes(b'drift')
+            with self.assertRaisesRegex(ValueError, 'staged payload drift'):
+                CLOCK.refresh_cli(release, sha, base / 'rejected')
+            self.assertFalse((base / 'rejected').exists())
+            binary.write_bytes(b'ntpd')
+            result = CLOCK.refresh_cli(release, sha, base / 'candidate')
+            updated = CLOCK.read_release(Path(result['release']), result['sha256'])
+            self.assertEqual(updated['previous_release_sha256'], sha)
+            self.assertEqual(updated['sources'], {'retained': True})
+            self.assertEqual(updated['build_log_sha256'], 'a' * 64)
+            self.assertEqual(updated['files']['usr/local/bin/ntpd'], files['usr/local/bin/ntpd'])
+            for name in helpers:
+                expected = helpers[name] if name in CLOCK.STARTUP_UPDATE_HELPERS else CLOCK.digest((SCRIPTS / name).read_bytes())
+                self.assertEqual(updated['helpers'][name], expected)
+            runtime = CLOCK.refresh_cli(release, sha, base / 'runtime-candidate', include_startup=True)
+            runtime_release = CLOCK.read_release(Path(runtime['release']), runtime['sha256'])
+            self.assertEqual(runtime_release['update_kind'], 'cli-and-startup')
+            self.assertEqual(runtime_release['files']['usr/local/bin/ntpd'], files['usr/local/bin/ntpd'])
+            self.assertEqual(runtime_release['helpers']['pps-startup.py'], CLOCK.digest((SCRIPTS / 'pps-startup.py').read_bytes()))
+            self.assertEqual(CLOCK.digest(release.read_bytes()), sha)
+            with patch.object(CLOCK, 'target_identity'):
+                with self.assertRaisesRegex(ValueError, 'previous release digest mismatch'):
+                    CLOCK.inspect_install(Path(result['release']), result['sha256'], release, 'b' * 64)
+            older = json.loads(release.read_text())
+            old_startup = base / 'stage/usr/local/libexec/pps-startup.py'
+            old_startup.write_bytes(b'older startup implementation')
+            older['files']['usr/local/libexec/pps-startup.py']['sha256'] = CLOCK.digest(old_startup.read_bytes())
+            older['helpers']['pps-startup.py'] = CLOCK.digest(old_startup.read_bytes())
+            old_manifest = base / 'older-release.json'
+            old_sha = write_json(old_manifest, older)
+            with self.assertRaisesRegex(ValueError, 'include-startup'):
+                CLOCK.refresh_cli(old_manifest, old_sha, base / 'missing-dependency')
+            self.assertFalse((base / 'missing-dependency').exists())
+            repaired = CLOCK.refresh_cli(old_manifest, old_sha, base / 'with-dependency', include_startup=True)
+            repaired_release = CLOCK.read_release(Path(repaired['release']), repaired['sha256'])
+            self.assertEqual(repaired_release['helpers']['pps-startup.py'], CLOCK.digest((SCRIPTS / 'pps-startup.py').read_bytes()))
+            self.assertEqual(repaired_release['files']['usr/local/bin/ntpd'], older['files']['usr/local/bin/ntpd'])
+
+    def test_inspect_cli_verifies_installed_update_not_its_predecessor(self):
+        # Only host identity and destination root differ from deployment. Real
+        # manifest parsing, filesystem snapshots, comparisons and CLI dispatch run.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / 'target'
+            target.mkdir()
+            current = target / 'tool'
+            current.write_bytes(b'installed update'); current.chmod(0o755)
+            record = {'type': 'file', 'sha256': CLOCK.digest(current.read_bytes()), 'mode': 0o755}
+            release = root / 'release.json'
+            checksum = write_json(release, {'schema': 1, 'hostname': 'fixture',
+                'operation': 'update', 'previous_release_sha256': 'b' * 64,
+                'files': {'usr/local/bin/tool': record}})
+            with patch.object(CLOCK, 'target_identity'), \
+                    patch.object(CLOCK, 'safe_destination', return_value=current):
+                with self.assertRaisesRegex(ValueError, 'accepted previous release'):
+                    CLOCK.inspect_install(release, checksum)
+                argv = ['inspect', '--input', str(release), '--sha256', checksum]
+                with redirect_stdout(io.StringIO()) as output:
+                    CLOCK.main(argv)
+                self.assertEqual(json.loads(output.getvalue())['state'], 'installed_release_verified')
+                current.write_bytes(b'drift')
+                with redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as failed:
+                    CLOCK.main(argv)
+                self.assertEqual(failed.exception.code, 1)
+                self.assertIn('installed release mismatch', errors.getvalue())
+                self.assertIn('expected', errors.getvalue())
+                self.assertIn('observed', errors.getvalue())
+
     def test_native_install_obsolete_files_and_rollback(self):
         # Simulate protected root metadata for a private offline fixture only.
         with tempfile.TemporaryDirectory() as directory:
@@ -385,16 +484,21 @@ class ClockmakerTests(unittest.TestCase):
             old = target / 'old'
             old.write_bytes(b'old')
             old.chmod(0o644)
+            stable = target / 'stable'
+            stable.write_bytes(b'unchanged'); stable.chmod(0o644)
+            stable_inode = stable.stat().st_ino
+            stable_record = {'type': 'file', 'mode': 0o644, 'sha256': CLOCK.digest(b'unchanged')}
             release = base / 'release.json'
             new_record = {'type': 'file', 'mode': 0o755, 'sha256': CLOCK.digest(b'new')}
             sha = write_json(release, {'schema': 1, 'hostname': 'fixture', 'operation': 'update',
-                            'files': {'usr/local/new': new_record}})
+                            'files': {'usr/local/new': new_record, 'usr/local/stable': stable_record}})
             previous = base / 'previous.json'
             old_sha = write_json(previous, {'schema': 1, 'hostname': 'fixture',
-                'files': {'usr/local/old': {'type': 'file', 'mode': 0o644, 'sha256': CLOCK.digest(b'old')}}})
+                'files': {'usr/local/stable': stable_record, 'usr/local/old': {'type': 'file', 'mode': 0o644, 'sha256': CLOCK.digest(b'old')}}})
             staged = base / 'stage/usr/local/new'
             staged.parent.mkdir(parents=True)
             staged.write_bytes(b'new')
+            (staged.parent / 'stable').write_bytes(b'unchanged')
             state = base / 'state.json'
             journal = base / 'journal'
             real_lstat = Path.lstat
@@ -417,6 +521,11 @@ class ClockmakerTests(unittest.TestCase):
                     patch.object(CLOCK.os, 'fchown'):
                 state_sha = write_json(state, CLOCK.inspect_install(release, sha, previous, old_sha))
                 CLOCK.install(release, sha, state, state_sha, journal, previous, old_sha)
+                with redirect_stdout(io.StringIO()) as output:
+                    CLOCK.main(['inspect', '--input', str(release), '--sha256', sha])
+                self.assertEqual(json.loads(output.getvalue())['state'], 'installed_release_verified')
+                self.assertEqual(stable.stat().st_ino, stable_inode)
+                self.assertEqual(json.loads((journal / 'receipt.json').read_text())['installed'], ['usr/local/new'])
                 self.assertEqual((target / 'new').read_bytes(), b'new')
                 self.assertFalse(old.exists())
                 receipt = journal / 'receipt.json'
@@ -430,6 +539,9 @@ class ClockmakerTests(unittest.TestCase):
                 self.assertEqual(result['state'], 'restored_not_activated')
                 self.assertEqual(old.read_bytes(), b'old')
                 self.assertFalse((target / 'new').exists())
+                with redirect_stdout(io.StringIO()) as output:
+                    CLOCK.main(['inspect', '--input', str(previous), '--sha256', old_sha])
+                self.assertEqual(json.loads(output.getvalue())['state'], 'installed_release_verified')
 
     def test_fresh_profiles_in_clean_checkout_without_pilot_history(self):
         # Real CLI preparation and config validation; no native build is claimed.

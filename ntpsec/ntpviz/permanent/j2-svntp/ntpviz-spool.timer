@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly ntpviz spool
+
+[Timer]
+OnCalendar=*-*-* *:30:00 UTC
+AccuracySec=1s
+Persistent=false
+Unit=ntpviz-spool.service
+
+[Install]
+WantedBy=timers.target

@@ -1,5 +1,1058 @@
 # NTPsec deployment history
 
+## December 3, 2026 — Replacement-host core reboot persistence passed
+
+The [attended reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md) records synchronized dual-stack service return, three precision samples, independent client acceptance and verified evidence export.
+
+## December 3, 2026 — V7 stability accepted
+
+Aaron accepted the [V7 stability timing exception](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v7/run/stability-assessment.json). The attended window expired before reboot. Reboot persistence remains open.
+
+## December 2, 2026 — V6 activation and clients passed, stability stopped
+
+The [V6 outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v6/outcome.md) records the first committed replacement activation and dual-stack acceptance. Stability rejected earlier-invocation journal records at its first sample. Same-boot restoration, verified export and owned staging retirement completed. Reboot persistence remains open.
+
+## December 2, 2026 — V6 native activation sealed
+
+Regenerated the helper-only update and service inputs from V5's terminal export.
+The [V6 review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v6/review.md) carries forward V3's expiry proof and V5's SHM restoration proof.
+The verified 40-member seal sets December 3 at 7:30 p.m. CST as the start deadline.
+Native activation, clients, stability and reboot checks await separate execution approval.
+
+## December 2, 2026 — V5 native recovery passed; journal acceptance blocked
+
+The one-helper update and all 168 installed files passed. The bounded native SHM
+check restored through the controller path, resolving P4-W-039's target check.
+Intended startup reached same-process promotion with five associations and three
+NTS upstreams, but journal classification rejected control-key loading entries.
+The owner kept retrying that permanent blocker; after Aaron challenged the wait,
+its verified interruption handler restored bootstrap/SHM and removed V5 guards.
+Verified export preceded scoped upload/client retirement. Protected recovery
+material remains; no client acceptance, stability or reboot occurred. V5 is
+consumed, partial/recovered; P4-W-041 owns reassessment before another successor.
+See the [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v5/outcome.md).
+
+## December 2, 2026 — V5 continuation sealed
+
+Sealed the one-helper continuation with a December 3, 7:30 p.m. CST start-by
+deadline. All 54 members, owner provenance, archive contents and prior-record
+digests verify. V4’s native binary and 167 payloads remain unchanged; V3’s expiry
+proof is retained. Execution approval and native checks remain pending. No target
+contact occurred.
+
+## December 2, 2026 — V5 helper-only continuation assembled
+
+Bound V4’s retained release to the common recovery-path correction. Actual owner
+refresh commands preserve 167 payloads and change only clockmaker-service.py.
+The service-input generator now accepts a verified CLI-only update without
+rebuilding startup/native payloads; configuration and acceptance remain unchanged.
+V5 is unsealed; no target contact occurred. Native recovery and commissioning
+remain open, with V3’s completed timer proof retained.
+
+## December 2, 2026 — Common recovery uses installed SHM helper
+
+The reusable recovery helper explicitly selects the installed native binary,
+independent of the controller/Python module location. Retained V4 code reproduced
+the controller-path failure; corrected source passed real private-IPC restoration
+from controller, installed CLI and two-file recovery-runner layouts. Missing
+installed binaries still reject with retained evidence. The existing fresh-build
+staging test now verifies full fleet helper packaging, compilation and canonical
+paths/modes. These checks do not prove native systemd or full fresh-host acceptance.
+No target contact, operation-only fix or new seal occurred.
+
+## December 2, 2026 — V4 SHM startup passed; controller recovery path failed
+
+Native ARM build, exact template checks, seven-path installation, 168-file
+inspection and configuration application passed. SHM grant and daemon credentials
+passed. Explicit recovery looked for the native binary beside controller sources;
+the supervisor restored metadata and bootstrap recovered, but owner cleanup failed.
+Aaron approved recovery through identical installed code; restoration and guard
+cleanup completed at 19:38:53 CST. Verified export preceded upload retirement.
+V4 is consumed; intended activation, clients, stability and reboot did not run.
+P4-W-039 requires common helper resolution across actual invocation layouts.
+
+## December 2, 2026 — SHM continuation sealed with native build binding
+
+V4 binds the current V3 installed baseline, common SHM/startup correction and
+native ARM helper compilation through the owner refresh entrypoint. Exact templates
+permit only the native binary hash and its derived release/service digests to vary.
+Retained-input generation preserves configuration and acceptance; 161 predecessor
+files are unchanged. Timing, metadata and membership controls remain intact.
+V4 is sealed for separate execution approval, with start-by December 3 at
+7:30 p.m. CST. It retains V3's expiry proof and uses a bounded 5+5-minute SHM
+startup/restoration check; the 45-minute production guard is unchanged.
+Execution approval remains pending; no target contact.
+
+## December 2, 2026 — Common SHM lifecycle and failure retention qualified locally
+
+Fresh builds and startup updates now bind the existing SHM grant/restoration
+mechanism. Supervisor startup grants before daemons; stopped-consumer cleanup and
+clockmaker recovery restore exact metadata. Per-attempt private records preserve
+failure observations across restarts. Private-IPC credentialed attachment,
+interruption recovery and supervisor containment passed; actual retained V3 inputs
+passed both refresh entrypoints without changing NTP/unit/leap or acceptance limits.
+Native ARM compilation and host acquisition/promotion remain unproved. No target
+contact or retry occurred; P4-W-038 remains open for native acceptance.
+
+## December 2, 2026 — Promotion reassessment found omitted SHM prerequisite
+
+All three V3 promotion failures report NMEA SHM unit 0 permission denial. The
+accepted peer's verified metadata grant/restoration remained in the historical
+monitor path and was omitted from generic commissioning. Existing regression
+coverage proved failure recording; the native promotion test omitted production
+credentials. P4-W-038 now binds common-path access/recovery and durable failure
+evidence corrections. No target contact, executable change or retry occurred.
+
+## December 2, 2026 — Native recovery expiry passed; startup promotion held
+
+V3 retained its full 45-minute recovery allowance. The native guard fired at
+18:14:48 CST and completed restoration at 18:14:52. Bootstrap synchronized; core
+processes/listener stopped, configuration and boot remained unchanged, and
+Webmin/Munin stayed active. Three promotion-membership failures caused trial
+restarts before expiry. P4-W-038 holds intended activation for reassessment;
+precision, client, stability and reboot acceptance remain pending. No additional
+post-arm reload was exercised during this proof. Protected evidence is retained.
+
+## December 2, 2026 — V3 startup configuration applied, inactive
+
+All six service inputs matched sealed bytes. Configuration preflight/apply passed;
+only supervisor startup policy/upstreams changed. Protected NTP/unit/leap bytes,
+recovery backups/export and guard cleanup passed verification. Bootstrap remains
+synchronized and foundation services active on the same boot. NTPsec remains
+inactive/disabled; independent recovery proof and intended activation are pending.
+
+## December 2, 2026 — V3 helper update installed and verified
+
+The approved update installed exactly three helpers, removed none and preserved
+162 payloads. Native inspection verified all 165 installed files against the sealed
+candidate. All 161 regular-file recovery backups matched predecessor hashes.
+Configuration and services remain unchanged; activation has not started. V3
+continues under its existing deadlines with the receipt and backups retained.
+
+## December 2, 2026 — V3 candidate and native installation preflight passed
+
+Native candidate generation matched the sealed release exactly: three helper
+changes and 162 unchanged payloads. Predecessor-aware installation preflight
+passed with all 165 predecessor entries verified. Its unmodified state digest and
+root0600 permissions passed native readback. Installation and activation remain
+pending; the existing operation deadlines are unchanged.
+
+## December 2, 2026 — V3 native installed-release inspection passed
+
+Refreshed replacement/master/peer continuity passed. Seven controller and four
+master client sources were published with verified hashes and permissions.
+The corrected owner inspection verified all 165 installed payloads against the
+retained release. No helper installation, configuration application or activation
+occurred. V3 remains in progress under its recorded timing amendment.
+
+## December 2, 2026 — V3 admission reviewed; timing extended
+
+Aaron approved V3 and attendance; execution started at 4:18:29 p.m. CST.
+Read-only admission observed synchronized bootstrap, healthy foundation and peer
+PPS. A controller retrieval hold was resolved without target mutation. Retained
+admission was assessed; full installed-release inspection remains pending.
+The bounded one-hour extension sets forward cutoff 8:18:29 p.m. CST and window
+end 9:18:29 p.m. CST, preserving the original start, seal and acceptance criteria.
+Volatile continuity checks precede publication; no V3 install/activation occurred.
+
+## December 2, 2026 — V3 sealed for execution approval
+
+V3 is sealed with a December 3, 2026, 4:30 p.m. CST start-by deadline. All 55 members,
+owner provenance, archive contents and 15 retained references verify. The actual
+four-hour window starts only after approval and fresh attendance. No target contact
+or execution occurred; V2 and prior preparation remain preserved.
+
+## December 2, 2026 — V3 continuation prepared, unsealed
+
+V3 binds corrected installed-release inspection and regenerated owner inputs from
+the unchanged V1 baseline. Three helpers change; 162 payloads remain unchanged.
+All 55 members and 15 retained references verify. V2 stays consumed and byte-identical;
+its source-only staging has an exact conditional retirement scope. Native acceptance,
+start deadline, sealing and execution approval remain pending. No target contact.
+
+## December 2, 2026 — installed-state inspection contract corrected
+
+The V2 failure exposed a semantic mismatch, not just missing flags: `inspect`
+reused pre-install predecessor validation. The owner now verifies the supplied
+installed release independently; preflight/install preserve predecessor checks.
+Actual CLI checks against the retained 165-file release cover before/update/after,
+wrong manifest, corruption and restored predecessor. Install/rollback regression
+also calls the corrected CLI. Host identity/root were substituted locally; no
+native service or target acceptance is claimed. Remaining runtime contracts and
+native uncertainties are recorded under P4-W-037. V2 stays consumed; no successor
+assembly, seal or target contact occurred during this correction.
+
+## December 2, 2026 — V2 stopped at installed-release inspection
+
+Fresh admission and source staging passed, then the bound owner inspection rejected
+its update manifest because the invocation omitted predecessor arguments. Parser
+qualification had missed runtime semantics. No installed helper/configuration or
+service changed; recovery proof and activation never started. Verified export
+preceded upload/client retirement. Empty operation ROOT/source-only CODE remain
+pending explicit retirement; predecessor records are preserved. P4-W-037 requires
+reassessment of both inspection commands and remaining bindings before a successor.
+
+## December 2, 2026 — V2 sealed for execution approval
+
+The refreshed continuation is sealed with a December 3, 2026, 3:45 p.m. CST
+start-by deadline. All 50 members, owner provenance, archive contents and retained
+recovery references verify. The four-hour window begins at the recorded actual
+start; approval, fresh attendance and native admission remain required. No target
+contact or execution occurred. Prior preparation and consumed records are preserved.
+
+## December 2, 2026 — shared-contract continuation bindings refreshed
+
+V2's frozen sources, release/service digests and generator invocation now bind the
+P4-W-036 shared contract, including the explicit predecessor-release input. Actual
+owner generation and all 18 lifecycle command forms pass; 50 assembly members and
+retained recovery references verify. Three helpers change and 162 payloads remain
+unchanged. Prior preparation is preserved separately. V2 is unsealed, with no
+start deadline or execution authority; native qualification remains pending.
+
+## December 2, 2026 — fresh/update contract reassessed together
+
+P4-W-036 corrects the initial update-only response: fresh generation, refresh and
+native admission now share one service-profile validator, and both generators
+share one writer. Refresh verifies the predecessor release and rejects changes
+outside the three helper payloads before preserving receiver mapping. Actual native
+account lookup and fresh same-operation pairing requirements remain intact.
+
+Focused regressions and retained-input CLI generation pass locally. The prior
+unsealed V2 source/release/input bindings are stale and require refresh before
+sealing; its earlier integrity result is preserved, not promoted. No target contact
+or deployment occurred. Native startup, recovery and fresh-install acceptance remain
+open. See the [Phase 4 reassessment](docs/PHASE4-PROPOSAL.md#shared-installer-contract-reassessment--december-2).
+
+## December 2, 2026 — cold-start continuation assembled, unsealed
+
+The owner generated a three-helper update from the verified installed stage,
+preserving 162 payloads and build provenance. Exact startup/service inputs preserve
+NTP/unit/leap bytes, receiver mapping, credentials and health/client criteria.
+Assembly exposed the fresh renderer's same-boot pairing requirement; the narrow
+owner refresh-service path now supports this installed-state transition without
+inventing new pairing evidence. Regression and actual candidate generation pass.
+
+[Review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v2/review.md)
+binds independent recovery expiry before activation, current-phase challenges,
+stability and reboot, plus reverse-order recovery. Eighteen lifecycle forms parse;
+repository-wide pre-commit passes. No target contact, archive or execution seal.
+
+## December 2, 2026 — replacement drift/protocol observation
+
+Aaron authorized bounded read-only replacement observations. Pinned SSH/hostname,
+boot continuity and installed release-manifest identity passed. The configured
+drift file is absent; retained protocol records show frequency acquisition on both
+prior starts. Complete bounded protocol/loop captures are retained. NTPsec remained
+inactive/disabled; bootstrap synchronized and Webmin/Munin active. No target change.
+The initial statistics metadata command failed; corrected declared-path reads
+completed, with both receipts preserved.
+
+[Outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-drift-observation-20261202-v1/outcome.md) and
+[native preparation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-drift-observation-20261202-v1/native-qualification-preparation.md)
+separate cold startup from learned frequency and timer-expiry proof from precision.
+Three helper updates preserve 162 payloads. Assembly/integrity checks and execution
+approval remain future work; no seal or deployment occurred.
+
+## December 2, 2026 — commissioning lessons implemented; retirement assessed
+
+Repository-only work connects the accepted peer's PPS-led acquisition to the
+fleet generator and existing supervisor. The new fleet policy uses observed SHM
+units and declared upstreams, preserves present local drift, rejects unsafe or
+unusable drift, and retains unchanged precision/recovery bounds. Runtime records
+now survive restoration. A separate prove-recovery mode removes the precision
+prerequisite from independent expiry testing without creating production acceptance.
+The existing retained-release refresh can explicitly include the startup helper;
+source binaries and original build provenance remain unchanged.
+
+Local qualification covers the actual owner generator/helper/state transitions,
+file preservation, recovery handoff and foundation fresh/correction task parity.
+Native acquisition, expiry and complete fresh-host repeatability remain open;
+no target was contacted, source rebuilt, operation sealed or accepted state changed.
+The [Phase 4 assessment](docs/PHASE4-PROPOSAL.md#implementation-and-retirement-assessment--december-2)
+records implementation limits and retirement consumers/triggers. Already removed
+review duplicates remain verified; no new deletion set was established. Active
+acceptance records, failure evidence and protected recovery copies are retained.
+
+## December 2, 2026 — historical review locators repaired
+
+P4-W-033 is resolved. The twelve reviews previously reported unresolved were
+byte-identical duplicates removed during the approved October 14 retention cleanup.
+The duplicate-removal manifest identifies nested copies in three retained archives.
+Every review matches its original SHA-256/size, and each containing archive matches
+the original inventory. The earlier lookup searched only standalone paths and the
+historical archive manifest; its incomplete conclusion is superseded.
+
+[Historical evidence locators](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+now cover all 32 retired review paths. Editable documentation links use those
+verified locators. The prior readiness snapshot and sealed/consumed evidence remain
+unchanged. Retention preserves unique decisions, failure and recovery evidence;
+it does not justify duplicate working copies or stale executable instructions.
+No target contact, evidence deletion, restoration to active paths or replay occurred.
+
+## December 2, 2026 — documentation consolidation
+
+Repository-only cleanup separates current procedures from historical handoffs.
+README identifies each canonical document; fleet qualification owns commissioning,
+OPERATIONS owns installed-service use, and readiness remains the sole current work
+queue. The original operations text is retained in OPERATIONS-HISTORY.md, and
+completed Phase 4 preparation is retained in PHASE4-PREPARATION-HISTORY.md.
+Detailed OPT assessments now live only in FUTURE-OPTIMIZATIONS.md; approved ntpviz
+P1–P6 policies live in ntpviz/PERMANENT.md with proposal anchors retained.
+
+Foundation maintenance and producer contracts are linked to their owning components.
+Legacy script-bound documentation stays at its existing paths with historical
+status explicit. No executable, configuration, sealed input, accepted limitation,
+protected evidence or target state is changed. This does not resolve P4-W-029/030/031
+or establish fresh-host repeatability. P4-W-032 closes the documentation work:
+focused Markdown and whitespace checks pass in all three edited repositories;
+cross-repository links/anchors, original ledger states, all 54 OPT entries and
+transferred P1–P6 policies were checked. The original operations snapshot matches
+its recorded digest; the earlier readiness snapshot is unchanged. Changed-document
+secret scanning passed. Vexp verification was unavailable from the parent workspace;
+explicit document and consumer-path checks supplied the applicable validation.
+
+Twenty retired review links were resolved to the retained historical archive, with
+archive/member digests and sizes verified without extraction or mutation. Twelve
+older review locators remain unresolved in the local evidence tree; P4-W-033 records
+that retention limitation. Their original references remain visible, not fabricated
+or removed. No target or executable tests were run for these documentation edits.
+
+## 2026-12-02 — Whole commissioning lessons reconciled
+
+The peer configuration and fleet template already contain drift/leap/statistics
+and final source policy; corrected their stale candidate comments without changing
+active directives. Updated the template digest for future rendering only. The
+retained peer sequence proves PPS-led commissioning, learned drift, then ordinary
+all-source transition; the replacement generator had no explicit equivalent
+first-start decision. PHASE4-PROPOSAL now maps that gap and the foundation failures
+to existing owner paths and remaining acceptance. V9 foundation acceptance is
+preserved; complete fresh-host repeatability is not claimed. P4-W-031 tracks the
+whole procedure, with P4-W-030/029 retaining startup evidence and timer proof.
+No target contact, code-path change, deployment, retry or new seal occurred.
+
+## 2026-12-02 — Retained frequency assessment identifies missing startup evidence
+
+All 59 measurements fail combined offset limits. Frequency correction changes
+from zero to 138.929 ppm at 5.60 minutes, then falls to 100.801 ppm. Earlier NTP1
+records describe a similar startup transient. Runtime drift-file state and
+protostats were not exported, so the cause remains unproved. P4-W-030 now calls
+for bounded read-only capture before another activation, without drift seeding,
+calibration, limit or startup-policy changes. The existing recovery proof also
+depends on successful convergence; health-timeout restoration disarms its timer.
+P4-W-029 retains independent expiry verification. Assessment only; no target
+contact, code change, new seal or retry.
+
+## 2026-12-02 — Convergence failed; controller recovery and closeout passed
+
+The approved continuation exhausted its 30-minute proof health allowance. Final
+PPS/system offset -33.520729 ms and jitter 2.050124 ms exceeded 5 ms/1 ms limits.
+Journal handling passed; all three IPv6 NTS peers had cookies and full reachability.
+Controller failure restoration stopped NTPsec/GPSD and synchronized bootstrap at
+12:48:22 CST. Timer readback stayed fixed after reload, but expiry was not exercised.
+Verified exports preceded owned upload/client retirement; protected recovery,
+configuration and foundation state remain. No intended activation, stability,
+reboot or retry occurred. P4-W-030 owns the retained-data convergence assessment;
+P4-W-029 retains independent timer-expiry verification. Operation consumed.
+
+## 2026-12-02 — Clockmaker continuation started; recovery proof running
+
+Aaron approved execution and fresh attendance. Started 12:13:53 CST. Admission,
+one-helper publication, native activation preflight and post-reload timer deadline
+readback passed; 164 other payloads are unchanged. Proof activation is running
+without acceptance. Automatic restoration, intended activation, client acceptance,
+stability and reboot remain pending. The live operation checkpoint owns resume
+state; no build, configuration application or previous operation was replayed.
+
+## 2026-12-02 — Clockmaker journal/recovery continuation sealed
+
+The 34-member continuation is sealed and unexecuted. Owner provenance, archive
+contents, manifest and retained recovery references verify. It preserves the
+one-helper delta, 164 unchanged payloads and omission of completed configuration
+application. Four-hour attendance and fail-forward limits remain unchanged.
+Execution approval and fresh attendance are pending; no target contact occurred.
+
+## 2026-12-02 — Clockmaker journal/recovery continuation prepared
+
+The unsealed continuation derives its candidate from V3’s verified staged release:
+one helper changes, 164 payloads remain unchanged, and completed configuration
+application is omitted. It binds bounded startup journal handling, bootstrap-first
+restoration and the reload-safe recovery deadline. All 34 members pass owner
+provenance/integrity checks; 14 command forms parse and 77 focused tests pass.
+No target contact, archive or seal occurred. Native restoration, activation, client
+acceptance, stability and reboot remain pending under a later approved operation.
+
+## 2026-12-02 — Replacement IPv6 permits passed settled acceptance
+
+Approved V2 completed at 12:00:23 CST. Admission reproduced IPv6 refusal; after
+180 seconds both families passed all twelve root/ntp TCP checks, then passed
+again after 30 seconds. Exact controller state and protected host continuity
+held. The two permits remain installed; no recovery or host-service change
+occurred. The operation is consumed. Authenticated NTS, UDP exchanges and native
+clockmaker recovery/activation remain separate acceptance work.
+
+## 2026-12-02 — Settled IPv6 permit V2 sealed for approval
+
+All 12 archive members and five executable provenance bindings verify, including
+the owner runner’s offline unpack check. Start before December 3 at noon CST;
+two attended hours cover execution and conditional recovery. Three-minute
+settling and paired observations remain bound. Execution approval and current
+availability are pending. No target contact or policy change occurred; V1 and
+its consumed receipts remain unchanged. Native acceptance remains unproved.
+
+## 2026-12-02 — Settled IPv6 permit successor assembled, unsealed
+
+V2 binds the qualified three-minute publication/recovery settling periods and
+two observations at least 30 seconds apart, with at most 60 TCP connects. All
+12 members and five executable owner bindings verify against the retained
+controller baseline and current source. No archive, seal, target contact or
+policy change occurred. Finalize the start deadline and seal before execution
+approval; native gateway convergence and target clockmaker recovery remain open.
+
+## 2026-12-02 — Network settling and recovery observations corrected locally
+
+Retained receipts show the failed acceptance observation began 8 ms after
+controller publication readback. The owner now waits three minutes after
+publication and rollback, then requires two complete observations at least
+30 seconds apart with policy readbacks. Recovery must reproduce the admission
+connectivity matrix; unexpected connectivity is no longer reported as completed
+recovery. Local runner sequencing and failure tests pass. Three minutes is a
+conservative allowance, not proof of native gateway convergence. No new seal,
+target contact or policy change occurred; the prior operation remains consumed.
+
+## 2026-12-02 — IPv6 permit trial failed acceptance; controller baseline restored
+
+Approved replacement-host policy publication and exact readback passed. Immediate
+IPv6 TCP checks were refused; automatic recovery removed the two owned permits
+and verified the original controller state. IPv6 recovery probes subsequently
+passed. This suggests an application-timing question but does not establish its
+cause or restored gateway behavior. The consumed operation took approximately
+nine seconds; all receipts are retained. Host boot/configuration continuity held;
+no service or package change occurred. Reassess this transition before a successor.
+
+## 2026-12-02 — Replacement IPv6 permit review sealed
+
+The network-owned replacement-host review is sealed with all 12 archive members
+and five executable provenance bindings verified. Start deadline: December 3,
+11:30 a.m. CST; two attended hours from start cover execution and conditional
+recovery. Execution approval and current access/availability confirmation remain
+pending. No target contact or mutation occurred; target network acceptance and
+clockmaker recovery verification remain required.
+
+## 2026-12-02 — Replacement IPv6 permit runner bound locally
+
+The network owner now assembles the replacement's profile and retained baseline
+without requiring peer-specific historical diagnostic receipts. Its existing
+policy transaction uses pinned SSH/stdin observations and the NTP TCP helper,
+with fresh boot admission, continuity checks and partial failure retention.
+Local tests exercise publication and recovery through that capture path with
+simulated SSH/API responses. The assembly remains unsealed and no target contact
+or policy change occurred. Native connectivity and target recovery remain open.
+
+## 2026-12-02 — Permit correction prepared; reload-safe timer qualified locally
+
+Replacement-host IPv6 UDP/123 and TCP/4460 candidates and rollback are prepared
+in the network owner. Existing policy tests and retained-baseline transaction
+checks pass; replacement-input binding and live publication remain pending.
+Clockmaker now anchors recovery to the persisted deadline using the native
+manager origin and verifies actual timer timing before workload admission.
+Local systemd 255 reproduced the old relative timer's reload delay; the corrected
+deadline remained fixed and fired within its bound. Qualification units were
+retired and earlier failed experiments retained. Target systemd 257 and complete
+native restoration remain unproved. No target change or successor seal occurred.
+
+## 2026-12-02 — V3 export verified; IPv6 permit gap and delayed recovery established
+
+[Authorized read-only verification](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-v3-network-export-20261202-v1/outcome.md)
+confirmed the replacement MAC is not covered by the peer's IPv6 NTP permits.
+Both account contexts passed IPv4 TCP/4460 and received IPv6 refusals. No policy
+changed. Complete V3 export matched before/after hashes and metadata, preserving
+library links. Monotonic recovery timing was approximately 1803 seconds late and
+aligned with the reload during failed restoration; qualify deadline preservation
+across reload before a successor. Bootstrap/foundation health and installed
+hashes remain unchanged; all target staging and recovery records are retained.
+
+## 2026-12-02 — Owner journal/recovery correction qualified locally
+
+Clockmaker now permits the accepted, bounded ntpd startup advisory and paired
+NTS read/cookie telemetry with current-PID, provenance, count and invocation-time
+checks. Retained V3 journal replay passes; real errors remain failures. Recovery
+restores bootstrap before failed-state bookkeeping and does not reset inactive
+units. Focused tests exercise these owner paths; native recovery remains unproved.
+The fleet template already contains minsane 1 and remains unchanged. Per-host
+IPv4/IPv6 NTS source/permit verification is now explicit in the reusable install
+procedure and governing commissioning sequence. No target contact, cleanup or
+successor seal occurred. IPv6 refusals and the V3 timer discrepancy remain open.
+
+## 2026-12-02 — Accepted startup policy missing from reusable lifecycle
+
+Reassessment confirms V3 already carries the accepted peer's explicit minsane 1.
+The older owner classifier accepts its actual retained startup advisory with
+bounded provenance/count/time checks; clockmaker's blanket journal gate lost
+that behavior and the accepted NTS startup telemetry policy. IPv6 transport
+refusals remain separate and require current network-owner verification.
+Recovery reset bookkeeping prevented bootstrap restoration; timer timing needs
+complete retained export. Prepared bounded export/staging retirement without
+contact, deletion, code changes or another seal.
+
+## 2026-12-02 — V3 partial; bootstrap restored
+
+V3 installed its single-helper correction and applied configuration. Proof
+activation timed out; native restoration failed at reset-failed before bootstrap
+restart. The journal predicate, NTS refusals and recovery/timer behavior remain
+open. Aaron approved a narrow bootstrap start, which synchronized successfully;
+after WSL crashed, current readback confirmed health without replay. NTPsec is
+stopped/disabled, no qualification operation is running, and protected recovery
+records/staging remain pending closeout. No stability or reboot acceptance.
+
+## 2026-12-01 — Window 2 V3 sealed, unexecuted
+
+Sealed the corrected continuation from V2's installed release. All 43 members
+pass archive, provenance, integrity and recovery-reference verification. Only one
+service helper changes; 164 payloads remain unchanged. Execution approval and
+fresh attendance remain pending. No target contact occurred; V2 remains consumed.
+
+## 2026-12-01 — V3 receipt predicate corrected
+
+Corrected the unsealed continuation's receipt predicate to `removed`, matching
+its frozen installer and retained V2 receipt. Refreshed the two changed document
+manifest entries; all 43 members pass provenance and integrity verification.
+No executable, release payload or recovery input changed. No seal, archive or
+target contact occurred.
+
+## 2026-12-01 — Unsealed Window 2 V3 review
+
+Release/service/recovery digest bindings and the one-helper/164-unchanged delta
+pass local review. The command document incorrectly expects `deleted`; the
+installer and retained receipt use `removed`. Correct that predicate and stale
+integrity-pending wording before sealing. The candidate remains unchanged and
+unsealed; no target contact occurred.
+
+## 2026-12-01 — Window 2 V3 assembled without a seal
+
+Assembled the continuation from V2's retained installed release and verified
+export. The owner refresh path reproduces the qualified single service-helper
+delta, leaving 164 payloads unchanged. New release/service inputs, frozen owner
+sources, the predicate reassessment and reverse-order recovery receipts are bound;
+18 command forms parse; all 43 assembly members pass provenance and integrity
+checks. V1 remains unexecuted; V2 remains consumed. No target
+contact, execution archive or new seal was created. Native acceptance is pending.
+
+## 2026-12-01 — Remaining Window 2 predicates reassessed together
+
+P4-W-027 now distinguishes native service, socket and timer properties and retains
+preflight unit observations before rejection. Qualification exercises the real
+reader in the existing apply test with retained socket output, rejects an active
+conflict, and checks incomplete-state/error evidence. Thirty-three lifecycle tests,
+repository checks and local native systemd reads pass. Remaining recovery,
+activation, client, stability and reboot boundaries were assessed with their
+native limits recorded. The retained V2 stage supports a one-helper update;
+164 files remain unchanged. No target contact, successor seal or live acceptance
+occurred. V2 remains consumed with its installed release and recovery intact.
+
+## 2026-12-01 — Window 2 V2 updated CLI, stopped at socket admission
+
+The approved continuation installed only the two corrected clockmaker CLI files;
+full installed-release verification and the target journal selector passed.
+Apply preflight then rejected absent gpsd.socket because the shared unit parser
+requires the service-only MainPID property. No configuration, activation,
+recovery trial, stability or reboot began. V2 is consumed; installed CLI and
+protected recovery remain in fail-forward hold. Native digests verified 326
+exported regular files before owned upload/client staging retirement. Bootstrap,
+Webmin and Munin remain healthy. P4-W-026 is resolved for installed parity;
+P4-W-027 requires whole remaining-procedure reassessment before another seal.
+
+## 2026-12-01 — Installed clockmaker CLI correction qualified
+
+Added an owner-supported CLI-only update before continued core qualification
+(P4-W-026), replacing the earlier proposal to defer the installed copies.
+Qualification against the retained 165-file release changes only clockmaker.py
+and clockmaker-service.py; source binaries, other payloads and original build
+provenance remain unchanged. The shared installer skips unchanged files and keeps
+its existing backup/receipt/rollback path. New service inputs bind the candidate
+release. Thirty-three installer and 31 lifecycle tests pass locally; native
+publication and service preflight remain pending. Sealed continuation V2 binds 34 verified payloads and eight owner-source files,
+superseding unexecuted V1 without modifying it. Execution approval is pending. No target contact, source build or install
+replay occurred; accepted production state and consumed records are preserved.
+
+## 2026-12-01 — Window 2 continuation sealed
+
+The [continuation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261201-v1/review.md)
+binds corrected repository-owned journal handling, unchanged installed release
+and service inputs, and fresh apply/activation/recovery journals. Completed
+build/install/pairing are excluded. Remaining command/result, timer, client,
+stability, reboot and cleanup transitions were reassessed; target behavior remains
+explicit native admission/acceptance work. Exact-source local qualification is
+retained and all 13 selected CLI forms parse. All 29 payloads and eight source
+bindings pass provenance/archive verification. One scanner finding is a verified
+source-file digest, not a credential. P4-W-026 tracks the unchanged installed CLI
+copies separately before production closeout. No target contact or new execution
+occurred; approval and fresh attendance remain pending.
+
+## 2026-12-01 — Clockmaker journal boot selector corrected
+
+The shared service helper now validates boot UUIDs and passes their compact
+hexadecimal form to journalctl. Stored boot IDs and operation continuity remain
+unchanged. The retained failure is covered by the command-boundary regression;
+boot offsets are rejected and monotonic/error checks remain intact. All 31
+lifecycle tests pass. The actual local systemd 255 parser reproduced the old
+rejection and accepted the corrected helper. Target systemd 257 and unfinished
+native transitions remain unproved; no live repair or replay occurred. The
+successful Window 2 release/install and consumed evidence are preserved.
+
+## 2026-12-01 — Window 2 build/install/pairing passed; apply preflight stopped
+
+The [approved operation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-20261201-v1/outcome.md)
+completed native GPSD/NTPsec build and upstream checks, root-owned release
+installation, receiver pairing and configuration preview. Apply preflight then
+failed because the installed journalctl rejected the shared helper's hyphenated
+boot descriptor. Configuration, activation, recovery proof, stability and reboot
+were not run. The operation is consumed; no retry or rebuild occurred.
+Verified export preceded inactive build/client staging cleanup. The installed
+release and exact recovery dependencies remain in a safe fail-forward hold;
+Webmin/Munin/bootstrap health and protected hashes passed. Kuma stays paused.
+P4-W-024 records the journal-boundary correction and remaining native obligations.
+
+## 2026-12-01 — Window 2 core qualification sealed
+
+Prepared the clockmaker installation/pairing/recovery/stability/persistence review
+from V9's accepted foundation. Retained build prerequisites, policy hashes and
+actual CLI forms pass; existing local lifecycle/pairing/input tests pass without
+new fixture expansion. The reusable procedure now binds bounded native build
+completion, protected release handoff, client staging and cumulative timing.
+Fail-forward holds preserve completed work; native activation recovery remains.
+Munin master dashboard registration is explicitly open, separate from node probe
+acceptance. All 46 payloads and 22 owner-source bindings pass seal/provenance verification;
+execution approval remains pending. No target contact, source build or clockmaker execution occurred.
+
+## 2026-12-01 — Foundation V9 acceptance completed
+
+[The approved continuation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v9/outcome.md)
+completed canonical-hostname Webmin dashboard/refresh acceptance and independent
+IPv4/IPv6 transport/native continuity without OOM or restarts. The owner installed
+15 signed Munin packages once; all 29 generic plugins passed both fixed-source
+master acceptance paths. Existing packages and protected hashes were unchanged.
+Verified export preceded owned staging/cache retirement and restoration of APT
+masks/timers. Webmin, Munin and bootstrap time remain running; protected recovery
+records, EEPROM inhibition and Kuma pauses remain. Controller argument, cache-path
+and local comparison mistakes are retained in the outcome. No core install,
+reboot, notification or completed package/scan/DNS replay occurred. V9 is consumed;
+Window 2 and production acceptance remain separate.
+
+## 2026-12-01 — Foundation V9 prepared after DNS correction
+
+[The continuation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v9/review.md) binds the unchanged owner Webmin
+correction/start and canonical-hostname/fixed-family acceptance before Munin.
+The inventory uses its own identical trusted host-key file; completed DNS and
+prior recovery evidence are referenced by digest. All payload/source bindings,
+current-path syntax and sealed archive checks pass. Existing regression results
+are retained because executable bytes are unchanged; native acceptance remains
+pending. No target contact, package replay or run claim occurred. V8 and DNS
+remain consumed; Webmin containment and Kuma pauses remain in force.
+
+## 2026-12-01 — Primary NTP IPv6 DNS correction completed
+
+The [approved operation](/home/aaron/code/.local-evidence/homelab-dns/current/phase4-ntp-aaaa-20261201-v1/outcome.md) published the exact AAAA/PTR addition
+on .54 then .53 with native validation and full Unbound/Pi-hole restarts. Paired
+service, resolver, linked-VIP and ordinary workstation dual-stack DNS checks passed.
+An intermediate generic dig failure converged within the approved bounded gate;
+its query/cause remain unestablished and retained. Original zone bytes/metadata
+remain in protected per-node backups; rollback was not needed or exercised.
+Operation consumed. P4-W-023 is resolved; fresh Webmin/foundation continuation
+and its acceptance remain separate. No Webmin startup or Kuma change occurred.
+
+## 2026-12-01 — Primary NTP IPv6 DNS execution review sealed
+
+Completed effective-configuration, per-node publication/recovery and resolver bindings
+for [the DNS-owner review](/home/aaron/code/.local-evidence/homelab-dns/current/phase4-ntp-aaaa-20261201-v1/review.md). Thirteen archive members and four
+tracked owner executables verify; 42 existing tests pass. Both installed parsers
+accepted the full expanded candidate; six reverse node/VIP observations agree on
+the absent PTR. Source retrieval succeeded and no longer blocks preparation.
+The 90-minute proposal retains both full DNS restarts, paired linked-VIP health,
+exact rollback and a separate downstream-cache hold. Sealed/unexecuted; execution
+approval and live/consumer acceptance remain pending. No DNS writes/restarts,
+Webmin startup or foundation replay occurred.
+
+## 2026-12-01 — DNS effective configuration binding
+
+Both DNS-node include graphs, protected metadata and installed binary identities were captured with the unchanged DNS-owner collector. Full expanded AAAA/PTR candidates passed both native Unbound parsers without target writes or restarts. Evidence: `phase4-ntp-aaaa-preparation-20261201-v1/effective-binding.json` in private DNS evidence. Review remains unsealed: exact remaining owner-command inspection was interrupted by tool-output compression markers; transaction/query/recovery assembly and provenance/integrity checks remain. No DNS execution authority was inferred.
+
+## 2026-12-01 — Primary NTP IPv6 DNS absence verified
+
+The DNS owner inspected both authorities and node/VIP forward paths. The
+primary NTP hostname has its IPv4 answer but no AAAA; the intended ULA reverse
+record is also absent. A two-record additive candidate and exact rollback are
+prepared from matching live zone bytes. Native fragment validation passes on
+both nodes; full transaction/include binding and execution approval remain.
+No DNS publication, service restart or Webmin continuation occurred. P4-W-023
+remains open through actual DNS/consumer acceptance; V8 remains consumed.
+
+## 2026-12-01 — V8 stopped on controller IPv6 DNS admission
+
+After approval and attendance confirmation, V8's controller checks found only
+IPv4-mapped resolution for ntp.local.theama.co in the IPv6 lookup. IPv4 resolution
+and both routes passed. No local hosts override exists; the DNS repository mirror
+contains only an A record. Current authoritative state was not independently
+inspected. P4-W-023 records the missing DNS-owner prerequisite and assembly gap.
+No target SSH or mutation occurred; no Webmin start, Munin work or cleanup was
+needed. V8 is consumed and its inputs/results are preserved. Prior Webmin
+containment, protected recovery records and Kuma pauses remain unchanged.
+
+## 2026-12-01 — V8 foundation continuation sealed
+
+V8 binds the owner canonical-hostname browser confirmation and independent
+controller fixed-family transport check before native continuity and the Munin
+receipt gate. Its admission hashes describe the helper/drop-in published by V7;
+the drop-in was reproduced through the exact frozen Ansible content locally.
+Fresh target admission must verify those expected bytes. Controller tool/DNS/
+route checks precede startup. No target facts were refreshed during preparation.
+
+Frozen regression and syntax checks passed. The owner verifier passed before
+and after sealing, including source provenance, archive members and retained
+recovery references. The sole secret-scan match was the public-keyring digest.
+V8 is sealed and unexecuted; approval and actual native acceptance remain pending.
+V7 remains consumed and contained, with its original criteria and recovery export
+preserved. No package/scan replay, target contact or Munin execution occurred.
+
+## 2026-12-01 — Owner hostname/browser and dual-stack transport contract
+
+The owner finish phase now separates canonical-hostname dashboard confirmation
+from independent management-controller DNS/fixed-family HTTP observations.
+The existing native generation/health checks follow those observations; the
+Munin gate requires the combined current-run receipt. Owner and NTP plan wording
+are aligned. Local native curl socket, receipt and Ansible decision tests pass,
+as does imported-task syntax. DNS was substituted only in the local socket test;
+service results were substituted only in finish-decision tests. No target
+reachability or fresh login is claimed. V7 and its sealed criteria are unchanged;
+no new seal or target contact occurred. P4-W-022 awaits continuation assembly
+and native acceptance.
+
+## 2026-12-01 — V7 browser boundary and canonical-hostname reconciliation
+
+V7 passed native uncapped Webmin startup with zero restarts/OOM. Aaron reported
+IP-login rejection followed by the configured hostname redirect; a second
+hostname login loaded the full dashboard. Independent authenticated IPv6 was
+not established. Approved containment passed; recovery copies were exported and
+verified, and Munin never started. V7 is consumed, with its original inputs and
+criteria preserved.
+
+Retained configuration and Webmin login source explain the IP/name session
+boundary. The owner procedure proposes canonical-hostname dashboard acceptance
+plus independent forced-family management-client checks and unchanged native
+health/continuity checks. P4-W-022 tracks receipt/command qualification and future
+review; no target contact or restart occurred during this reconciliation.
+
+## 2026-12-01 — V7 foundation continuation sealed from owner sources
+
+V7 binds the repository-owned correction and shared start tasks, browser receipt
+gate and streamed Munin probe. Frozen local regressions, exact three-phase syntax,
+source/embedded-module identity and all 104 manifest members passed. Archive and
+prior recovery references verify. The single secret-scan finding matched the
+public signing-key digest. Native Webmin/browser and Munin acceptance remain open.
+No target contact, run claim or execution approval; V6 remains consumed and its
+backups are preserved. New owner files were staged for provenance, not committed
+or pushed.
+
+## 2026-12-01 — Assembly provenance rule and owner check
+
+Workspace AGENTS.md now requires repository-owned executable inputs and links
+the foundation assembly verifier and review contract. The read-only verifier
+extends the former operation-local integrity check with source digest matching,
+explicit qualification/native limitations and a bound reassessment disposition.
+Real-file regression checks passed for matched/sealed inputs and rejection of
+source drift, unowned code and missing/blocked records. The check does not judge
+the truth of review assertions or replace target acceptance. No successor was
+sealed, no consumed record changed and no target contact occurred.
+
+## 2026-12-01 — Foundation continuation moved into its owner
+
+The repository now owns the Webmin-only admission/backup/configure/accept/
+containment play instead of reconstructing it in each continuation. Fresh and
+continued configuration share the native start tasks; zero-counter inactive
+state skips reset, required resets retain ordinary failure handling. Observed
+baseline limits are separated from the desired RAM policy, and direct-LAN
+instructions no longer require loopback. Existing browser/Munin handoffs and
+native evidence limits are mapped in the foundation commissioning procedure.
+Local predicate, wiring, receipt, Munin and syntax checks passed. No simulated
+host, target contact, service change or new seal; V6 and its recovery records
+remain intact. Native startup/dashboard and Munin acceptance remain pending.
+
+## 2026-12-01 — V6 stopped at native Webmin failure-state reset
+
+Admission and exact recovery backup/readback passed. The reset-failed command
+failed for an unloaded unit before configuration/startup; no retry or Munin action.
+Read-only closeout confirmed unchanged originals/boot, Webmin contained and bootstrap
+time active. Protected backups were exported and digest-verified; target recovery
+copies remain. V6 is consumed. Native reset/start behavior requires reassessment
+under P4-W-020; previous local checks did not establish this transition.
+
+## 2026-12-01 — Corrected Munin generator bound into V6
+
+Sealed V6 with the current Munin preparation helper and its tests. Five preparation/
+selection and seven installer tests pass, along with exact Ansible syntax and
+operation-path checks. All 118 members, current owner sources and recovery references
+verify. Unchanged qualification retains V5 provenance; V5 itself still verifies.
+No target contact or execution occurred. Native dashboard and Munin acceptance
+remain pending fresh V6 execution approval.
+
+## 2026-12-01 — Munin installer input normalization corrected
+
+The owning preparation helper now normalizes absolute archive filenames within
+the declared cache to the basenames required by apply. Original manifest digest
+verification and exact package metadata/hash comparison remain. Outside paths,
+traversal, noncanonical paths and duplicate normalized names fail. Five preparation/
+selection and seven installer tests pass locally. Sealed V5 is unchanged and lacks
+this latest correction; no target contact or new execution authority.
+
+## 2026-12-01 — V5 foundation continuation qualified and sealed
+
+Bound current owner admission to a fresh continuation, preserving Webmin-generated
+settings, safe root:bin metadata and unrelated caches. Exact backup/readback and
+drift rejection, browser-to-Munin gating and Munin package/probe/recovery contracts
+passed local qualification. Corrected manifest filenames to basenames and accounted
+for apply's automatic containment. All 111 members and retained recovery references
+verify. V5 is unexecuted; V4 remains consumed. Native dashboard and Munin acceptance
+remain open. No target contact, package replay or service action occurred.
+
+## 2026-12-01 — Reusable Webmin post-browser admission corrected
+
+Owner admission now checks managed settings and safe metadata rather than a
+pristine whole-file hash or blanket root group. Generated error handlers and
+safe root:bin configuration are preserved. Setup checks leave unrelated caches
+untouched. Thirteen owner tests and nine setup-state scenarios pass locally,
+including the actual read-only owner tasks. No target contact or new execution
+seal; V4 remains consumed and native dashboard/Munin acceptance remains open.
+
+## 2026-12-01 — V4 stopped before mutation on post-browser residue
+
+After approved admission reconciliation, the correction play stopped in preflight
+because the installation-only setup-directory rule rejected a root-owned theme
+cache file. Ansible reported zero changes; Webmin stayed contained. No package,
+service start, browser finish or Munin work occurred. V4 is consumed. Current
+continuation assumptions require reassessment; preserve all partial evidence.
+
+## 2026-12-01 — V4 Webmin correction and browser/Munin continuation sealed
+
+Prepared V4 from the verified V3 fail-forward hold. It binds shared RAM-based
+resource publication, protected backups, one Webmin start, full authenticated
+browser finish before the unchanged Munin transaction, and bounded containment.
+No completed Socket6/package/needrestart phase is repeated. Local checks and
+101-member integrity verification pass; native admission, dashboard and Munin
+acceptance remain unproved. No target contact occurred. Execution requires
+approval of the new seal; previous operations remain consumed.
+
+## 2026-12-01 — Installer distinguishes startup from browser acceptance
+
+The owner installer now records startup-only status and offers a read-only
+browser finish phase. It requires explicit authenticated dashboard confirmation
+on both families, fresh native health and unchanged boot/service generation.
+Failure receipts are retained; no package/configuration/scan replay occurs.
+Local success, login-only rejection, restart rejection and measurement-failure
+retention cases pass. Native uncapped Webmin acceptance remains pending.
+
+## 2026-12-01 — Fleet Webmin memory policy uses RAM, not hostname
+
+Aaron clarified that Webmin memory caps apply only to hosts with 1 GiB RAM or
+less. Current owner automation, architecture, operations, commissioning and
+Phase 4/readiness documents now select policy from current RAM facts. Larger
+hosts are uncapped for Webmin; other-service limits remain unchanged. Historical
+outcomes and sealed reviews are preserved. This is not a live deployment.
+
+## 2026-12-01 — V3 Socket6 resolved; dashboard cap failed acceptance
+
+V3 installed only the signed Socket6 prerequisite and passed native dual-stack
+startup and its single guarded needrestart scan. Operator dashboard use then
+caused two 192 MiB-cap OOM kills and automatic restarts. Approved containment
+and verified export/owned-stage cleanup passed. Aaron removed the Webmin memory
+cap for j2-svntp; the owner correction is repository-only. Munin/clockmaker remain
+unexecuted. P4-W-017 is resolved; P4-W-018 tracks actual dashboard acceptance.
+
+## 2026-12-01 — Corrected needrestart scan binding; V3 sealed
+
+Correction to the preceding command-gap claim: foundation configure already imports acceptance, which imports the guarded scan. V2 mistakenly added a duplicate manual invocation and is withdrawn unexecuted without altering its seal. The installer path is now covered by a regression checking exactly one guarded default invocation; all 22 needrestart tests pass. V3 removes the duplicate, preserves existing scan controls and passes assembly/integrity verification. No target contact occurred; fresh execution approval remains required.
+
+## 2026-12-01 — Socket6 foundation continuation V2 sealed
+
+Prepared and integrity-verified [V2](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v2/review.md), binding the explicit signed Socket6 prerequisite, native import gate, two-LAN-listener profile, retained setup-state contract and exact guarded needrestart scan. The remaining Munin and recovery path remains included. The 90-member archive references protected originals and consumed results without nesting them. A renewed four-hour window is proposed, not started; no target contact occurred. Native package/module/service acceptance and execution approval remain pending.
+
+## 2026-12-01 — Installer selects the Webmin IPv6 dependency automatically
+
+Foundation preparation now resolves its explicit package roots through the owner helper, adds libsocket6-perl whenever Webmin is selected and publishes a single package-roots.txt for simulation, acquisition and installation. Version pins are preserved and conflicting roots fail before mutation. Four tests pass, including actual localhost preparation/publication. This changes future installer inputs only; no target installation or consumed-operation replay occurred.
+
+## 2026-12-01 — Webmin IPv6 prerequisite identified and locally guarded
+
+Verified the retained Webmin 2.680 archive against its digest: miniserv requires Socket6 for IPv6, but libsocket6-perl is only recommended and was absent from the captured no-recommends installation. The foundation procedure now requires explicit signed resolution of that package; owner configuration reports and checks its native import before changing configuration or permitting startup. Ten local tests pass. Actual target package resolution, import and dual-stack LAN acceptance remain pending; no live repair or replay occurred.
+
+## 2026-12-01 — Direct Webmin access uses LAN listeners only
+
+Aaron removed the localhost-listener requirement for the rebuilt host. The owner direct-browser profile and HTTP/listener acceptance now use only the fixed IPv4/IPv6 LAN pair; the separate SSH-loopback profile is unchanged. Nine owner tests pass, including native Ansible expression checks for both profiles. No target change occurred. The consumed four-listener failure remains historical evidence; native LAN IPv6 startup still requires diagnosis under P4-W-017.
+
+## 2026-12-01 — Retained Webmin setup state admitted by installer
+
+The foundation owner now shares a read-only metadata check between preflight and configuration: accept absence or the approved root-owned setup directory/log, preserve contents, and reject unsafe or unexpected entries. Eight localhost Ansible cases passed. Consumed bundles remain unchanged; this repository-only correction does not resolve native Webmin IPv6 startup or authorize execution.
+
+## 2026-12-01 — Foundation continuation contained after Webmin startup failure
+
+The [approved continuation](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v1/outcome.md) passed admission and explicit-EOF non-sending mail verification. Native Webmin failed IPv6 initialization, so four-listener acceptance stopped progression. Approved containment disabled Webmin and withdrew its permit, preserving installed packages/configuration and recovery records. Munin and clockmaker were not run. P4-W-017 tracks native prerequisite reconciliation; no retry or repair is authorized.
+
+## 2026-12-01 — Foundation continuation sealed
+
+Prepared and integrity-verified the [remaining foundation review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v1/review.md) from the verified fail-forward hold. The 80-member archive binds corrected mail/package boundaries, two-listener Munin publication and explicit replacement-host master probes; ten probe tests and the full scaffold pass. Existing recovery copies are referenced by digest, not nested. A fresh four-hour continuation allowance is proposed for approval; no target contact or execution occurred. Original consumed inputs and accepted limitations are preserved.
+
+## 2026-12-01 — Foundation continuation boundaries locally qualified
+
+Munin package installation now waits without a kill deadline, records output
+from launch and refuses recovery while the package outcome is uncertain. The
+foundation resume accepts the already removed owned policy while preserving
+foreign-policy rejection. Exact command review also corrected the future Munin
+listener selection to its supported fixed IPv4/IPv6 pair.
+
+Thirty-seven foundation tests, seven installer tests and the full Munin scaffold
+pass. Both retained Webmin configuration inputs passed local owner apply/verify
+and restoration. These qualify preparation, not live foundation acceptance. No
+target contact, replay or new seal occurred; next is continuation assembly.
+
+## 2026-12-01 — Reusable foundation archive cache bound
+
+The fleet foundation preparation now requires the declared archive cache and
+binds it in the shared APT configuration used for package operations. Two local
+tests cover missing input and native effective-cache/acquisition behavior without
+installation. The consumed package continuation and sealed inputs remain intact;
+no target contact or package replay occurred. Remaining foundation work stays open.
+
+## 2026-12-01 — Foundation packages installed; configuration held
+
+The approved cache-corrected continuation installed all 61 exact foundation
+packages. The next non-sending mail check inherited terminal stdin and stalled;
+it was stopped before Webmin startup. Explicit-EOF diagnosis passed, and the
+owner correction passes input/timeout regression tests. Whole-procedure review
+also identified an unexecuted Munin package-wait boundary (P4-W-015).
+
+The fail-forward hold retains installed packages and protected recovery records.
+Owned temporary package policy/APT masks were removed and prior-active timers
+restored; Webmin remains stopped/guarded. No notification, additional reboot,
+package rollback or clockmaker execution occurred. Foundation acceptance remains
+open; consumed failures and accepted peer limitations are preserved.
+
+## 2026-12-01 — Replacement base commissioned; foundation continuation approved
+
+Kuma monitors 14/3 were paused and the legacy primary shut down. The replacement
+j2-svntp passed independent SSH identity, fixed dual-stack networking and base
+package update. Its approved reboot activated the new kernel and memory control;
+EEPROM inhibition and exported boot recovery material remain. The first
+foundation package invocation failed before dpkg on a missing cache-path option.
+Package state stayed unchanged. Native cache-only qualification passed and Aaron
+approved the exact corrected continuation. Foundation/core acceptance remain open.
+
+## 2026-12-01 — Commissioning Window 1 admitted
+
+Aaron approved execution and a fail-forward amendment: elapsed commissioning
+time alone does not trigger old-card rollback; Kuma maintenance review is at
+j2-svntp production acceptance. Current peer PPS/dual-stack checks passed.
+Replacement-card boot publication and protected originals are verified after
+resolving Windows invocation failures, retained in the operation record.
+At that admission checkpoint the legacy host was running and monitors active;
+the subsequent replacement-base milestone above supersedes those states.
+
+## 2026-12-01 — Coordinated foundation/core review sealed
+
+Bound the owner foundation phases, authenticated runtime package selection,
+Webmin pre-start resource admission and Munin's actual spec/apply/recovery path.
+Isolated native Munin success and failure containment passed; Ansible command
+rendering, Webmin predicates and clockmaker argument/lifecycle checks passed.
+The review includes controller-absent deadline recovery and one core persistence
+reboot, with the approved two-window bounds. Native new-card facts and acceptance
+remain live checks. The digest-bound archive and current source comparison pass;
+owned qualification staging was exported and retired. No execution occurred;
+later NTP integrations and the
+48-hour final observation remain separate.
+
+## 2026-12-01 — Two commissioning windows and foundation publication qualification
+
+Aaron approved two attended windows of up to four hours: foundation acceptance,
+then clockmaker/recovery/stability. Each stops forward work at hour three and
+reserves the final hour for recovery; starts remain unset and J2 keeps serving.
+The signed Webmin 2.680 candidate and its native allow-list parser are qualified
+locally. Munin foundation installation and injected configuration-failure
+containment passed in isolated systemd containers, which were removed. Target
+fitness, remaining owner command bindings and coordinated sealing remain pending.
+No target contact or deployment occurred.
+
+## 2026-12-01 — Foundation profiles and stability observer qualified locally
+
+Webmin now selects the explicit direct-LAN HTTP exception without changing the
+loopback default. Munin can render the complete generic foundation selection
+separately from NTP-dependent readers. Native installation/access acceptance is
+still pending; no target was contacted. Clockmaker's observe-stability mode
+records 61 samples over 30 minutes with continuity/deadline checks and partial
+failure retention. Independent client boundaries and native recovery remain
+separate acceptance checks. Package/source binding and Munin publication/recovery
+still prevent sealing the coordinated operation.
+
+## 2026-12-01 — Direct Webmin access selected for the replacement
+
+Aaron cancelled the proposed Caddy onboarding and webmin-ntp alias. The rebuild
+will use direct HTTP at `http://ntp.local.theama.co:10000`, an explicit host-specific
+exception with trusted-LAN management scope. Exact listener/access configuration
+and recovery remain preparation work. Peer access at ntp1.local.theama.co:10000
+is operator-reported. No deployment or peer change occurred.
+
+## 2026-12-01 — Foundation owner gaps and Webmin browser scope identified
+
+Aaron selected `webmin-ntp.local.theama.co` with Caddy/DNS onboarding for the
+replacement. Owner inspection found that current foundation tasks assume native
+vendor/kernel/watchdog inputs, while the Munin installer requires active NTP and
+its old selection differs from the canonical expanded profile. P4-W-012/013
+track the fresh-host and browser-path work; no consumed installer is reused.
+The owner matrix binds installation, verification and recovery responsibilities.
+
+Clockmaker now provides a read-only committed-service sample using its existing
+health predicates, current boot and a fresh independent-client challenge. All
+28 service tests pass, including partial-result retention and drift rejection;
+this is local qualification, not stability or reboot acceptance. The coordinated
+review remains unsealed. No target contact or deployment occurred.
+
+## 2026-12-01 — Foundation-first commissioning required
+
+Aaron approved base OS commissioning followed by fleet application installation
+and baseline verification before the clockmaker GPSD/NTPsec trial. The governing
+Phase 4 plan now requires that order, explicit watchdog reset controls and later
+activation of service-dependent monitoring/maintenance. Readiness and the rebuild
+proposal identify complete owner command/recovery binding as the next preparation
+step. No live action is authorized by this documentation change.
+
+## 2026-12-01 — Card inputs inspected; native commissioning helpers qualified
+
+Read-only Windows boot-partition inspection confirms the December 1 release and
+lowercase `j2-svntp`/`ama`, with password SSH but no provisioned public key. Aaron
+approved installing the existing public key through KVM before remote login.
+The old Debian 11 card remains running and intact. No card or target mutation.
+
+Added reusable native package/profile rendering and bounded GPSD pairing
+observation through clockmaker. The full offline suite passes. Windows local
+boot-pair tests cover publication, partial failure, restoration, drift and replay;
+they do not establish FAT-media or target behavior. Fleet/network owner procedures
+bind base commissioning and DHCP-to-fixed-address recovery. The current review
+remains unsealed pending native recovery-demonstration and post-commit/reboot
+stability command qualification. Existing J2 acceptance is unchanged.
+
+## 2026-12-01 — Replacement image written and verified by operator
+
+Aaron reports Raspberry Pi OS Lite 64-bit, release 2026-12-01, written and
+verified to the replacement SD card. This supersedes the earlier same-day
+not-imaged report below. Imager version and exact image provenance were not
+supplied; provisioning remains subject to first-boot verification. No shutdown
+or first boot is reported. Keep the old card running until verified Kuma
+maintenance and approved shutdown; the execution review remains in preparation.
+
+## 2026-12-01 — Replacement media pending; commissioning bindings reconciled
+
+Aaron reconfirmed that the new card is not imaged. Image release, Imager version
+and write verification remain pending. The Phase 4 proposal identifies remaining
+fleet command bindings and corrects stale pre-transfer wording against the
+completed November 30 handover. Existing preparation records remain unchanged;
+no executable seal or target action. The old card stays running until approved
+shutdown follows verified maintenance of both scoped Kuma monitors.
+
 ## 2026-11-30 — Replacement identity and clockmaker validation bound
 
 Aaron defines the primary rebuild as native validation of the reusable
@@ -7513,7 +8566,7 @@ activation. No target contact, service change or new execution bundle occurred.
 
 ## Monitor v3 handoff failed; recovery verified — October 14, 2026
 
-Executed the approved [monitor v3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v3/review.md)
+Executed the approved [monitor v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once, bound to the digest in its `sealing.json`. Receiver pairing, early ntpd
 functionality and workstation IPv4/IPv6 responses with denied administrative
 queries passed. Handoff failed with `one GPIO PPS platform and class required`;
@@ -7534,7 +8587,7 @@ before another activation. Final timing/mDNS acceptance remains pending.
 
 ## Corrected PPS-first monitor v3 prepared — October 14, 2026
 
-Prepared [monitor v3](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v3/review.md)
+Prepared [monitor v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted runtime revalidation v3, matching readback attempt 1 and
 diagnostic closure. The new operation also binds the original restoration and
 recovered monitor v2 provenance. Its archive digest is in adjacent `sealing.json`.
@@ -7561,7 +8614,7 @@ monitor operations or treat preparation as activation/timing acceptance.
 
 ## Runtime revalidation v3 accepted and closed — October 14, 2026
 
-Executed the approved [read-only revalidation v3](/home/aaron/code/.local-evidence/homelab-ntp/current/runtime-revalidation-20261014-v3/review.md)
+Executed the approved [read-only revalidation v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 capture once on j2-svntp1, bound to the archive digest in adjacent `sealing.json`.
 All seven checks passed: restoration, predecessor-stage continuity, idle workers,
 runtime, hardware, observation continuity and source preservation. The exact
@@ -7611,7 +8664,7 @@ protected staging now share an explicit 64 MiB bound; ordinary file/report and
 capture bounds remain unchanged. Local regression checks cover the protection
 path, and sealing validates the complete output archive.
 
-Prepared [read-only revalidation v3](/home/aaron/code/.local-evidence/homelab-ntp/current/runtime-revalidation-20261014-v3/review.md);
+Prepared [read-only revalidation v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2);
 the bundle digest is in adjacent `sealing.json`. Scope: one bounded capture,
 conditional dual-stack readback and diagnostic closure; no service/boot change.
 Offline tests exercise real inherited handoff/measurement and recovered-source
@@ -7651,7 +8704,7 @@ its historical evidence.
 
 ## Fresh PPS-first monitor activation prepared — October 14, 2026
 
-Prepared [monitor v2](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v2/review.md)
+Prepared [monitor v2](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted revalidation v2, matching readback attempt 1 and diagnostic
 closure, together with the accepted restoration archive and its receipts. The
 new operation preserves the failed monitor v1 and all earlier evidence. No target
@@ -7714,7 +8767,7 @@ one-shot transport loss, dual-stack readback and closure after expiry, and termi
 failure retention. Retained archive validation remains separate from synthetic
 fixture results; neither establishes live acceptance.
 
-Prepared the [replacement v2 review](/home/aaron/code/.local-evidence/homelab-ntp/current/runtime-revalidation-20261014-v2/review.md)
+Prepared the [replacement v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for one read-only capture, conditional readback and diagnostic closure. No target
 contact or boot/service change occurred. V1 and all prior executed evidence remain
 preserved. Next: separately approve the exact v2 archive, execute once and require
@@ -7771,7 +8824,7 @@ synchronized client/mDNS acceptance remain separate.
 ## Start-and-monitor preflight stopped — October 14, 2026
 
 Executed the approved start once, bound to the unchanged
-[sealed review](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v1/review.md).
+[sealed review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The target returned `accepted bound hardware/reboot gate required` during the
 nested runtime preflight. Conditional readback returned a missing operation
 `state.json`. No installation watchdog, service installation or daemon startup
@@ -7798,7 +8851,7 @@ remain pending.
 
 ## Start-and-monitor stage prepared — October 14, 2026
 
-Prepared the independent [activation/recovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/service-monitor-20261014-v1/review.md)
+Prepared the independent [activation/recovery review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, using the accepted restoration archive, receipt, matched readbacks
 and closure. Current inputs and a unique operation ID are sealed together.
 No target contact or live activation occurred during preparation.
@@ -7853,7 +8906,7 @@ cleanup remain pending. No deadline extension was adopted.
 ## Retained PPS policy review — October 14, 2026
 
 Completed the approved offline review in the private
-[analysis record](/home/aaron/code/.local-evidence/homelab-ntp/current/pps-policy-review-20261014-v1/review.md).
+[analysis record](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The executed startup helper matches current source. Frozen-machine replay of
 30 retained supervisor snapshots agrees with stored qualification counts,
 update tuples and phases. Both terminal readback results match; six statistic
@@ -7881,7 +8934,7 @@ warm-restart policy, timing acceptance and source-stage cleanup remain pending.
 
 ## Restoration continuation accepted — October 14, 2026
 
-Executed the approved [restoration continuation](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-restoration-20261014-v1/review.md)
+Executed the approved [restoration continuation](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once. All ten restoration checks passed; readback attempt 1 matched over IPv4 and
 IPv6, and conditional closure completed. The adjacent acceptance receipt records
 restoration only. No time-service activation or timing acceptance is claimed.
@@ -7915,7 +8968,7 @@ unloaded, PID-zero failed timeservice state, reset only that unit, and confirm
 inactive/dead before the unchanged runtime checker runs. An already inactive unit
 requires no reset. Loaded, running, altered, incomplete or duplicate metadata holds.
 
-Prepared [restoration continuation v1](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-restoration-20261014-v1/review.md)
+Prepared [restoration continuation v1](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 from the accepted inspection, matching readbacks and cleanup, and the immutable v6
 archive. Its adjacent sealing receipt supplies the exact approval digest and expiry.
 It verifies that files, created directories and UART settings are already restored,
@@ -7936,7 +8989,7 @@ PPS qualification and source-stage cleanup remain unaccepted.
 
 ## Read-only recovery inspection completed — October 13, 2026
 
-Executed the approved [recovery inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-recovery-inspection-20261013-v1/review.md)
+Executed the approved [recovery inspection](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once. Both endpoints returned the same captured report on readback attempt 2;
 attempt 1 was blocked by the local sandbox before connection. Diagnostic closure
 completed and preserved all source/inspection evidence. This accepts retrieval
@@ -7963,7 +9016,7 @@ PPS qualification policy remains a separate unresolved question.
 
 ## Read-only cutover recovery inspection prepared — October 13, 2026
 
-Prepared the [recovery inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-recovery-inspection-20261013-v1/review.md)
+Prepared the [recovery inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against v6's matching held readback attempt 13 and exact executed bundle. Its
 adjacent sealing receipt supplies the digest and inspection-only expiry. No
 target/controller contact occurred; the later recovery-timer outcome remains
@@ -8003,7 +9056,7 @@ Readback 12 straddled a sample update and produced no matching receipt. Readback
 13 returned matching held state through IPv4 and IPv6. No explicit recovery retry
 or cleanup was attempted after drift detection. The independent timer has not
 been confirmed canceled; do not assume the held state is the final timer outcome.
-The immutable [v6 review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v6/review.md)
+The immutable [v6 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and all readbacks remain private and preserved.
 
 Next: prepare a scoped read-only inspection of retained operation/supervisor
@@ -8013,7 +9066,7 @@ trial. No timing, diagnostic or persistent-service acceptance is claimed.
 
 ## PPS-led runtime diagnostic v6 prepared — October 13, 2026
 
-Prepared the [v6 diagnostic review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v6/review.md)
+Prepared the [v6 diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline with the corrected journal classifier. The adjacent sealing receipt
 identifies its exact bundle SHA-256. It binds current inputs, accepted receiver
 and network evidence, original retained diagnostics, and v5's matching recovered
@@ -8062,7 +9115,7 @@ Automatic recovery restored the baseline. Readback attempt 1 returned matching
 recovered state over IPv4 and IPv6; conditional cleanup completed. The terminal
 receipt records both diagnostic and time-service acceptance as false. Retained
 journal/statistics and the rejecting sample remain beside the immutable
-[v5 review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v5/review.md).
+[v5 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The 2 MiB observer reported TPACKET_V3, zero packets and zero drops during this
 brief bootstrap; that does not qualify capture under NTS traffic.
 
@@ -8072,7 +9125,7 @@ preparing another separately approved trial. Preserve v5 and do not replay it.
 
 ## PPS-led runtime diagnostic v5 prepared — October 13, 2026
 
-Prepared the [fresh v5 review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v5/review.md)
+Prepared the [fresh v5 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 using the checked-in diagnostic recipe and tested startup/promotion helpers.
 The adjacent sealing receipt supplies the bundle digest. Inputs bind accepted
 receiver/runtime and network evidence, original retained diagnostics, and v4's
@@ -8230,7 +9283,7 @@ nonterminal readbacks rather than renaming or overwriting them.
 
 ## Corrected source policy and diagnostic v4 prepared — October 13, 2026
 
-Prepared the [v4 runtime review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v4/review.md)
+Prepared the [v4 runtime review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline against v3's matching recovered receipts and completed cleanup. Its
 adjacent sealing receipt binds current inputs and the unchanged execution window.
 No target or controller contact occurred during preparation.
@@ -8308,7 +9361,7 @@ A pre-activation boot-bound cursor scopes journal queries to the new operation.
 The new review binds the latest recovered diagnostic and unchanged retained
 evidence anchor, without treating the failed diagnostic as accepted.
 
-Next: separately approve the [v3 runtime diagnostic review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v3/review.md).
+Next: separately approve the [v3 runtime diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 Its sealing receipt binds the new hash and window. No second activation occurred.
 
 ## Bounded runtime diagnostic prepared — October 13, 2026
@@ -8371,7 +9424,7 @@ the current evidence before authorizing any service start or active probe.
 
 ## Retained NTS/PPS diagnostic review prepared — October 13, 2026
 
-Prepared the [read-only diagnostic review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-retained-20261013-v1/review.md)
+Prepared the [read-only diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against v3's recovered/cleaned state. The adjacent sealing receipt identifies the
 archive digest. Preparation used local retained evidence only; no target or
 controller contact, service start or network probe occurred.
@@ -8421,7 +9474,7 @@ do not replay v3 or change calibration/thresholds from these observations.
 
 ## Service cutover v3 prepared — October 13, 2026
 
-Prepared the [v3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/service-cutover-20261013-v3/review.md)
+Prepared the [v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 with its digest in adjacent `sealing.json`, without target/controller contact.
 It binds v2's matching recovered-state receipts and cleanup, accepted network
 and receiver/runtime evidence, current inputs and a unique operation ID.
@@ -8467,7 +9520,7 @@ replay v2 or broaden the existing exception during execution.
 
 ## Corrected service cutover prepared — October 13, 2026
 
-Prepared the [v2 review](/home/aaron/code/.local-evidence/homelab-ntp/current/service-cutover-20261013-v2/review.md)
+Prepared the [v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for separate execution approval. Its adjacent sealing receipt identifies the
 archive SHA-256. No target or UniFi contact occurred during preparation.
 The accepted firewall v2 receipts and matching after-capture evidence are
@@ -8769,7 +9822,7 @@ the current installation-assets manifest controller-side, without adding
 collector inputs. The regression checks include rejection of a manifest/spec
 binding mismatch. All 56 pinned foundation requirements validate offline.
 
-Prepared [v3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-preflight-20261012-v3/review.md)
+Prepared [v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1 with operation ID
 `foundation-mdns-snapshot-20261012t202254z`. Bundle SHA-256:
 `b22386e29521b628a9c6d2a9191909f4b62b3bebfd489653c250b480f7f1e11b`.
@@ -8891,7 +9944,7 @@ change or reboot occurred. The consumed v3 bundle was preserved and not replayed
 Corrected the repository resolver to restore the previous APT_CONFIG, including
 its absence, in its finally path. Regression coverage exercises the actual
 assignment and failure path with absent and pre-existing values. Protected
-collector checks remain intact. Sealed [v4 review](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v4/review.md)
+collector checks remain intact. Sealed [v4 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline against the same still-fresh accepted snapshot, with unique operation ID
 `foundation-resolution-20261012-v4`. Bundle SHA-256:
 `c2e9918c7fbd00e59b1ed9a4e0d62dc978d797c72ee98e246818667bab30a044`.
@@ -8928,7 +9981,7 @@ for separate execution approval. Snapshot freshness ends October 13, 2026 at
 
 ### October 12: mDNS prerequisite installation prepared and sealed
 
-Prepared the [installation review](/home/aaron/code/.local-evidence/homelab-ntp/current/foundation-mdns-install-20261012-v1/review.md)
+Prepared the [installation review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, ama UID 1000, 10.1.0.137, kernel 6.18.50+rpt-rpi-v8.
 Operation ID: `mdns-20261012-v1`; exclusive target stage:
 `/var/lib/ntp-foundation-mdns-20261012-v1`.
@@ -8995,7 +10048,7 @@ for further execution.
 
 ### October 12: mDNS-enabled source build prepared and sealed
 
-Prepared the [source build review](/home/aaron/code/.local-evidence/homelab-ntp/current/source-build-mdns-20261012-v1/review.md)
+Prepared the [source build review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline for j2-svntp1, ama UID 1000, 10.1.0.137 and kernel 6.18.50+rpt-rpi-v8.
 Operation ID: `mdns-20261012-v1`; exclusive unprivileged target workspace:
 `/home/ama/.ntp-source-build-mdns-20261012-v1`.
@@ -9068,7 +10121,7 @@ the governed runtime stage.
 
 ### October 12: destination/collision inspection prepared and sealed
 
-Prepared the [read-only inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/source-destinations-20261012-v1/review.md)
+Prepared the [read-only inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, operation `source-destinations-20261012-v1`, without target contact.
 Bundle SHA-256:
 `efa5fc69df7f9dce63bbace722c7961a95541e2b5d4e163f34c80d4105c94775`.
@@ -9104,7 +10157,7 @@ No inspection execution or live installation has occurred.
 
 ### October 12: destination/collision inspection accepted; staging removed
 
-Executed the separately approved [inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/source-destinations-20261012-v1/review.md)
+Executed the separately approved [inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once on j2-svntp1, bound to bundle
 `efa5fc69df7f9dce63bbace722c7961a95541e2b5d4e163f34c80d4105c94775`.
 Capture, conditional terminal readback and verified cleanup each completed with
@@ -9448,9 +10501,9 @@ The three governing documents agree on accepted live networking, separately
 pending hardware/reboot and conditional runtime-prerequisite execution, and
 later GNSS/time-service/client and maintenance gates. Preparation contacted no
 target. Next obtain separate execution approval for the exact
-[hardware review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-hardware-20261013-v1/review.md)
+[hardware review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and its `sealing.json` SHA-256, followed by the conditional
-[runtime review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-runtime-20261013-v1/review.md)
+[runtime review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and its own SHA-256. Preserve the primary's antenna-power path and original
 Debian 11 card; declare console readiness before reboot submission.
 
@@ -9927,7 +10980,7 @@ reboot or receiver/PPS/RTC I/O is authorized by preparation. Conditional
 readback, guarded account/cache recovery and operation cleanup are defined
 in the new review; prior artifacts remain preserved.
 
-Next approve the [account/runtime v2 review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-runtime-20261013-v2/review.md)
+Next approve the [account/runtime v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 using its exact `sealing.json` hash. No target contact or runtime mutation
 occurred during preparation. Hardware metadata remains accepted; final
 NTP configuration, physical timing and service activation remain later gates.
@@ -9966,7 +11019,7 @@ administrative queries. The user also selected separate GPSD acquisition
 before rendering final NTP configuration. These are configuration decisions;
 no NTS association or client service is activated by preparation.
 
-Prepared the [GPSD acquisition review](/home/aaron/code/.local-evidence/homelab-ntp/current/gpsd-acquisition-20261013-v1/review.md)
+Prepared the [GPSD acquisition review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted account/runtime v2, its cleanup receipt and candidate boot.
 The adjacent sealing.json binds the exact archive hash and execution window.
 The checked-in recipe/controller defines one receiver-read-only GPSD run,
@@ -10009,7 +11062,7 @@ service cutover remain gated on accepted timing and SHM observations.
 
 ### October 13: corrected explicit-PPS acquisition v2 prepared offline
 
-Prepared the [v2 acquisition review](/home/aaron/code/.local-evidence/homelab-ntp/current/gpsd-acquisition-20261013-v2/review.md)
+Prepared the [v2 acquisition review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 with `/dev/serial0` and explicit `/dev/pps0`, retaining receiver-read-only mode,
 115200, loopback access and the 900-second limit. Added `gpspipe -P` so PPS/TOFF
 reports expose device paths, timestamps and SHM unit names. Pinned-source
@@ -10188,7 +11241,7 @@ retrying cutover. Do not relax acceptance or change upstreams without evidence.
 
 Prepared `run-cutover-inspection.py` and offline regression tests for one scoped
 read-only retrieval on `j2-svntp1`. The
-[private review](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-inspection-20261013-v1/review.md)
+[private review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind the executed cutover archive, recovered/cleaned
 state, matching recovery receipts, current inputs, target boot and a unique
 operation ID. No target contact occurred during preparation.
@@ -10246,7 +11299,7 @@ canonical UUID for target validation. Added malformed-ID rejection and regressio
 coverage that exercises the local `journalctl` parser with `--help`, without
 opening a journal. Existing bounded capture, drift, held-result and cleanup tests
 remain required. The
-[v2 review](/home/aaron/code/.local-evidence/homelab-ntp/current/cutover-inspection-20261013-v2/review.md)
+[v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind a new operation/stage to the recovered cutover
 state and current inputs. No target contact occurred during preparation; v1's
 executed archive, partial report and cleanup evidence remain preserved.
@@ -10313,7 +11366,7 @@ with offline tests for controller identity/TLS failure, credential redaction,
 pagination/ordering completeness, bounded public-address probes, NTP-account
 privilege drop, refused connections and protected evidence preservation. Reused
 the tested diagnostic staging/readback/closure controls. The
-[private review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-transport-inspection-20261013-v1/review.md)
+[private review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind current inputs and the recovered cutover state.
 No target, controller or Doppler access occurred during preparation.
 
