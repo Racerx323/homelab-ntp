@@ -1,5 +1,81 @@
 # NTPsec deployment history
 
+## Phase 8 host evidence reconciliation, December 6
+
+| Requirement | Replacement j2-svntp (.50) | Serving j2-svntp1 (.51) |
+| --- | --- | --- |
+| RTC and fake clock | December 1 base reboot identified rtc-rv3028 at 1-0052 and /dev/rtc0. December 6 readback verified UTC, synchronized RTC agreement, December 3 kernel clock initialization and absence of the inspected fake-clock package/hooks. Commissioning write evidence remains open. See [replacement RTC evidence](#replacement-rtc-evidence). [Base reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-commissioning-20261201-v1/base-reboot-admission.jsonl) | October set/readback passed the two-second bound. Boot verification covered kernel initialization, UTC and fake-clock absence. [Set/readback](/home/aaron/code/.local-evidence/homelab-ntp/current/rtc-set-readback-20261015-v3/outcome.md) · [Boot](/home/aaron/code/.local-evidence/homelab-ntp/current/production-boot-20261015-v2/outcome.md) |
+| Debian 11 recovery card (Aaron, December 6) | Available for recovery. Retire at this host’s production acceptance. | Retired following this host’s production acceptance. |
+| RTC battery | Power-loss retention open. | Power-loss retention open. Preserve antenna power when planning any later test. |
+| Static IPv4/ULA and NTP | December 3 reboot and independent fixed-family replies passed. PPS precision passed. Production observation in progress. [Outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md) | October reboot verified dual-stack SSH and NTP; November observation accepted with documented limitations. [Observation](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/acceptance.md) |
+| Global IPv6, default route and resolver selection | Commissioning readback shows global IPv6, a link-local default gateway and only .55/::55 in the reported DNS lists. [Readback](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-commissioning-20261201-v1/admission/fixed-v6.stdout) | The network acceptance checks passed addresses, RA, routes, DNS and DNS reachability. [Receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/host-network-20261013-v1/accept-ssh.stdout) |
+| DNS persistence under lease or RA updates | [Replacement readback](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-resolver-persistence-20261206-v1/j2-svntp.jsonl): fleet-ntp-primary retained only .55 and ::55 across the ordinary December 6 15:43:14 CST RA. | [Peer readback](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-resolver-persistence-20261206-v1/j2-svntp1.jsonl): ntp-static-host-network-20261013-v1 retained the same resolver pair across the same RA. |
+| Foundation, monitoring, leap and inventory | Foundation, maintenance reporting, dashboards and inventory have dated results. Four-week leap recurrence and final production decision remain open. | Serving-peer acceptance and leap recurrence passed; preserve dashboard endpoint and watchdog limitations. December 6 readback showed the post-reboot timer waiting for January 2, 2027 at 22:08:39 CST. |
+| Cutover and reproducibility | Final handback, native IPv6 client redirect and uninterrupted fresh-host repeatability remain open. | Continues serving the IPv4 redirect and powering the antenna; preserve its accepted state during observation. |
+
+Both postboot NetworkManager profiles use manual IPv4, automatic IPv6 and
+ignore automatically supplied DNS for both families. No DHCPv4 lease renewal
+applies. The active UUID, boot ID, NetworkManager DNS and /etc/resolv.conf
+were unchanged across the observed RA on each host. The router advertised the
+configured IPv6 DNS VIP, so handling a conflicting advertisement was not tested.
+
+Fleet-wide SRV, A, AAAA and PTR checks passed December 6. The retained Default LAN configuration enables DHCPv4 Option 42 with .50 and .51. Client consumption of a DHCP time option requires a client-specific check. The [two-host inventory comparison](#phase-8-inventory-comparison) is complete with the limits recorded below. Final project validation remains open. The replacement RTC result and remaining limits are recorded below.
+
+### Phase 8 inventory comparison
+
+| Host | Platform and expansion boards | Image and boot medium |
+| --- | --- | --- |
+| [j2-svntp (.50)](../../homelab-server-configs/inventory/prod/hosts/j2-svntp.yaml) | Pi 4B rev 1.4, 8 GB, GNSS PCB 6.4, original Raspberry Pi PoE HAT | December 1 Raspberry Pi OS Lite 64-bit Trixie on a 128 GB SanDisk High Endurance card. The operator reported successful write verification. The December 1 record leaves Imager version and full-image digest empty. The plan calls for a published digest when a separately downloaded image is used. [Media record](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-commissioning-20261201-v1/media-record.json) · [Post-reboot entry](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/master-entry.out) |
+| [j2-svntp1 (.51)](../../homelab-server-configs/inventory/prod/hosts/j2-svntp1.yaml) | Pi 4B rev 1.4, 4 GB, GNSS PCB 5.9, original Raspberry Pi PoE HAT (2018 marking) | October 6 Raspberry Pi OS Lite arm64 Trixie on a 128 GB SanDisk Max Endurance card. Image integrity was verified and the operator confirmed the spare-card swap. [First boot](HISTORY.md#october-8-media-recovery-readiness-and-first-boot) · [Post-reboot entry](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-observation-20261109-v1-run/entry.json) |
+
+Both native entries agree with their host inventories on the Pi revision and partitions: VFAT on mmcblk0p1 for /boot/firmware and ext4 on mmcblk0p2 for root. Card brands and installed HAT models come from commissioning and operator identification. Aaron confirmed neither original PoE HAT carries a revision identifier. Both are PoE devices on PoE+ switch ports. Inventory is complete by model and port capability. Aaron reported a 1.8–5.9 W range in the console; the API exposed port draw but no per-port allocation field. [Fleet inventory evidence](../../homelab-server-configs/inventory/README.md)
+
+### Phase 3A tuning disposition by host
+
+Aaron’s [November 26 decision](docs/ntp-architecture-deployment-plan-v1.0.md#phase-3a-evaluate-and-accept-measured-optimizations) retained the serving peer’s tuning. No optional experiment was adopted. Phase 8 therefore has no tuning change that needs a before/after comparison, rollback trial or additional reboot. The retained baseline has the following host-specific evidence.
+
+| Phase 3A decision | Replacement j2-svntp (.50) | Serving peer j2-svntp1 (.51) |
+| --- | --- | --- |
+| OPT-001, OPT-002 and OPT-005 — timing service, pairing, antenna and receiver | The [host profile](configs/j2-svntp-fleet-policy.json) binds the service and [NTP template](templates/ntp-fleet.conf) to the replacement. Commissioning paired its devices. The antenna is on DC BLOCK. Reboot readback verified device identity, service startup, configuration hashes and PPS selection. | The [peer configuration](configs/j2-svntp1-ntp.conf) uses SHM 0 for NMEA and 2 for preferred PPS. The peer powers the antenna on DC PASS. Reboot verified hardware, daemon/SHM state and saved-frequency reuse. Neither host required a receiver-write or calibration experiment. |
+| OPT-004 and OPT-007 — acquisition, polling and authenticated upstreams | The fleet template retains NMEA, preferred PPS and the three named NTS servers. V5 observed three NTS upstreams. After reboot, both clients received stratum-1 replies and the precision samples selected PPS. | The peer configuration names the same three NTS servers. Reboot and the November observation supplied host-specific timing and client results. Provider diversity remains limited. |
+| Optional parts of OPT-001 through OPT-007 | CPU/governor, serial/IRQ, polling, receiver and system tuning experiments remain deferred or rejected under the November decision. No replacement-specific tuning gain was measured. | The accepted baseline remains the comparison point for any future experiment. Its precision figures belong to this host. |
+
+**Recovery and persistence evidence.** On .50 the [V5 recovery record](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v5/outcome.md) covers service and SHM restoration. The [December 3 reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md) verified all 168 installed files and independent dual-stack service. Its 48-hour production observation remains open. On .51 the [October reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/production-boot-20261015-v2/outcome.md) and [November observation](/home/aaron/code/.local-evidence/homelab-ntp/current/obs09-master-deployment-20261124-v1-run/acceptance.md) cover persistence and sustained service. The [peer watchdog recovery disposition](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-timing-disposition-20261030-v1/acceptance.md) preserves the exception for independent reset timing and hardware attribution.
+
+### Replacement RTC evidence
+
+The December 1 [network admission](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-20261201-v1/run/network.stdout)
+records LocalRTC=no and NTPSynchronized=yes. System and RTC times both display
+19:01:00 CST. CST is the display timezone; the hardware clock policy is UTC.
+This establishes agreement at the reported one-second resolution. The output
+contains no timed before/after bracket or commissioning write receipt.
+
+The [foundation export](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-j1-foundation-continuation-20261201-v3/run/terminal-supplement.tar)
+contains the copied /var/lib/dpkg/status as dpkg-status-before. Its 702 package
+stanzas include none for fake-hwclock. This establishes package absence at
+capture; locally retained unit, init, cron or udev hooks require separate evidence.
+The December 3 terminal journal query covered service errors. It cannot establish
+whether the kernel initialized system time from rtc0. Kernel header configuration
+and the existence of /dev/rtc0 alone do not establish that event.
+
+On December 6 at 15:36 CST, the [native read-only check](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-replacement-rtc-read-20261206-v1/native.json)
+matched the December 3 boot ID at both boundaries. The kernel reported that
+rtc0 initialized system time at 14:30:56 UTC on December 3; hctosys was 1.
+The UTC RTC reported epoch 1796593017 between system reads at
+1796593017.151437 and 1796593017.153229. The integer-second RTC reading
+agreed within the two-second tolerance while NTP reported stratum 1, PPS and
+leap 00. The package, named units, saved-time file, executable and inspected
+cron, init, systemd and udev hooks showed no fake-hwclock installation.
+A commissioning write receipt and power-loss retention remain open.
+
+### Fresh-install RTC audit
+
+Foundation verifies the RTC driver and device after boot. At the time of the replacement build, the [clockmaker lifecycle](scripts/clockmaker.py) did not invoke an RTC write or require its receipt. The [commissioning runner](scripts/run-rtc-commissioning.py) separately binds a prior inspection, host, boot and utility inputs. Its [worker](scripts/rtc-commissioning.py) checks UTC policy, synchronization and PPS before writing the RTC, brackets readback with system timestamps, enforces two-second agreement and saves the command results. UTC policy is a prerequisite. The worker does not configure it or remove fake-hwclock.
+
+The [boot verifier](scripts/production-boot.py) checks fake-clock package, units and paths, UTC readback and the new boot’s kernel initialization record. The peer has both a [write receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/rtc-set-readback-20261015-v3/outcome.md) and a [boot receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/production-boot-20261015-v2/outcome.md). The replacement has the read-only evidence above. Its successful clockmaker run alone could not produce a write receipt.
+
+The corrected [fresh-host commissioning sequence](docs/FLEET-QUALIFICATION.md#rtc-write-and-reboot-receipt-for-fresh-hosts) uses the shared write/readback and boot checks through clockmaker. An accepted postboot receipt binds the preboot receipt digest, host and service profile. Local CLI regression followed a commissioning receipt into postboot and rejected the same boot and a changed digest. Offline replay also passed the shared checks on the peer’s October write/readback and kernel records. Native qualification on a fresh host remains open.
+
 ## December 3, 2026 — Replacement-host core reboot persistence passed
 
 The [attended reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md) records synchronized dual-stack service return, three precision samples, independent client acceptance and verified evidence export.

@@ -56,7 +56,10 @@ def sync(path):
 
 def destination(root, name, scope="ntpviz"):
     root = Path(root).absolute()
-    if scope == 'maintenance':
+    if scope == "munin-contact":
+        if name not in {"/usr/local/libexec/munin-ntp-contact-gate.py", "/var/lib/munin-ntp-contact-control/enabled.json"}:
+            raise ValueError("destination outside contact repair scope")
+    elif scope == 'maintenance':
         if name not in MAINTENANCE_MODES:
             raise ValueError('destination outside NTP maintenance scope')
     elif scope != 'ntpviz':
@@ -217,7 +220,7 @@ def main():
     parser.add_argument('--source', type=Path)
     parser.add_argument('--expected')
     parser.add_argument('--mode', type=lambda s: int(s, 8), default=0o644)
-    parser.add_argument('--scope', choices=['ntpviz', 'maintenance'], default='ntpviz')
+    parser.add_argument('--scope', choices=['ntpviz', 'maintenance', 'munin-contact'], default='ntpviz')
     parser.add_argument('--source-sha256')
     args = parser.parse_args()
     if args.root == Path('/') and os.geteuid() != 0:
@@ -228,7 +231,7 @@ def main():
         if not all((args.target, args.source, args.expected)):
             parser.error('publish requires target/source/expected')
         raw = args.source.read_bytes()
-        if (args.scope == 'maintenance' or args.source_sha256) and digest(raw) != args.source_sha256:
+        if (args.scope in ('maintenance', 'munin-contact') or args.source_sha256) and digest(raw) != args.source_sha256:
             parser.error('candidate SHA-256 mismatch')
         print(json.dumps(publish(args.root, args.target, raw, args.expected, args.record, args.mode, args.scope)))
 

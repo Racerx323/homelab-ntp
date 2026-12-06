@@ -27,7 +27,8 @@ BASE_HELPERS = {'clockmaker.py', 'pinup.py', 'timeservice.py'}
 LEGACY_FLEET_HELPERS = BASE_HELPERS | {'clockmaker-service.py', 'gpsd-pairing.py',
                                        'pps-startup.py', 'measure-time-service.py', 'check-time-client.py'}
 PRE_SHM_FLEET_HELPERS = LEGACY_FLEET_HELPERS | {'observe-clockmaker-pair.py'}
-FLEET_HELPERS = PRE_SHM_FLEET_HELPERS | {'shm-access.py', 'shm-access.c'}
+SHM_FLEET_HELPERS = PRE_SHM_FLEET_HELPERS | {'shm-access.py', 'shm-access.c'}
+FLEET_HELPERS = SHM_FLEET_HELPERS | {'rtc-commissioning.py', 'run-production-inspection.py'}
 STARTUP_UPDATE_HELPERS = ('timeservice.py', 'pps-startup.py', 'shm-access.py', 'shm-access.c')
 SHM_PAYLOADS = {'usr/local/libexec/' + name for name in ('shm-access.py', 'shm-access.c', 'shm-access-native')}
 
@@ -108,7 +109,7 @@ def validate_profile(profile, native=True):
                 or (native and directory not in set(sys.path) | {sysconfig.get_path('purelib'), sysconfig.get_path('platlib')})
                 or '..' in PurePosixPath(directory).parts):
             raise ValueError('observed Python interpreter/version and local module directory required')
-    if set(profile['helpers']) not in (BASE_HELPERS, LEGACY_FLEET_HELPERS, PRE_SHM_FLEET_HELPERS, FLEET_HELPERS):
+    if set(profile['helpers']) not in (BASE_HELPERS, LEGACY_FLEET_HELPERS, PRE_SHM_FLEET_HELPERS, SHM_FLEET_HELPERS, FLEET_HELPERS):
         raise ValueError('reviewed maintained helper hashes required')
     if not profile['packages']:
         raise ValueError('reviewed build prerequisite versions required')
@@ -820,7 +821,7 @@ def refresh_cli(path, expected, output, include_startup=False):
 
 def parse_arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    modes = ('refresh-cli', 'prepare', 'preflight', 'build', 'update', 'configure', 'inspect', 'install', 'rollback', 'apply-configuration', 'activate', 'prove-recovery', 'recover-service', 'restore-service', 'expire-service', 'check-client', 'accept-service', 'observe-pairing', 'sample-service', 'observe-stability')
+    modes = ('refresh-cli', 'prepare', 'preflight', 'build', 'update', 'configure', 'inspect', 'install', 'rollback', 'apply-configuration', 'activate', 'prove-recovery', 'recover-service', 'restore-service', 'expire-service', 'check-client', 'accept-service', 'observe-pairing', 'sample-service', 'observe-stability', 'commission-rtc', 'verify-postboot-rtc')
     aliases = {prefix + alias: mode for mode in modes for prefix in ('-', '--')
                for alias in ((mode, 'config') if mode == 'configure' else (mode,))}
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -838,6 +839,8 @@ def parse_arguments(argv=None):
     parser.add_argument('--state', type=Path)
     parser.add_argument('--state-sha256')
     parser.add_argument('--journal', type=Path)
+    parser.add_argument('--rtc-receipt', type=Path)
+    parser.add_argument('--rtc-receipt-sha256')
     parser.add_argument('--client-result', type=Path)
     parser.add_argument('--client-result-sha256')
     parser.add_argument('--previous', type=Path, help='accepted previous release.json for an update')
@@ -845,6 +848,11 @@ def parse_arguments(argv=None):
     parser.add_argument('--include-startup', action='store_true',
                         help='refresh-cli: stage supervisor/PPS/SHM helpers and compile the native SHM helper')
     args = parser.parse_args(argv)
+    if args.mode == 'verify-postboot-rtc':
+        if not args.rtc_receipt or not args.rtc_receipt_sha256:
+            parser.error('verify-postboot-rtc requires the commissioning receipt and its SHA-256')
+    elif args.rtc_receipt or args.rtc_receipt_sha256:
+        parser.error('RTC receipt applies only to verify-postboot-rtc')
     if args.include_startup and args.mode != 'refresh-cli':
         parser.error('--include-startup applies only to refresh-cli')
     if args.mode == 'accept-service':
@@ -854,12 +862,12 @@ def parse_arguments(argv=None):
         parser.error('client result applies only to accept-service')
     if (args.previous is None) != (args.previous_sha256 is None):
         parser.error('--previous and --previous-sha256 must be supplied together')
-    if args.mode in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability') and args.output is None:
-        parser.error('--output required for refresh-cli/prepare/build/update/configure/observe-pairing/sample-service/observe-stability')
+    if args.mode in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability', 'commission-rtc', 'verify-postboot-rtc') and args.output is None:
+        parser.error('--output required for ' + args.mode)
     if args.mode in ('install', 'apply-configuration', 'activate', 'prove-recovery') and None in (args.state, args.state_sha256, args.journal):
         parser.error('--state, --state-sha256 and --journal required for install/apply-configuration/activate/prove-recovery')
-    if args.mode not in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability') and args.output is not None:
-        parser.error('--output applies only to refresh-cli/prepare/build/update/configure/observe-pairing/sample-service/observe-stability')
+    if args.mode not in ('refresh-cli', 'prepare', 'build', 'update', 'configure', 'observe-pairing', 'sample-service', 'observe-stability', 'commission-rtc', 'verify-postboot-rtc') and args.output is not None:
+        parser.error('--output does not apply to ' + args.mode)
     if args.mode not in ('install', 'apply-configuration', 'activate', 'prove-recovery') and any(value is not None for value in (args.state, args.state_sha256, args.journal)):
         parser.error('--state/--state-sha256/--journal apply only to install/apply-configuration/activate/prove-recovery')
     if args.mode not in ('inspect', 'install') and not (args.mode == 'preflight' and args.phase == 'install') and args.previous is not None:
@@ -881,6 +889,9 @@ def main(argv=None):
             result = refresh_cli(args.input, args.sha256, args.output, include_startup=args.include_startup)
         elif args.mode == 'observe-stability':
             result = service_module().observe_stability(args.input, args.sha256, args.output)
+        elif args.mode in ('commission-rtc', 'verify-postboot-rtc'):
+            result = service_module().commissioning_rtc(args.input, args.sha256, args.output,
+                                                       args.rtc_receipt, args.rtc_receipt_sha256)
         elif args.mode == 'sample-service':
             result = service_module().sample_service(args.input, args.sha256, args.output)
         elif args.mode == 'observe-pairing':

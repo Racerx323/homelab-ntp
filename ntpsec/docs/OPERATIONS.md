@@ -153,6 +153,10 @@ battery-backed power-loss retention; OBS-10/Phase 8 retains that obligation.
 [Historical RTC work](OPERATIONS-HISTORY.md#rtc-commissioning-and-fake-clock-handling)
 explains prior decisions but does not authorize device probing or clock writes.
 
+## Kuma maintenance during primary recovery
+
+Before shutting down the primary, verify the host and NTP monitor IDs, endpoints and current states. Record which monitors were active, pause those two and read back both states. Keep peer monitoring active. Aaron reviews the replacement’s maintenance at production acceptance; the [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger) identifies the monitors and checkpoint. On release or cancellation, restore only the states changed by the operation and verify fresh host and NTP heartbeats. See the [Kuma owner procedure](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md).
+
 ## Recovery, records and validation
 
 Record boot/network recovery, NTP availability, convergence, stability and reset

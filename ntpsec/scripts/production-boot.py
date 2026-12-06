@@ -29,13 +29,7 @@ class Boot(base.Transition):
         log=[];record={'boot_id':self.boot(),'commands':log,'accepted':False}
         try:
             packages=rtc.inventory(log);rtc.verify_utility(packages,log)
-            if rtc.installed(packages,'fake-hwclock'):raise ValueError('fake-hwclock installed')
-            for name in ('fake-hwclock.service','fake-hwclock-save.service','fake-hwclock-save.timer'):
-                row=self.unit(name)
-                if row['LoadState']!='not-found' or row['ActiveState']!='inactive':
-                    raise ValueError('fake-clock unit present: '+name)
-            for path in ('/etc/adjtime','/usr/sbin/fake-hwclock','/etc/init.d/fake-hwclock','/etc/cron.hourly/fake-hwclock'):
-                if os.path.lexists(path):raise ValueError('unexpected clock file: '+path)
+            rtc.require_fake_clock_absent(packages, self.unit)
             rtc.rtc_identity()
             clock=rtc.command(['/usr/bin/timedatectl','show'],log)
             if 'LocalRTC=no\n' not in clock:raise ValueError('UTC RTC policy required')
@@ -47,14 +41,8 @@ class Boot(base.Transition):
                     '--boot='+self.boot().replace('-',''),'_TRANSPORT=kernel','--grep=rtc-rv3028','--lines=30'])
                 rows=[json.loads(line) for line in raw.splitlines() if line.strip()]
                 record['kernel_records']=rows
-                epochs=[]
-                for row in rows:
-                    match=re.fullmatch(r'rtc-rv3028 1-0052: setting system clock to .+ UTC \(([0-9]+)\)',row.get('MESSAGE',''))
-                    if match and row.get('_BOOT_ID')==self.boot().replace('-',''):epochs.append(int(match[1]))
                 before=self.state()['before']['rtc']['readback']['before_epoch']
-                if len(epochs)!=1 or not before-2<=epochs[0]<=record['readback']['after_epoch']+2:
-                    raise ValueError('new-boot RTC clock initialization proof missing or outside reboot bracket')
-                record['boot_clock_epoch']=epochs[0]
+                record['boot_clock_epoch']=rtc.initialization_epoch(rows, self.boot(), before, record['readback']['after_epoch'])
             record['accepted']=True
             return record
         except BaseException as error:

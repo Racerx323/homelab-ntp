@@ -1,17 +1,6 @@
-# Phase 3A/3B proposal
+# Historical record of tuning and dashboard qualification
 
-Prepared November 26; permanent-service proposal added November 27, 2026.
-**Permanent dashboard accepted November 30 with retained limitations.**
-The dated proposals and trial boundaries below are historical;
-[readiness](PRODUCTION-READINESS.md) owns current Phase 4 work. Aaron
-accepted J2 Phase 3 with D6/D7. This proposal preserves that acceptance,
-OBS-02/D1–D5 and all other limitations. OBS-05 recurrence was accepted and closed
-on November 27; ordinary maintenance continues independently.
-
-The architecture plan owns requirements; this document retains the dated proposal and acceptance basis.
-The [permanent runbook](../ntpviz/PERMANENT.md) owns current operating policy. [Readiness](PRODUCTION-READINESS.md#phase-3a3b-work-ledger) owns task status
-and decisions; HISTORY owns milestones; OPERATIONS owns reusable procedures.
-No parallel change ledger is introduced.
+November 26–30, 2026. The [governing plan](ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-acceptance-criteria) owns the approved criteria. The [dashboard runbook](../ntpviz/PERMANENT.md#approved-operating-policies) owns recurring procedures. This file preserves the measured basis, attempts and dispositions referenced by historical reviews.
 
 ## Recommended sequence
 
@@ -161,19 +150,7 @@ The approved policy is maintained in [permanent ntpviz operations](../ntpviz/PER
 
 ## Bounded qualification and acceptance
 
-| ID | Required evidence before closure |
-| --- | --- |
-| AB-AC-01 | Aaron selects retain-baseline/defer-tuning dispositions; fleet input comparison lists reusable versus host-specific values and unresolved differences |
-| AB-AC-02 | Selected host/name, OS/architecture, dependency identities, current services, free bytes/inodes and allowed collection/ingress paths verified; existing workloads protected |
-| AB-AC-03 | Actual-host rendering measurements support explicit storage allowance, job bounds and refresh/staleness thresholds; dependencies match the pinned application |
-| AB-AC-04 | Scoped collection cannot write NTP configuration or escape allowed paths; complete input/report publication, overlap control and last-good restoration qualified |
-| AB-AC-05 | Private dual-stack browser access, correct plots/labels/history, scheduled refresh and stale/failure visibility accepted; no raw logs/credentials exposed |
-| AB-AC-06 | Deployment/recovery records, owned-key retirement, timer withdrawal and prior-page restoration demonstrated; reusable operations updated before releasing Phase 4 |
-
-The original bounded trial supplied partial evidence for AB-AC-02–06. P1–P6
-specify the remaining permanent-service work; no criterion is closed merely by
-writing this proposal. Recovery remains scoped to the new application and its
-owning integrations, never the accepted NTP stack or source retention.
+The six approved AB-AC criteria are in the [governing plan](ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-acceptance-criteria).
 
 ## Decisions and preparation result
 

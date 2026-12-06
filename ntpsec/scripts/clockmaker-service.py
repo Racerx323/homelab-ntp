@@ -585,6 +585,78 @@ def sample_service(path, checksum, output):
         save(output / 'result.json', result)
 
 
+def installed_rtc_worker(release):
+    modules = []
+    for name in ('rtc-commissioning.py', 'run-production-inspection.py'):
+        key = 'usr/local/libexec/' + name
+        path = Path('/') / key
+        if key not in release['files'] or c.digest(c.regular_bytes(path)) != release['files'][key]['sha256']:
+            raise ValueError('required installed RTC helper missing or changed: ' + key)
+        modules.append(load(path))
+    rtc, helper = modules
+    rtc.helper = helper
+    return rtc
+
+
+def commissioning_rtc(path, checksum, output, receipt, receipt_sha):
+    """Explicit one-shot commissioning write, or read-only verification after reboot."""
+    # Use the normal committed-service checks before accessing the RTC.
+    sample = sample_service(path, checksum, output)
+    spec, release, _, _ = inputs(path, checksum)
+    boot = sample['boot_id']
+    result = {'hostname': spec['hostname'], 'boot_id': boot, 'service_profile_sha256': checksum,
+              'action': 'set-readback' if receipt is None else 'postboot',
+              'accepted': False, 'mutation_started': False, 'commands': []}
+    destination = output / 'rtc.json'
+    def persist():
+        save(destination, result)
+    persist()
+    try:
+        rtc = installed_rtc_worker(release)
+        log = result['commands']
+        packages = rtc.inventory(log)
+        rtc.verify_utility(packages, log)
+        def fake_clock_unit(name):
+            raw = command(['/usr/bin/systemctl', 'show', name, '--no-pager',
+                           '--property=LoadState,ActiveState'], output, allowed=(0, 4))
+            return dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
+        rtc.require_fake_clock_absent(packages, fake_clock_unit)
+        rtc.rtc_identity(expected_dev=None)
+        if receipt is None:
+            rtc.synchronized_write(result, log, persist)
+        else:
+            protected(receipt)
+            prior = c.bound_json(receipt, receipt_sha)
+            if (prior.get('accepted') is not True or prior.get('action') != 'set-readback'
+                    or prior.get('mutation_started') is not True or prior.get('hostname') != spec['hostname']
+                    or prior.get('service_profile_sha256') != checksum or prior['boot_id'] == boot):
+                raise ValueError('accepted same-host commissioning write from a previous boot required')
+            uuid.UUID(prior['boot_id'])
+            rtc.check_readback(prior['rtc_after'])
+            result['commissioning_receipt_sha256'] = receipt_sha
+            clock = rtc.command(['/usr/bin/timedatectl', 'show'], log)
+            if 'LocalRTC=no\n' not in clock or 'NTPSynchronized=yes\n' not in clock:
+                raise ValueError('UTC synchronized system required')
+            result['rtc_after'] = rtc.read_rtc(log)
+            rtc.check_readback(result['rtc_after'])
+            raw = command(['/usr/bin/journalctl', '--quiet', '--no-pager', '--output=json',
+                           '--boot=' + boot.replace('-', ''), '_TRANSPORT=kernel',
+                           '--grep=rtc-rv3028', '--lines=30'], output)
+            rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            result['boot_clock_epoch'] = rtc.initialization_epoch(
+                rows, boot, prior['rtc_after']['before_epoch'], result['rtc_after']['after_epoch'])
+        if (Path('/proc/sys/kernel/random/boot_id').read_text().strip() != boot
+                or unit(UNIT, output)['InvocationID'] != sample['sample']['service']['InvocationID']):
+            raise ValueError('boot or time service changed during RTC check')
+        result['accepted'] = True
+        return result
+    except BaseException as error:
+        result['error'] = str(error)
+        raise
+    finally:
+        persist()
+
+
 def observe_stability(path, checksum, output):
     """Thirty-minute current-service observation; external acceptance is separate."""
     if os.geteuid() != 0:

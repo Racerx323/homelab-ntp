@@ -4,6 +4,7 @@ import argparse
 import base64
 import concurrent.futures
 import hashlib
+from html.parser import HTMLParser
 import json
 import math
 import os
@@ -99,7 +100,13 @@ def check(bundle, expected):
         require(len(raw) == record['bytes'] and digest(raw) == record['sha256'], 'sealed input drift: '+name)
     spec = json.loads((bundle/'spec.json').read_text())
     require(spec['duration_seconds'] == DURATION and spec['cadence_seconds'] == CADENCE, 'closed schedule')
-    require(spec['node']['hostname'] == 'j2-svntp1' and spec['master']['hostname'] == 'J1-SVMF', 'closed targets')
+    hosts = {'j2-svntp': ['10.1.0.50', 'fd36:5aa8:6971:1::50'],
+             'j2-svntp1': ['10.1.0.51', 'fd36:5aa8:6971:1::51']}
+    host = spec['node']['hostname']
+    require(host in hosts and spec['master']['hostname'] == 'J1-SVMF', 'closed targets')
+    if spec.get('purpose') in ('controller-readiness', 'master-selection'):
+        spec['node'].setdefault('endpoints', hosts[host])
+    require(spec['node'].get('endpoints') == hosts[host], 'wrong node endpoints')
     return spec
 
 
@@ -196,7 +203,7 @@ def remote(role, rich, spec, sources, since):
                       '--property=ActiveState,LastTriggerUSec,NextElapseUSecRealtime,NextElapseUSecMonotonic']),
                     'file': read('/var/lib/ntpsec/leap-seconds.list')})
         else:
-            ms = dict(spec['master_fields'])
+            ms = dict(spec['master_fields'], target_host=spec['node']['hostname'])
             collection = o.master(ms, time.time())
             collection['local_log_cycles_advisory_only'] = True
             collection['canonical_time_evidence'] = 'cron_epochs and RRD epochs; local log timestamps cannot disambiguate DST'
@@ -341,6 +348,31 @@ def boundary_windows(bundle, spec, output, label):
     require(native.get("matched") is True, "Windows discovery records do not match")
 
 
+class MuninPageTitle(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_head = False
+        self.in_title = False
+        self.titles = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'head':
+            self.in_head = True
+        elif tag == 'title' and self.in_head:
+            self.in_title = True
+            self.titles.append('')
+
+    def handle_endtag(self, tag):
+        if tag == 'head':
+            self.in_head = False
+        if tag in ('head', 'title'):
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.titles[-1] += data
+
+
 def boundary_commands(bundle, spec, output, label):
     deadline = time.monotonic()+60
     for i, item in enumerate(spec['boundary_commands']):
@@ -359,7 +391,12 @@ def boundary_commands(bundle, spec, output, label):
             if item['kind'] == 'png':
                 require(body.startswith(b'\x89PNG\r\n\x1a\n') and b'image/png' in trailer, 'PNG signature/type')
             else:
-                require(b'text/html' in trailer and b'j2-svntp1' in body.lower(), 'host HTML/type')
+                host = spec['node']['hostname']
+                parser = MuninPageTitle()
+                parser.feed(body.decode('utf-8'))
+                parser.close()
+                require(b'text/html' in trailer and [title.strip() for title in parser.titles]
+                        == [f'{host} (Munin :: {host} :: {host})'], 'host HTML/type')
 
 
 def rrd_membership(data):
@@ -459,11 +496,11 @@ def summarize(rows):
     return {'streams': summary, 'acceptance': 'requires review of health, boundaries, gaps and all gates'}
 
 
-def readiness_payload(bundle, role, hostname):
+def readiness_payload(bundle, role, hostname, endpoints=None):
     return ('import types\n' +
             'h=types.ModuleType("helper");h.__file__="/sealed/helper.py";exec('+repr((bundle/'helper.py').read_text())+',h.__dict__)\n' +
             'r=types.ModuleType("readiness");r.__file__="/sealed/controller-readiness.py";exec('+repr((bundle/'controller-readiness.py').read_text())+',r.__dict__)\n' +
-            'r.collect('+repr(role)+','+repr(hostname)+',h)\n')
+            'r.collect('+repr(role)+','+repr(hostname)+',h,'+repr(endpoints)+')\n')
 
 
 def execute(bundle, output, expected, phase, grant):
@@ -486,7 +523,7 @@ def execute(bundle, output, expected, phase, grant):
         write_new(output/'execution.json', {'manifest_sha256': expected, 'epoch': time.time(), 'phase': phase})
         results = {}
         for role in ('master', 'node'):
-            program = readiness_payload(bundle, role, spec[role]['hostname'])
+            program = readiness_payload(bundle, role, spec[role]['hostname'], spec['node']['endpoints'])
             result = stream_record(bundle, output, 'readiness-'+role, target_argv(bundle, spec, role),
                                    program.encode(), 140, 1048576)
             data = parse_remote(result['stdout']) if result['returncode'] == 0 and not result.get('error') else {}

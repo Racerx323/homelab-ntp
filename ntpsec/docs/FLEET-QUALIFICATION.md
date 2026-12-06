@@ -105,9 +105,7 @@ protocol tail and the supervisor decision before restoration removes runtime
 state. Tail reads are not atomic multi-file snapshots; measurement errors are
 retained separately and must not prevent bootstrap restoration.
 
-The source implementation is locally qualified, not deployed or natively
-accepted. The [whole-procedure reassessment](PHASE4-PROPOSAL.md#whole-commissioning-reassessment--december-2)
-records remaining host observations. Historical trial policies remain unchanged;
+The [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger) records native results and the remaining fresh-install repeatability obligation. Historical trial policies remain unchanged;
 new fleet inputs require the current helper in the installed release. No private
 archive or historical receipt is an installer input.
 
@@ -164,8 +162,7 @@ It does not establish GPS acquisition, native NTPsec promotion or target capacit
 
 The accepted peer first acquired PPS, promoted final sources without restarting
 ntpd, then had learned drift observed before its later ordinary all-source
-transition. The [dated reassessment](PHASE4-PROPOSAL.md#what-the-accepted-peer-actually-established)
-retains the evidence and limits. This sequence explains the missing first-start
+transition. The [host evidence comparison](../HISTORY.md#phase-3a-tuning-disposition-by-host) records recovery and postboot results. This sequence explains the missing first-start
 contract; it is not authority to run the old PPS-first bundle on a new host.
 
 For a new host, distinguish absent, present and unusable learned-frequency state.
@@ -390,6 +387,36 @@ minutes remaining before expiry for bounded commit/recovery. Native
 acceptance rechecks health before enabling startup. These are repository-qualified
 controls; actual systemd expiry, external client behavior and reboot persistence
 still need the later authorized native trial. The selected Phase 4 replacement and its execution authority are recorded in readiness.
+
+### RTC write and reboot receipt for fresh hosts
+
+After commit and stability, run the RTC write once in its approved scope. Use
+the admitted service profile and digest and a fresh output directory under a
+protected root-owned parent. The fresh build installs the RTC worker and its
+bounded command helper. Before authorizing the write, compare the host's
+hwclock package and binary with the worker's reviewed pins and verify the
+RV3028 driver, UTC policy and absence of fake-hwclock. A mismatch needs owner
+review. Package installation and clock-policy changes have separate scope.
+
+```sh
+clockmaker.py commission-rtc --input "$service" --sha256 "$service_sha" --output "$pre"
+sha256sum "$pre/rtc.json"
+```
+
+Review and retain the accepted write receipt and its digest before the attended
+reboot. Preserve a partial receipt for investigation if the write started.
+After the planned boot transition and PPS convergence, supply the reviewed
+digest and the same service profile. Use a new protected output directory.
+
+```sh
+clockmaker.py verify-postboot-rtc --input "$service" --sha256 "$service_sha" \
+  --rtc-receipt "$pre/rtc.json" --rtc-receipt-sha256 "$receipt_sha" --output "$post"
+```
+
+Fresh-host reboot acceptance requires the accepted postboot rtc.json alongside
+the normal precision and independent client results. It identifies the original
+write by digest and records the new boot's kernel initialization epoch. Ordinary
+service sampling remains read-only. Battery retention requires a power-loss test.
 
 ## Committed-service and post-reboot measurements
 

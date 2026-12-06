@@ -86,10 +86,13 @@ def service_state(log):
                     '--property=ActiveState,SubState,MainPID,NRestarts,InvocationID'], log)
 
 
-def rtc_identity():
+def rtc_identity(*, expected_dev=(251, 0)):
     node = Path('/sys/class/rtc/rtc0')
     info = Path('/dev/rtc0').lstat()
-    if (not stat.S_ISCHR(info.st_mode) or (os.major(info.st_rdev), os.minor(info.st_rdev)) != (251, 0)
+    device = (os.major(info.st_rdev), os.minor(info.st_rdev))
+    if expected_dev is None:
+        expected_dev = tuple(int(part) for part in (node/'dev').read_text().strip().split(':'))
+    if (not stat.S_ISCHR(info.st_mode) or device != expected_dev
             or (node/'name').read_text().strip() != 'rtc-rv3028 1-0052'
             or str(node.resolve()) != '/sys/devices/platform/soc/fe804000.i2c/i2c-1/1-0052/rtc/rtc0'
             or str((node/'device/driver').resolve()) != '/sys/bus/i2c/drivers/rtc-rv3028'
@@ -120,6 +123,39 @@ def check_readback(readback):
     if (not 0 <= readback['after_epoch']-readback['before_epoch'] <= 10
             or not readback['before_epoch']-2 <= readback['rtc_epoch'] <= readback['after_epoch']+2):
         raise ValueError('RTC readback outside two-second tolerance')
+
+
+def require_fake_clock_absent(packages, unit):
+    if installed(packages,'fake-hwclock'):raise ValueError('fake-hwclock installed')
+    for name in ('fake-hwclock.service','fake-hwclock-save.service','fake-hwclock-save.timer'):
+        row=unit(name)
+        if row['LoadState']!='not-found' or row['ActiveState']!='inactive':
+            raise ValueError('fake-clock unit present: '+name)
+    for path in ('/etc/adjtime','/usr/sbin/fake-hwclock','/etc/init.d/fake-hwclock','/etc/cron.hourly/fake-hwclock'):
+        if os.path.lexists(path):raise ValueError('unexpected clock file: '+path)
+
+
+def initialization_epoch(rows, boot, before, after):
+    epochs = []
+    for row in rows:
+        match = re.fullmatch(r'rtc-rv3028 1-0052: setting system clock to .+ UTC \(([0-9]+)\)', row.get('MESSAGE', ''))
+        if match and row.get('_BOOT_ID') == boot.replace('-', ''):
+            epochs.append(int(match[1]))
+    if len(epochs) != 1 or not before - 2 <= epochs[0] <= after + 2:
+        raise ValueError('new-boot RTC clock initialization proof missing or outside reboot bracket')
+    return epochs[0]
+
+
+def synchronized_write(state, log, save):
+    clock = command(['/usr/bin/timedatectl', 'show'], log)
+    if 'LocalRTC=no\n' not in clock or 'NTPSynchronized=yes\n' not in clock:
+        raise ValueError('UTC synchronized system required')
+    state['rtc_before'] = read_rtc(log)
+    timing_ready(command(['/usr/local/bin/ntpq', '-c', 'rv 0'], log, 10))
+    state['mutation_started'] = True; save()
+    command(['/usr/sbin/hwclock', '--systohc', '--utc', '--noadjfile', '--rtc=/dev/rtc0'], log, 10)
+    state['rtc_after'] = read_rtc(log); check_readback(state['rtc_after'])
+    timing_ready(command(['/usr/local/bin/ntpq', '-c', 'rv 0'], log, 10))
 
 
 def reject_dpkg_hooks():
@@ -192,15 +228,7 @@ def run(spec, package_b64):
             state['diversions_after'] = command(['/usr/bin/dpkg-divert', '--list'], log)
         else:
             verify_utility(before, log); rtc_identity()
-            clock = command(['/usr/bin/timedatectl', 'show'], log)
-            if 'LocalRTC=no\n' not in clock or 'NTPSynchronized=yes\n' not in clock:
-                raise ValueError('UTC synchronized system required')
-            state['rtc_before'] = read_rtc(log)
-            timing_ready(command(['/usr/local/bin/ntpq', '-c', 'rv 0'], log, 10))
-            state['mutation_started'] = True; save()
-            command(['/usr/sbin/hwclock', '--systohc', '--utc', '--noadjfile', '--rtc=/dev/rtc0'], log, 10)
-            state['rtc_after'] = read_rtc(log); check_readback(state['rtc_after'])
-            timing_ready(command(['/usr/local/bin/ntpq', '-c', 'rv 0'], log, 10))
+            synchronized_write(state, log, save)
         if service_state(log) != service or Path('/proc/sys/kernel/random/boot_id').read_text().strip() != boot:
             raise ValueError('time service or boot identity changed')
         for path, record in protected.items():

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Local file-transaction tests; systemd/hardware seams are not native acceptance."""
 import copy
-from contextlib import nullcontext, redirect_stderr
+from contextlib import ExitStack, nullcontext, redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -567,6 +567,70 @@ class ServiceLifecycle(unittest.TestCase):
 
 
 class HealthAndCommands(unittest.TestCase):
+    def test_fresh_cli_carries_write_receipt_into_postboot(self):
+        rtc = s.load(ROOT / 'scripts/rtc-commissioning.py')
+        before = 'aaaaaaaa-0000-4000-8000-000000000001'
+        after = 'bbbbbbbb-0000-4000-8000-000000000002'
+        current = before
+        calls = []
+        native_read = Path.read_text
+
+        def read(path, *args, **kwargs):
+            if path == Path('/proc/sys/kernel/random/boot_id'):
+                return current
+            return native_read(path, *args, **kwargs)
+
+        def sample(path, checksum, output):
+            output.mkdir()
+            return {'boot_id': current, 'sample': {'service': {'InvocationID': current}}}
+
+        def hardware_command(argv, log, timeout=30):
+            calls.append(argv)
+            if argv[0].endswith('timedatectl'):
+                return 'LocalRTC=no\nNTPSynchronized=yes\n'
+            if argv[0].endswith('/ntpq'):
+                return 'leap=00, stratum=1, refid=PPS, offset=0, rootdisp=1'
+            return ''
+
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            root = Path(tmp)
+            def substitute(obj, name, **kwargs):
+                return stack.enter_context(patch.object(obj, name, **kwargs))
+            substitute(s.c, 'service_module', return_value=s)
+            substitute(s, 'sample_service', side_effect=sample)
+            substitute(s, 'inputs', return_value=({'hostname':'ntp'}, {}, {}, ()))
+            substitute(s, 'installed_rtc_worker', return_value=rtc)
+            substitute(s, 'protected')
+            substitute(s, 'save', side_effect=write)
+            substitute(s, 'unit', side_effect=lambda *args: {'InvocationID':current})
+            substitute(Path, 'read_text', new=read)
+            for name in ('inventory','verify_utility','rtc_identity','require_fake_clock_absent'):
+                substitute(rtc, name)
+            substitute(rtc, 'command', side_effect=hardware_command)
+            substitute(rtc, 'read_rtc', side_effect=lambda _: {
+                'before_epoch':100 if current == before else 110,
+                'rtc_epoch':100 if current == before else 110,
+                'after_epoch':100 if current == before else 110})
+            substitute(s, 'command', return_value=json.dumps({'_BOOT_ID': after.replace('-', ''),
+                       'MESSAGE':'rtc-rv3028 1-0052: setting system clock to test UTC (105)'}))
+            args = ['--input','service.json','--sha256','a'*64,'--output']
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                s.c.main(['commission-rtc', *args, str(root/'pre')])
+                receipt = root/'pre/rtc.json'
+                digest = s.c.digest(receipt.read_bytes())
+                bound = ['--rtc-receipt', str(receipt), '--rtc-receipt-sha256', digest]
+                with self.assertRaises(SystemExit):
+                    s.c.main(['verify-postboot-rtc', *args, str(root/'same'), *bound])
+                current = after
+                s.c.main(['verify-postboot-rtc', *args, str(root/'post'), *bound])
+                with self.assertRaises(SystemExit):
+                    s.c.main(['verify-postboot-rtc', *args, str(root/'bad'), *bound[:-1], '0'*64])
+            result = json.loads((root/'post/rtc.json').read_bytes())
+            self.assertTrue(result['accepted'])
+            self.assertEqual(result['commissioning_receipt_sha256'], digest)
+            self.assertEqual(result['boot_clock_epoch'], 105)
+            self.assertEqual(sum('--systohc' in argv for argv in calls), 1)
+
     def test_timing_rejects_false_selection_nonfinite_and_wrong_peers(self):
         health = {'peers': ['SHM(0)', 'SHM(2)', 'nts-a', 'nts-b', 'nts-c'], 'pps_peer': 'SHM(2)', 'offset_ms': 5, 'jitter_ms': 1}
         measurement = {'system': {'leap': 0, 'stratum': 1, 'offset': .1},

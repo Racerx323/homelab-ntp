@@ -69,7 +69,7 @@ destinations to the active local DNAT target.
 | Permanent ULA | `fd36:5aa8:6971:1::50/64` | `fd36:5aa8:6971:1::51/64` |
 | Platform | Raspberry Pi 4B, 8 GB | Raspberry Pi 4B, 4 GB |
 | GPS | Uputronics GPS/RTC expansion board | Uputronics GPS/RTC expansion board |
-| Power | HAT model pending per-node confirmation | Working Raspberry Pi PoE HAT (2018), retained |
+| Power | Raspberry Pi PoE HAT | Raspberry Pi PoE HAT (2018 marking) |
 | Pre-rebuild observed OS | Debian 11 | Debian 11 |
 | Target OS | Raspberry Pi OS Lite (64-bit), Trixie | Raspberry Pi OS Lite (64-bit), Trixie |
 | Pre-rebuild reported NTPsec | `1.2.1+82-g7abe7fba6` | `1.2.1+82-g7abe7fba6` |
@@ -82,8 +82,8 @@ not add Keepalived, VRRP, or another NTP HA layer.
 
 ### Existing hardware and replacement policy
 
-For the rebuilt node's Uputronics GPS/RTC board, the operator-supplied datasheet
-(document revision 2.2, December 2020) specifies time pulse on BCM GPIO18,
+For j2-svntp (.50, PCB rev 6.4), use the [ntp datasheet](Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf), revision 6.3.
+For j2-svntp1 (.51, PCB rev 5.9), the [ntp1 datasheet](Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf), revision 2.2, specifies time pulse on BCM GPIO18,
 physical header pin 12, and an RV-3028-C7 RTC at I2C address 0x52. Its serial
 example uses 115200 baud. These are vendor wiring inputs for preparation;
 target overlay availability, UART mapping, PPS edge and RTC operation still
@@ -95,8 +95,10 @@ Retain j2-svntp1's working Raspberry Pi PoE HAT through the OS rebuild. Aaron
 identified its 2018 marking and confirmed that it is in use and works. He
 reports that this model is no longer available and selected the Raspberry Pi
 PoE+ HAT as its replacement **upon failure**, not as a rebuild prerequisite.
-The prior PoE+ description is not accepted evidence for j1-svntp's HAT;
-confirm that node's model during its own baseline.
+On December 6, Aaron confirmed that both hosts use the original
+Raspberry Pi PoE HAT. Its [product brief](Raspberry-Pi-PoE_HAT-Product-Brief.pdf)
+rates it as an IEEE 802.3af Class 2 device. The [fleet inventory](../../../homelab-server-configs/inventory/README.md#ntp-fleet-records)
+records the separate switch-reported class for each port.
 
 Validate power, fan, thermal behavior and GPS/RTC stack compatibility for the
 actual installed HAT on Trixie. Existing Debian 11 operation does not establish
@@ -272,17 +274,14 @@ must have one canonical PTR that points to its service name.
 
 ### DNAT
 
-Maintain four DNAT rules:
+The confirmed IPv4 policy uses one source-scoped UDP/123 redirect and a
+paired same-LAN return-path rule. The November 30 handover selected
+`j2-svntp1` (.51). Manual handover updates the existing pair. Preserve
+one effective backend and verify both translation directions.
 
-| Family | Target | State |
-| --- | --- | --- |
-| IPv4 | `10.1.0.50` | Active |
-| IPv4 | `10.1.0.51` | Disabled standby |
-| IPv6 | `fd36:5aa8:6971:1::50` | Active |
-| IPv6 | `fd36:5aa8:6971:1::51` | Disabled standby |
-
-Do not enable both rules in one family. The project uses a manual DNAT
-failover runbook and does not add NTP HA.
+Phase 6 requires Default LAN-wide external UDP/123 redirection over both IPv4
+and IPv6. Both servers retain upstream access. The network owner maintains the
+[production scope and rollback baseline](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#default-lan-production-scope).
 
 ### Leapfile maintenance
 
@@ -410,8 +409,7 @@ Phase 3 baseline work.
 Generate plots on a separate always-on host and serve a private static dashboard,
 as selected by the operator. Aaron selected J1-SVMF and
 `ntpviz.local.theama.co`; the bounded V4 trial supplied native measurements and
-was cleaned up. Permanent policy and acceptance remain governed by the
-[Phase 3A/3B proposal](PHASE3AB-PROPOSAL.md) and current readiness. Review matching NTPsec Python modules and
+was cleaned up. See the [approved acceptance criteria](#phase-3a-and-3b-acceptance-criteria) and [permanent operating policies](../ntpviz/PERMANENT.md#approved-operating-policies). Review matching NTPsec Python modules and
 pinned gnuplot dependencies on the analysis host. Do not install the distro `ntpsec-ntpviz` package into the source-built stack:
 its `python3-ntp` dependency would mix releases. Do not copy ARM binaries/extensions
 to an analysis host of another architecture. Plotting must not create an unreviewed
@@ -626,13 +624,14 @@ handle a confirmed installation through the separate RTC commissioning procedure
   Debian 13, **not pure Debian 13**. Record Imager version, exact image
   release/build, architecture, and the write verification result. Verify a
   published image digest when a separately downloaded image is used.
-- Use spare SD cards for both nodes. Label and retain each working Debian 11
-  card unmodified for a physical media-swap rollback; record the old and new
+- Use spare SD cards for both nodes. Retain each working Debian 11
+  card unmodified until that host reaches production acceptance. Physical labels
+  are optional; record the old and new
   cards' capacities and identities before writing either new card.
 - Confirm console or hands-on access, maintenance window, acceptable client
   impact, and a named operator for power, media, and PoE recovery.
 - Identify exact GPS/RTC board revision, antenna and PPS wiring, installed PoE HAT
-  revision, physical stack order, and the network switch port for each node.
+  model (record its PCB revision when marked), physical stack order, and the network switch port for each node.
   Board revision controls the RTC chip, UART settings, and boot overlay choice.
   The Uputronics GPS HAT UART rate is fixed at **115200 baud**. For GPSD
   3.27.5, enforce `gpsd -s 115200`; `fixed_port_speed` is not a supported SCons
@@ -703,7 +702,7 @@ replacement policy above only if the working PoE HAT fails.
 ### Inventory contract
 
 Draft `homelab-server-configs/inventory/prod` entries after read-only capture
-and finalize each host's accepted facts after its rebuild. Add an `ntp` group,
+and finalize each host's accepted facts after its rebuild. Use the existing `ntp_servers` group,
 host membership, `ntp` function, and components for the installed NTP,
 hardware-interface, Munin endpoint, and baseline app bundles. Reuse
 `groups/all.yaml` common `needrestart`/`watchdog` policy and notification
@@ -767,8 +766,8 @@ Create a fail-closed collector, then run it against `j2-svntp1` before
   depending on the other node's rebuild.
 
 Create a separate read-only UniFi audit for DHCP Option 42, address objects,
-zone membership, firewall rule order, IP-family selectors, counters, and all
-four planned DNAT rules. Export or capture enough state for exact rollback.
+zone membership, firewall rule order, IP-family selectors, counters, and the
+effective redirect and return-path policies. Export or capture enough state for exact rollback.
 
 Acceptance requires complete evidence with no mutation and identical pre-state
 and post-state hashes for protected host artifacts.
@@ -779,7 +778,7 @@ and post-state hashes for protected host artifacts.
    Raspberry Pi Imager. Record Imager version, exact image release/build,
    verified write result, and boot-media ID. This is Raspberry Pi OS based on
    Debian 13, not pure Debian.
-2. Keep each current Debian 11 SD card untouched and labelled by host. Prepare
+2. Keep each current Debian 11 SD card untouched and associated with its host in the deployment record until production acceptance. Prepare
    separate replacement cards; verify each card's identity before Raspberry Pi
    Imager writes it. Maintain a protected, tested backup of node-specific
    configuration and a known-working media-swap procedure.
@@ -819,7 +818,7 @@ card boots or that its GPS, PPS, fan, mail, and NTP paths work.
    One healthy node does not guarantee zero client impact.
 2. Preserve j1-svntp's antenna-power path and the shared splitter connections.
    Under the approved maintenance window, power down only `j2-svntp1` and
-   preserve its labelled Debian 11 SD card. Insert its verified Trixie card;
+   retain its Debian 11 SD card for recovery until its production acceptance. Insert its verified Trixie card;
    do not reuse `j1-svntp` media or identity.
 3. Boot with console access available. Confirm image, release, architecture,
    hostname, unique host identity, package sources, kernel, boot firmware,
@@ -1406,7 +1405,7 @@ authorize another fault, or replace final observation and production acceptance.
 **November 26 disposition:** Aaron accepted current J2 tuning and deferred
 optional experiments. Detailed proposals are retained in
 [FUTURE-OPTIMIZATIONS.md](FUTURE-OPTIMIZATIONS.md) for future selection.
-Required dashboard work continues in Phase 3B.
+Retain the source-built GPSD/NTPsec service, observed receiver pairing, preferred PPS and authenticated upstreams. Keep receiver configuration, selection thresholds and SHM calibration at their accepted values. The [host comparison](../HISTORY.md#phase-3a-tuning-disposition-by-host) records the evidence for each host.
 
 Evaluate host, system, NTPsec and GPSD proposals here. Required hardware,
 networking and dependency corrections belong in their existing phases; tuning
@@ -1502,11 +1501,24 @@ Record the accepted host, versions, access scope and operating procedure for reu
 when the second NTP server is added. No host contact or deployment is authorized
 by this plan entry.
 
+#### Phase 3A and 3B acceptance criteria
+
+Aaron chose J1-SVMF for the private dashboard at `ntpviz.local.theama.co`. Its restricted reader uses a permanent credential with revocation and recovery procedures. Each source has its own input history, publication and freshness checks. The [dashboard runbook](../ntpviz/PERMANENT.md#approved-operating-policies) defines the six approved policies and their operating limits.
+
+| ID | Required evidence before closure |
+| --- | --- |
+| AB-AC-01 | Aaron selects retain-baseline/defer-tuning dispositions; fleet input comparison lists reusable versus host-specific values and unresolved differences |
+| AB-AC-02 | Selected host/name, OS/architecture, dependency identities, current services, free bytes/inodes and allowed collection/ingress paths verified; existing workloads protected |
+| AB-AC-03 | Actual-host rendering measurements support explicit storage allowance, job bounds and refresh/staleness thresholds; dependencies match the pinned application |
+| AB-AC-04 | Scoped collection cannot write NTP configuration or escape allowed paths; complete input/report publication, overlap control and last-good restoration qualified |
+| AB-AC-05 | Private dual-stack browser access, correct plots/labels/history, scheduled refresh and stale/failure visibility accepted; no raw logs/credentials exposed |
+| AB-AC-06 | Deployment/recovery records, owned-key retirement, timer withdrawal and prior-page restoration demonstrated; reusable operations updated before releasing Phase 4 |
+
 ### Phase 4: rebuild and accept `j1-svntp`
 
 Require completed Phase 3B dashboard acceptance before starting this installation.
-Repeat the Phase 3 controls and Phase 3A review with `10.1.0.50` and
-`fd36:5aa8:6971:1::50`. First prove that rebuilt `j2-svntp1` serves clients
+Commission the primary as `j2-svntp` at `10.1.0.50` and
+`fd36:5aa8:6971:1::50` using the Phase 3 controls and Phase 3A review. First prove that rebuilt `j2-svntp1` serves clients
 independently. Complete the shared-antenna power-continuity gate above before
 any primary power-off; DNAT failover does not preserve antenna power. The confirmed IPv4 topology has one redirect and a restricted same-LAN SNAT
 companion, not a standby redirect rule. Under a separately approved network
@@ -1521,23 +1533,35 @@ Before J1 shutdown or upgrade, put its 10.1.0.50 host monitor and NTP service
 monitor into scoped Uptime Kuma maintenance using the owning pause procedure.
 Verify the two actual monitor identities and paused state before shutdown; keep
 J2 and unrelated monitoring active. Bind the maintenance end/checkpoint and Aaron's
-restoration responsibility. After cancellation, rebuild or old-card recovery,
-restore the operation's prior monitor states and verify fresh successful host/NTP
-heartbeats. Monitoring suppression is not service-health acceptance.
+restoration responsibility. For this rebuild, review maintenance at production acceptance.
+Use the [Kuma maintenance procedure](OPERATIONS.md#kuma-maintenance-during-primary-recovery)
+for cancellation, recovery or release. Monitoring suppression is not service-health acceptance.
 
 Preserve the primary's Debian 11 card. Re-run all hardware, package, network,
 GPS/PPS, power, fan, NTP, mail, watchdog, and reboot checks on the primary;
-standby success does not prove primary hardware or boot behavior. If the
-primary rebuild fails, restore its old card while keeping J2-targeted DNAT/SNAT active,
-then validate old primary service before restoring primary DNAT. Never take
-both nodes down in the same maintenance action.
+standby success does not prove primary hardware or boot behavior. Keep the service on the peer during recovery. A window expiry calls for a safe hold. Use the approved native activation recovery on a safety failure. If old-card recovery is needed, boot it exclusively on the primary and verify service before moving traffic.
+
+#### Replacement commissioning and acceptance
+
+Commission foundation first, then clockmaker, in two attended windows of up to four hours each. Stop forward work at hour three and reserve the last hour for recovery. The network owner controls paired rule publication and rollback. Keep the peer on DC PASS and the primary on DC BLOCK unless a separately reviewed physical transfer changes that arrangement.
+
+Allow 30 minutes for fresh activation convergence. Require three consecutive PPS samples 90 seconds apart with absolute offset at most 5 ms and jitter at most 1 ms. The independent activation recovery deadline is 45 minutes; reconnects do not extend it. Budget ten minutes for client checks and commit after full convergence, with at least five minutes remaining before expiry at commit. After convergence, observe 30 minutes of stability. Complete the separate 48-hour observation before Aaron’s production decision. Record host-specific exceptions in readiness.
+
+| ID | Required result |
+| --- | --- |
+| P4-AC-01 | J2 serves real IPv4/IPv6 clients with verified antenna-power continuity during the planned J1 outage |
+| P4-AC-02 | Fresh updated OS and explicit J1 inputs; no historical pilot/evidence directory required to install |
+| P4-AC-03 | Native source build, configuration, timeservice, GPS/PPS/NTS, client restrictions/discovery and approved timing pass |
+| P4-AC-04 | Independent unfinished-activation recovery, restoration and planned reboot outcomes captured; failures not replayed or hidden |
+| P4-AC-05 | Fleet maintenance, monitoring, reporting and J1 plots work under their owners; selected production observation passes or Aaron dispositions exceptions |
+| P4-AC-06 | Primary DNAT restored only after acceptance, real traffic verified, recovery records exported and owned staging retired |
 
 #### Foundation-first commissioning order
 
 The deliverable is the complete reusable host commissioning procedure, not only
 component installation or successful continuation receipts. Apply the accepted
 peer's commissioning lessons through the existing owners and clockmaker lifecycle;
-see the [December 2 reassessment](PHASE4-PROPOSAL.md#whole-commissioning-reassessment--december-2).
+follow the [fleet commissioning procedure](FLEET-QUALIFICATION.md#commissioning-lessons-and-owner-handoffs).
 Explicitly distinguish first-start frequency acquisition from production restart
 with this host's learned drift. The peer's accepted final configuration does not
 prove fresh all-source acquisition on another host. Preserve the approved
@@ -1629,17 +1653,15 @@ fd36:5aa8:6971:1::51 PTR ntp1.local.theama.co.
 
 Reject duplicates and incomplete forward/reverse pairs. Validate the candidate
 with the target `unbound-checkconf`. Install and query the standby DNS node,
-exercise DNS failover, then install the primary DNS node. Query A, AAAA, SRV,
+then install and query the primary DNS node. Keepalived manages VIP ownership throughout. Query A, AAAA, SRV,
 IPv4 PTR, and IPv6 PTR from both nodes and both DNS VIPs.
 
 ### Phase 6: audit and enforce UniFi policy
 
-November 30 operator-confirmed baseline: only the IPv4 redirect exists; no
-secondary policy or IPv6 redirect is deployed. IPv6 redirection remains an
-explicit project-closeout requirement, not an accepted omission. Prepare it
-through the network owner with verified IPv6 source identities, NTP-server
-exemptions, return-path checks and bounded recovery. The immediate Phase 4
-IPv4 handover uses the existing rule and does not establish Phase 6 acceptance.
+The current IPv4 pair covers nine clients; IPv6 redirection is absent. Extend
+coverage to all Default LAN clients for both families, preserving server exemptions,
+direct local service and bounded recovery. The LoRa trial verifies the IPv6 path
+before broader publication.
 
 1. Reconcile DHCP Option 42 with `10.1.0.50` and `10.1.0.51`.
 2. Place NTP-server allow policy above the Default LAN deny policy.
@@ -1647,7 +1669,7 @@ IPv4 handover uses the existing rule and does not establish Phase 6 acceptance.
 4. Deny other Default LAN clients access to External UDP 123 over both
    families.
 5. Preserve the working `ntpleapfetch` download path.
-6. Reconcile active and disabled standby DNAT rules with the locked table.
+6. Reconcile the single active IPv4 DNAT rule and its selected backend with the network owner. Bind manual handover and restoration.
 7. Validate rule counters, connection state, return traffic, and unrelated
    traffic.
 
@@ -1664,12 +1686,12 @@ at a time. Leave the primary target active after acceptance.
 
 In `homelab-server-configs/inventory/prod`:
 
-1. Add group `ntp` and `groups/ntp.yaml`.
+1. Use the existing `ntp_servers` group and `groups/ntp_servers.yaml`.
 2. Record function `ntp` and the installed NTP, GPSD/PPS, Webmin,
    `munin-node`, needrestart, msmtp, and watchdog components. Do not duplicate
    the existing all-host needrestart/watchdog policy unless a node needs an
    override.
-3. Add host keys `j1-svntp` and `j2-svntp1` with their management FQDNs.
+3. Maintain host keys `j2-svntp` and `j2-svntp1` with their management FQDNs. The former .50 hostname was `j1-svntp`.
 4. Add host files that satisfy the complete observed hardware, storage, OS,
    HAT, address-authority, and no-HA inventory contract above. Preserve the
    exact per-host differences; do not fill missing fields with assumptions.
@@ -1684,8 +1706,9 @@ Acceptance requires:
 - Adopted Phase 3A optimizations have per-node comparison, recovery and
   persistence evidence; deferred optional proposals are recorded explicitly.
 - Both nodes boot the selected Trixie arm64 image from separately
-  identified replacement media, and their labelled Debian 11 cards remain
-  available for recovery through the agreed retention period.
+  identified replacement media. Retain each Debian 11 card for recovery until
+  its host reaches production acceptance, then retire it. Record disposition by
+  hostname. See the [host evidence matrix](../HISTORY.md#phase-8-host-evidence-reconciliation-december-6).
 - Webmin, needrestart, msmtp, `munin-node`, watchdog, GPS/RTC, PPS, GPSD,
   NTPsec, and installed PoE HAT checks in the per-node acceptance table pass on each
   host.
@@ -1711,10 +1734,10 @@ Acceptance requires:
 - Both NTP nodes reach approved IPv4 and IPv6 upstreams over UDP 123 and TCP
   4460.
 - Other Default LAN clients cannot send UDP 123 to the External zone.
-- Active IPv4 and IPv6 DNAT reach `j1-svntp`; the disabled standby rules can be
-  promoted one family at a time to `j2-svntp1` and restored.
+- After final handback, both families reach `j2-svntp`. Prove manual handover
+  to `j2-svntp1` and restoration one family at a time.
 - Inventory names, functions, components, hardware, and OS facts match live
-  observations, including exact Pi and HAT revisions and boot/root media.
+  observations, including Pi and GPS/RTC board revisions, installed PoE HAT model and boot/root media. A PoE HAT without a revision identifier is complete by model.
 - Each repository passes its focused tests, full baseline, secret scan, and
   whitespace checks.
 
@@ -1814,8 +1837,8 @@ register; live work retains the scoped approval requirements above.
   profiles by accepted path and hash only for later configuration changes.
 - Restore DNS on the node changed last, validate it, then decide whether the
   other DNS node needs rollback.
-- Disable the promoted standby DNAT rule before restoring the primary rule for
-  that family. Verify that one rule remains enabled.
+- Restore the captured redirect and return-path state for the affected family.
+  Verify its single effective backend and the actual client reply.
 - Restore UniFi objects and rule order from the pre-change export.
 - After rollback, run a new read-only acceptance action. A successful rollback
   command does not prove restored service.

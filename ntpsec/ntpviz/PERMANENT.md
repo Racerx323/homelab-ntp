@@ -226,10 +226,7 @@ mirror wholesale. DNS recovery restores only the admitted post-retraction bytes.
 
 ## Approved operating policies
 
-Transferred from the November 27 P1–P6 decision without relaxing limits. The
-[proposal](../docs/PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27)
-retains the measured basis. Prospective deployment verbs below describe requirements
-for a new operation, not unfinished work on the accepted dashboard or new authority.
+Aaron approved P1–P6 on November 27. The [measured trial outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v4/outcome.md) supports these operating limits. The [governing plan](../docs/ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-acceptance-criteria) specifies deployment acceptance.
 The late boundary-check limitation and AB-W-022 reboot deferral remain in readiness.
 
 ### P1 — cadence and workload limits

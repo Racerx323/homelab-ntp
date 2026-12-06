@@ -1,25 +1,13 @@
-# Phase 4 — J1 readiness and rebuild proposal
+# Historical record of the replacement rebuild
 
-Originally prepared November 30, 2026. The replacement now runs as j2-svntp;
-V9 completed foundation technical acceptance December 1. The current Window 2
-candidate and execution state are in [readiness](PRODUCTION-READINESS.md).
-This proposal itself grants no target authority. Preserve Aaron's later scope
-amendment: safe fail-forward holds on deadline expiry, with native activation
-recovery unchanged and Kuma review at production acceptance.
-
-The [architecture plan](ntp-architecture-deployment-plan-v1.0.md#phase-4-rebuild-and-accept-j1-svntp)
-owns requirements; [OPERATIONS](OPERATIONS.md) and
-[FLEET-QUALIFICATION](FLEET-QUALIFICATION.md) own reusable procedures.
-[Readiness](PRODUCTION-READINESS.md#phase-4-work-ledger) owns tasks and decisions;
-HISTORY owns milestones. This proposal defines the next operational scope,
-not a second task ledger.
+November 30–December 6, 2026. Checkpoints below describe the rebuild at the date recorded. The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance) owns the approved contract and [readiness](PRODUCTION-READINESS.md) owns current work. This filename preserves references in sealed reviews.
 
 ## Intended result and accepted baseline
 
 Clean-install the primary role currently named `j1-svntp` with replacement
 hostname `j2-svntp`, planned production IPv4 `10.1.0.50` and ULA
 `fd36:5aa8:6971:1::50`, using the reusable `clockmaker.py` lifecycle. Preserve
-its working Debian 11 card intact as the exclusive replacement recovery medium.
+its working Debian 11 card intact for replacement recovery until Aaron accepts this host for production.
 Aaron selected DHCP for first boot and will supply its address. Production static
 addresses remain a later network-owner step; verify all identities at admission.
 This is not an in-place distribution upgrade or a copy of J2's private receipts.
@@ -186,21 +174,7 @@ After integration evidence and any explicit deferrals are recorded, prepare the 
 
 ## Recovery and acceptance criteria
 
-| ID | Required result |
-| --- | --- |
-| P4-AC-01 | J2 serves real IPv4/IPv6 clients with verified antenna-power continuity during the planned J1 outage |
-| P4-AC-02 | Fresh updated OS and explicit J1 inputs; no historical pilot/evidence directory required to install |
-| P4-AC-03 | Native source build, configuration, timeservice, GPS/PPS/NTS, client restrictions/discovery and approved timing pass |
-| P4-AC-04 | Independent unfinished-activation recovery, restoration and planned reboot outcomes captured; failures not replayed or hidden |
-| P4-AC-05 | Fleet maintenance, monitoring, reporting and J1 plots work under their owners; selected production observation passes or Aaron dispositions exceptions |
-| P4-AC-06 | Primary DNAT restored only after acceptance, real traffic verified, recovery records exported and owned staging retired |
-
-On failed installation, retain partial records and use the reviewed current-run
-restore path. If necessary, power off J1 and reinstall its preserved old card as
-an exclusive replacement. Keep J2 DNAT active while verifying the old primary's
-service; only then consider restoring primary traffic. Preserve the established
-antenna power arrangement through fallback. Never take both nodes down together.
-A failed measurement is not permission to repeat a mutation or weaken a limit.
+The six approved P4-AC criteria are in the [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance).
 
 ## J1 installation validation and input binding — November 30
 
@@ -330,6 +304,8 @@ Do not broaden tests or add orchestration merely to reproduce target hardware in
 a fixture. Existing local lifecycle tests support contracts, not J1 qualification.
 
 ## Concrete next checkpoint
+
+December 1 preparation record.
 
 [Readiness](PRODUCTION-READINESS.md#decision-and-next-action) owns the current next
 action. The preparation checkpoints retained below describe their dated stage;
@@ -741,3 +717,23 @@ an actual ARM build before deployment. Retained evidence is in
 [SHM qualification](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v3/run/shm-qualification).
 No target contact, retry, cleanup, successor assembly or seal occurred. Current
 segment admission, native promotion, clients and stability remain unproved.
+
+## Phase 8 host evidence reconciliation, December 6
+
+See the [December 6 evidence](../HISTORY.md#phase-8-host-evidence-reconciliation-december-6).
+
+### Phase 8 inventory comparison
+
+See the [December 6 evidence](../HISTORY.md#phase-8-inventory-comparison).
+
+### Phase 3A tuning disposition by host
+
+See the [December 6 evidence](../HISTORY.md#phase-3a-tuning-disposition-by-host).
+
+### Replacement RTC evidence
+
+See the [December 6 evidence](../HISTORY.md#replacement-rtc-evidence).
+
+### Fresh-install RTC audit
+
+See the [December 6 evidence](../HISTORY.md#fresh-install-rtc-audit).

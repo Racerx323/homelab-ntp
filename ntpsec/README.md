@@ -21,7 +21,6 @@ for their existing callers and are not fresh-install prerequisites.
 | Operate, diagnose, maintain or recover an installed service | [Operations](docs/OPERATIONS.md) |
 | Understand topology, ownership and acceptance requirements | [Architecture plan](docs/ntp-architecture-deployment-plan-v1.0.md) |
 | Find current state, one next action and open obligations | [Production readiness](docs/PRODUCTION-READINESS.md) |
-| Review this replacement host's inputs, deviations and acceptance | [Phase 4 proposal](docs/PHASE4-PROPOSAL.md) |
 | Operate the accepted dashboard and its approved P1–P6 policies | [Permanent ntpviz](ntpviz/PERMANENT.md) |
 | Consider optional tuning without reopening accepted settings | [Future optimizations](docs/FUTURE-OPTIMIZATIONS.md) |
 | Trace a dated decision or deployment result | [HISTORY](HISTORY.md) and its original outcome links |
@@ -287,7 +286,7 @@ Use the [second-host qualification procedure](docs/FLEET-QUALIFICATION.md) for
 the complete command sequence, prerequisites and acceptance boundaries. It is
 implemented in parts; the complete fresh-host procedure remains unqualified.
 Use [current readiness](docs/PRODUCTION-READINESS.md#decision-and-next-action) and
-the [commissioning reassessment](docs/PHASE4-PROPOSAL.md#whole-commissioning-reassessment--december-2)
+the [approved commissioning contract](docs/ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance)
 for the accepted baseline and remaining first-start/owner-handoff work.
 
 1. Implemented shared preparation/preflight inputs, offline two-host checks and

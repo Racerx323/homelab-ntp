@@ -100,7 +100,8 @@ def bind_sources():
     return rows
 
 
-def collect(role, expected_hostname, helper):
+def collect(role, expected_hostname, helper, endpoints=None):
+    destinations = DESTINATIONS if endpoints is None else endpoints
     before = {'hostname': socket.gethostname(),
               'boot': Path('/proc/sys/kernel/random/boot_id').read_text().strip()}
     emit('identity', before)
@@ -110,8 +111,8 @@ def collect(role, expected_hostname, helper):
     if role == 'master':
         commands = {
             'addresses': ['/usr/sbin/ip', '-j', 'address', 'show', 'dev', 'eth0'],
-            'route4': ['/usr/sbin/ip', '-j', '-4', 'route', 'get', DESTINATIONS[0], 'from', SOURCES[0]],
-            'route6': ['/usr/sbin/ip', '-j', '-6', 'route', 'get', DESTINATIONS[1], 'from', SOURCES[1]],
+            'route4': ['/usr/sbin/ip', '-j', '-4', 'route', 'get', destinations[0], 'from', SOURCES[0]],
+            'route6': ['/usr/sbin/ip', '-j', '-6', 'route', 'get', destinations[1], 'from', SOURCES[1]],
             'network': ['/usr/bin/nmcli', '-g', 'GENERAL.DEVICE,GENERAL.CON-UUID,IP4.ADDRESS,IP6.ADDRESS', 'device', 'show', 'eth0'],
             'systemd': ['/usr/bin/systemctl', '--version'],
             'manager': ['/usr/bin/systemctl', 'show', '--property=SystemState,Version'],

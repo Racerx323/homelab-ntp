@@ -2,8 +2,7 @@
 
 Historical November 30 inspection, transfer and network-repair context. These
 steps completed under their own reviews; they are not a current work queue or
-authorization to replay. The [Phase 4 proposal](PHASE4-PROPOSAL.md) retains current
-inputs, acceptance and the whole-commissioning reassessment.
+authorization to replay. The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance) retains the approved scope and acceptance criteria.
 
 ## Original operator arrangement — before November 30 transfer
 

@@ -37,6 +37,19 @@ class Observation(unittest.TestCase):
                  'start_monotonic': k*300, 'complete': True} for s in r.STREAMS}}
                 for k in range(r.SLOTS)]
 
+    def test_replacement_html_boundary_rejects_peer_title(self):
+        for host in ('j2-svntp', 'j2-svntp1'):
+            response = self.root/'response'
+            response.write_text(f'<head><title>{host} (Munin :: {host} :: {host})</title></head>'
+                                '<body>j2-svntp</body>\nOBS09_HTTP:200:text/html')
+            spec = {'node': {'hostname': 'j2-svntp'}, 'boundary_commands': [
+                {'kind': 'html', 'argv': ['/usr/bin/cat', str(response)]}]}
+            if host == 'j2-svntp':
+                r.boundary_commands(self.root, spec, self.root, host)
+            else:
+                with self.assertRaisesRegex(ValueError, 'host HTML/type'):
+                    r.boundary_commands(self.root, spec, self.root, host)
+
     def test_hosted_gateway_closed_samples_and_real_cli_rejection(self):
         self.assertTrue(hosted.sample('entry'))
         self.assertTrue(hosted.sample('slot-576'))
@@ -256,7 +269,8 @@ class Observation(unittest.TestCase):
         (self.root/'controller-readiness.py').write_text('# sealed input')
         spec = {'purpose': 'controller-readiness', 'not_after_epoch': time.time()+100,
                 'controller_hostname': r.socket.gethostname(), 'boundary_commands': [],
-                'master': {'hostname': 'J1-SVMF'}, 'node': {'hostname': 'j2-svntp1'}}
+                'master': {'hostname': 'J1-SVMF'},
+                'node': {'hostname': 'j2-svntp1', 'endpoints': list(readiness.DESTINATIONS)}}
         result = {'stdout': json.dumps({'key': 'complete', 'data': True})+'\n',
                   'returncode': 0, 'error': None}
         with patch.object(r, 'check', return_value=spec), patch.object(r, 'fingerprint'), \
