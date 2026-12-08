@@ -1,14 +1,13 @@
 # NTP fleet deployment readiness
 
-Updated December 6, 2026.
+Updated December 7, 2026.
 
 ## Decision and next action
 
-**The 48-hour NTP observation on j2-svntp (.50) started December 6 at 12:35:12 p.m. CST.** The first sample completed on the node, master and both independent clients. Aaron covers the midpoint and finish. [Master start receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/master-observation-start.out) · [First sample](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/master-slot-zero.out) · [Execution and recovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/review.md)
+**The replacement passed its 24-hour NTP midpoint.** At 12:41 p.m. CST on December 7, all four streams had 289 on-time samples through slot 288. Both fixed-family clients received stratum 1, leap 0 and PPS throughout. Node and master continuity checks passed. The observer was running and had used 35.4 MiB of its 2 GiB result budget. Aaron covers the December 8 finish. [Midpoint assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/midpoint/assessment.json) · [Execution and recovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/review.md)
 
 | When | Action |
 | --- | --- |
-| December 7 at 12:35:12 p.m. CST | Review slot 288 after collection, service continuity, both clients, storage and any earlier gaps. |
 | December 8 at 12:35:12 p.m. CST | Review slot 576 and the terminal receipt. Complete the workstation and authenticated browser checks within 30 minutes of the endpoint. Assess all 577 slots per stream before the production decision. |
 | At production acceptance | Aaron reviews paused Kuma monitors 14 and 3. Restore their original states under the agreed scope and verify fresh heartbeats. Retire the replacement’s Debian 11 recovery card at acceptance; it remains available until then. |
 | At the replacement’s four-week leap trigger | Verify its genuine scheduled result. December 6 admission showed **December 31 at 10:35:16 a.m. CST**. This follow-up is separate from the 48-hour observation. [Maintenance outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-maintenance-execution-20261203-v1/outcome.md) |
