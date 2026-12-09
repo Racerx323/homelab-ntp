@@ -10,7 +10,7 @@ import subprocess
 import socket
 import tempfile
 
-TARGETS = ('/usr/local/libexec/ntp-maintenance-success.py', '/usr/local/sbin/needrestart.sh',
+TARGETS = ('/usr/local/libexec/ntp-maintenance-success.py',
            '/etc/logrotate.d/ntpstats-retention')
 DIRECTORIES = (('/usr/local/libexec', 0o755), ('/var/lib/needrestart-reporting', 0o700))
 

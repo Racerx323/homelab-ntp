@@ -64,6 +64,47 @@ class BindingTests(unittest.TestCase):
                     item=tarfile.TarInfo(name);item.size=len(data);archive.addfile(item,io.BytesIO(data))
             self.assertEqual(c.unpack(raw.getvalue()),files)
 
+    def test_checkout_drift_is_scoped_to_diagnostic_inputs(self):
+        import io
+        import tarfile
+        spec, files = fixture()
+        diagnostic = m.base()
+        files['helper.py'] = (ROOT/'scripts/foundation-install.py').read_bytes()
+        spec['members']['helper.py'] = m.sha(files['helper.py'])
+        files['spec.json'] = m.encoded(spec)
+        files['manifest.json'] = m.encoded({k: m.sha(v) for k, v in files.items() if k != 'manifest.json'})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/'checkout/ntp/ntpsec'
+            diagnostic.ROOT = root
+            for member, path in diagnostic.checkout_sources(files).items():
+                target = root/path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(files[member])
+            archive = root/'child.tar'
+            with tarfile.open(archive, 'w') as output:
+                for member, data in files.items():
+                    info = tarfile.TarInfo(member)
+                    info.size = len(data)
+                    output.addfile(info, io.BytesIO(data))
+            archive.chmod(0o600)
+            pins = root/'known_hosts'
+            pins.write_bytes(files['known_hosts'])
+            pins.chmod(0o600)
+            digest = m.sha(archive.read_bytes())
+            for prose in ('HISTORY.md', 'docs/OPERATIONS.md', 'docs/ntp-architecture-deployment-plan-v1.0.md'):
+                self.assertNotIn(prose, diagnostic.checkout_sources(files).values())
+                target = root/prose
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text('Unrelated editorial revision')
+            unrelated = root/'scripts/retired.py'
+            unrelated.touch()
+            diagnostic.prepare(archive, digest)
+            unrelated.unlink()
+            diagnostic.prepare(archive, digest)
+            (root/'scripts/inspect-nts-network.py').write_text('# changed')
+            with self.assertRaisesRegex(ValueError, 'drift'):
+                diagnostic.prepare(archive, digest)
+
     def test_rebound_scope_change_rejected(self):
         for key,value in [('port',123),('maximum_connections',24),('controller','elsewhere.example'),('ntp_uid',0)]:
             spec,files=fixture();r=dict(R,**{key:value});files['recipe.json']=m.encoded(r)

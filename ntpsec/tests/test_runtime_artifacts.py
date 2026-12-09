@@ -41,13 +41,12 @@ def bundle(change=None):
 
 class ArtifactTests(unittest.TestCase):
     def test_member_and_aggregate_bounds_remain_unchanged(self):
-        monitor = load('run-service-monitor.py')
         for name, size, extra, accepted in (
                 ('monitor.tar', 60, 0, True), ('revalidation.tar', 60, 0, True),
                 ('other.tar', 65, 0, False), ('monitor.tar', 97, 0, False),
                 ('monitor.tar', 60, 37, False)):
             with self.subTest(name=name, size=size, extra=extra):
-                # Mock archive I/O only; both real validators enforce the bounds.
+                # Mock archive I/O only; the archive reader enforces the bounds.
                 with tarfile.open(fileobj=io.BytesIO(bundle())) as archive:
                     files = {m.name: archive.extractfile(m).read() for m in archive.getmembers()}
                 files[name] = b'archive'; files['extra.tar'] = b'extra'
@@ -64,11 +63,12 @@ class ArtifactTests(unittest.TestCase):
                 source = MagicMock(); source.__enter__.return_value = source
                 source.getmembers.return_value = members
                 source.extractfile.side_effect = lambda m: io.BytesIO(files[m.name])
-                for reader in (a.archive, monitor.unpack):
-                    with patch.object(tarfile, 'open', return_value=source):
-                        if accepted: reader(b'fixture')
-                        else:
-                            with self.assertRaises(ValueError): reader(b'fixture')
+                with patch.object(tarfile, 'open', return_value=source):
+                    if accepted:
+                        a.archive(b'fixture')
+                    else:
+                        with self.assertRaises(ValueError):
+                            a.archive(b'fixture')
 
     def test_archive_reads_manifest_without_executing_historical_code(self):
         spec, files = a.archive(bundle(), 'fixture')
@@ -101,35 +101,6 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual((runtime, old), before)
         runtime['members']['unknown.py'] = a.sha(b'code')
         with self.assertRaisesRegex(ValueError, 'unmapped'): a.runtime_inputs(runtime, old, code, '/new')
-
-    def test_active_manifests_pin_every_runtime_implementation(self):
-        for name in ('run-runtime-revalidation.py', 'run-service-monitor.py'):
-            paths = load(name).PATHS
-            for member, path in a.CODE_PATHS.items(): self.assertEqual(paths[member], path)
-
-    def test_monitor_rejects_each_code_change_since_accepted_revalidation(self):
-        monitor = load('run-service-monitor.py')
-        files = {n: (ROOT/p).read_bytes() for n, p in monitor.PATHS.items()}
-        files.update({n: b'facts' for n in (*monitor.REFERENCE, 'restoration.tar', 'restoration-proof.json')})
-        spec_raw = a.encoded({'schema': 1, 'endpoints': ['192.0.2.1', '2001:db8::1']})
-        receipt = {'state': 'runtime_validated', 'report_sha256': a.sha(b'{}')}
-        response = {'spec_sha256': a.sha(spec_raw), 'result': {}}
-        files['revalidation.tar'] = b'prerequisite'
-        files['revalidation-proof.json'] = a.encoded({'acceptance': receipt, 'readbacks': [response, response],
-            'cleanup': {'spec_sha256': a.sha(spec_raw), 'result': {'phase': 'cleaned',
-                'evidence_preserved': True, 'report_sha256': receipt['report_sha256']}}})
-        old = {n: files[n] for n in a.CODE_PATHS}
-        old.update({'spec.json': spec_raw, 'stage.py': files['revalidation-controller.py'],
-                    'continuity.py': files['runtime-continuity.py'], 'monitor.tar': b'origin'})
-        controller = types.SimpleNamespace(validate=lambda *args: None, terminal=lambda *args: receipt)
-        # Isolate the cross-operation code equality contract; the real reader is used.
-        with patch.object(monitor, 'frozen', side_effect=lambda raw: controller if raw == files['revalidation-controller.py'] else a), \
-                patch.object(monitor, 'unpack', side_effect=lambda raw: old if raw == b'prerequisite' else files), \
-                patch.object(a, 'monitor_source', return_value=({}, files, 'source')):
-            monitor.revalidation(files)
-            for name in a.CODE_PATHS:
-                with self.subTest(member=name), self.assertRaisesRegex(ValueError, 'matching continuity'):
-                    monitor.revalidation(dict(files, **{name: files[name]+b'\n# drift'}))
 
     def test_retired_sealer_cannot_create_new_legacy_trials(self):
         with self.assertRaisesRegex(ValueError, 'retired'): load('run-service-cutover.py').seal(None)

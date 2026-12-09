@@ -1,34 +1,57 @@
 # NTP fleet deployment readiness
 
-Updated December 7, 2026.
+Updated December 8, 2026.
 
 ## Decision and next action
 
-**The replacement passed its 24-hour NTP midpoint.** At 12:41 p.m. CST on December 7, all four streams had 289 on-time samples through slot 288. Both fixed-family clients received stratum 1, leap 0 and PPS throughout. Node and master continuity checks passed. The observer was running and had used 35.4 MiB of its 2 GiB result budget. Aaron covers the December 8 finish. [Midpoint assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/midpoint/assessment.json) · [Execution and recovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/review.md)
+**Aaron promoted j2-svntp (.50) to production on December 8 and confirmed that both Kuma monitors resumed successfully.** The 48-hour observation finished December 8. Each stream returned 577 on-time samples. Both clients and all native time checks passed. The workstation and authenticated browser checks finished within the endpoint allowance. Endpoint listener differences and retained limitations are recorded in the [observation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/outcome.md).
 
-| When | Action |
+| When | Open action |
 | --- | --- |
-| December 8 at 12:35:12 p.m. CST | Review slot 576 and the terminal receipt. Complete the workstation and authenticated browser checks within 30 minutes of the endpoint. Assess all 577 slots per stream before the production decision. |
-| At production acceptance | Aaron reviews paused Kuma monitors 14 and 3. Restore their original states under the agreed scope and verify fresh heartbeats. Retire the replacement’s Debian 11 recovery card at acceptance; it remains available until then. |
-| At the replacement’s four-week leap trigger | Verify its genuine scheduled result. December 6 admission showed **December 31 at 10:35:16 a.m. CST**. This follow-up is separate from the 48-hour observation. [Maintenance outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-maintenance-execution-20261203-v1/outcome.md) |
+| December 9 at 05:42 CST | Read .51’s one-time verifier result in `/var/backups/ntp-reporting-w39ebacd/scheduled-verification.json`. Confirm the 05:30 cron dispatch and the fresh success receipt refer to the same run before closing reporting verification. |
+| December 31 at 10:35:16 a.m. CST | Verify .50’s scheduled four-week leap-maintenance result after the recorded trigger. The peer’s recurrence was accepted November 27. [Maintenance outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-maintenance-execution-20261203-v1/outcome.md) |
 
-During the observation, leave the peer, NAT, alerts, production job timers and Kuma maintenance unchanged. After the finish checks, the network owner can schedule the single-client LoRa trial under P4-W-007.
+**NTP mail alignment completed December 8.** Both nodes passed file readback,
+reporter syntax, cron recipient and non-sending msmtp checks. Mailrise on port
+8025 uses each node’s hostname-derived sender. Reports use `notify@mailrise.xyz`;
+direct reporter failures, cron errors and mail addressed to root use
+`notify.failure@mailrise.xyz`. Root-owned backups of changed files are in
+`/var/backups/ntp-mail-z1asinxl` on .50 and `/var/backups/ntp-mail-ftwpmi76` on .51.
+On December 8, .51’s existing 05:30 cron job regained one reporting-receipt
+writer under the same lock, after the reporter exits successfully. The original
+cron file is retained in `/var/backups/ntp-reporting-w39ebacd`. Scheduled
+success is pending. The one-time native verifier is armed for December 9 at
+05:42 CST to correlate cron dispatch and the fresh receipt. It writes
+`scheduled-verification.json` in that backup directory.
+[Desired fleet routing](../../../homelab-dns/msmtp/docs/msmtp-secrets-configuration.md#fleet-default-route)
+
+## Phase 8 post-change evidence
+
+The December 8 review recovered 50 loop measurements and 50 PPS peer measurements per host for the master’s 15:10–16:03 CST postboot interval. Both Munin series showed sampled reach 377 and leap 0. The master published both dashboards. Orb on J1-SVMF made six DNS requests to OpenDNS on UDP/53 to discover its public IP. The requests received connection refusals. The log identifies the application and destination; it does not establish where the refusals originated.
+
+**Historical coverage reconciled.** The replacement’s volatile journal for that interval is unavailable, so its service and DNS error history is unknown. The retained NTP samples and scheduled publication establish timing and dashboard health within their sampled coverage. The gateway lacks readings at both interval boundaries, so the exact historical redirect count is unknown. A separate same-boot reading from 16:46:36 to 16:50:42 CST showed 23 additional packets on each IPv4 redirect rule. Both gaps remain documented limits of the December 8 record; no retrospective measurement is outstanding. [Post-change evidence](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-postchange-20261208-v1/outcome.md).
+
+OBS-01–04 and OBS-06–09 retain their existing acceptance and routine follow-up. OBS-05 still needs the replacement’s December 31 result. OBS-10 records the accepted RTC limitation, OBS-11 has both post-reboot publications, and OBS-12 applies before a larger Webmin workload. If historical measurements are unavailable, record the missing coverage and date any fresh observations separately.
 
 ## Current service
 
-- **Replacement j2-svntp (.50 / ::50).** Foundation, GPS/PPS pairing, native activation, independent dual-stack clients, commit, stability and attended reboot passed. Aaron accepted V7’s 11.637-microsecond stability shortfall. The replacement remains on DC BLOCK.
-- **Serving peer j2-svntp1 (.51).** Continues serving redirected traffic and powering the antenna through DC PASS. Aaron has retired its Debian 11 card. November 26 Phase 3 acceptance and November 30 dashboard acceptance retain their recorded limitations.
-- **J1-SVMF.** Both NTP hosts have Munin graphs and accepted dashboards. Master dashboard persistence remains due at Aaron’s next approved master maintenance reboot (AB-W-022).
+- **j2-svntp (.50 / ::50)** serves production NTP over both families and the nine-client IPv4 redirect. Its antenna connection is DC BLOCK. Kuma host monitor 14 and NTP monitor 3 both reported UP after resumption on December 8. Its Debian 11 recovery card is retired. V7’s accepted stability exception was 11.637 microseconds.
+- **j2-svntp1 (.51 / ::51)** is the alternate IPv4 redirect target and powers the antenna through DC PASS. Its Debian 11 recovery card is retired. Its November 26 service and November 30 dashboard acceptances retain their recorded limitations.
+- **J1-SVMF** collects Munin graphs for both hosts and publishes both accepted ntpviz dashboards. Network and scheduled dashboard publication persisted across the December 8 master reboot.
 
 ## Recent results
 
 | Date (CST) | Completed work and evidence |
 | --- | --- |
+| Dec 8 | **Pi firmware policy restored.** Both Pis use the vendor updater. The replacement applied the packaged November 17 bootloader; the peer already had the default policy. [Firmware and observation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-postchange-20261208-v1/outcome.md) |
+| Dec 8 | **J1-SVMF reboot persistence passed.** Both scheduled spool/render pairs published fresh reports. [Reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-master-reboot-20261208-v1/outcome.md) |
+| Dec 8 | **Six owner repositories validated.** Exact commits, additional working-tree inputs, focused tests, baselines and secret scans are recorded in the [validation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-closeout-validation-20261208-v1/outcome.md). |
+| Dec 8 | **IPv4 handback to .50 passed.** Volumio and all five ordinary requests observed over 15 minutes received synchronized replies. [Network outcome](/home/aaron/code/.local-evidence/homelab-network/current/phase6-ipv4-handback-20261208-v1/outcome.md) |
+| Dec 8 | **Single-client LoRa IPv6 trial passed.** The peer served the redirected request. LoRa verified the reply from its original destination. Both temporary rules were withdrawn and the original policy verified. [Trial outcome](/home/aaron/code/.local-evidence/homelab-network/current/phase6-lora-trial-20261208-v1/outcome.md) |
 | Dec 6 | **NTP repository validation passed locally** at 80387ab with recorded working-tree changes. The full offline suite, private-namespace SHM test, applicable repository hooks, both secret scans and whitespace checks passed. [Validation and exact inputs](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-repository-validation-20261206-v1/outcome.md) |
 | Dec 6 | **Phase 3A tuning reconciled for both hosts.** The peer’s accepted baseline was retained and no optional tuning experiment was adopted. [Configuration, recovery and reboot evidence by host](../HISTORY.md#phase-3a-tuning-disposition-by-host) |
 | Dec 6 | **Resolver persistence verified on both NTP hosts.** Postboot profiles and effective resolver lists retained only the IPv4 and IPv6 DNS VIPs across the 15:43 CST router advertisement. IPv4 is static on both hosts. [Phase 8 evidence](../HISTORY.md#phase-8-host-evidence-reconciliation-december-6) |
-| Dec 6 | **Replacement RTC readback passed.** The kernel initialized the December 3 boot from rtc0. UTC readback met the two-second tolerance under PPS synchronization; inspected fake-clock hooks were absent. The [fresh installer](FLEET-QUALIFICATION.md#rtc-write-and-reboot-receipt-for-fresh-hosts) now carries the RTC write receipt into postboot verification. Native fresh-host proof, historical replacement write evidence and battery retention remain open. [RTC evidence](../HISTORY.md#replacement-rtc-evidence) |
-| Dec 6 | **LoRa trial prepared.** Its IPv6 source and route were verified. The probe and capture commands passed offline qualification. Live testing requires a separate decision after the observation. [Measurement commands](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#lora-trial-measurement-commands) · [Client results](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#december-6-client-inspection) |
+| Dec 6 | **Replacement RTC readback passed.** The kernel initialized the December 3 boot from rtc0. UTC readback met the two-second tolerance under PPS synchronization; inspected fake-clock hooks were absent. The [fresh installer](FLEET-QUALIFICATION.md#rtc-write-and-reboot-receipt-for-fresh-hosts) now carries the RTC write receipt into postboot verification. The historical .50 commissioning-write receipt is missing. Fresh-host installation proof remains under P4-W-031. [RTC evidence](../HISTORY.md#replacement-rtc-evidence) |
 | Dec 6 | **Phase 5 DNS records verified.** Both resolvers published the NTP SRV pair. Direct and VIP queries passed on all six client-facing endpoints. [Production outcome](/home/aaron/code/.local-evidence/homelab-dns/current/phase5-ntp-srv-20261206-v1/outcome.md) · [DNS correction scope](../../../homelab-dns/Unbound/docs/ntp1-ipv6-prerequisite-review.md#phase-5-resolver-coverage-through-december-6) |
 | Dec 6 | **Two-host inventory comparison complete.** [Image, platform, media and evidence limits](../HISTORY.md#phase-8-inventory-comparison). Both hosts have four online cores, recorded running firmware and the original Raspberry Pi PoE HAT. The replacement has a u-blox M8. Aaron reported 1.8–5.9 W in the UniFi console. [December 6 inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-inventory-dns-client-20261206-v1/outcome.md) |
 | Dec 6 | **Munin alert delivery verified.** Following the master repair, ordinary cron raised CRITICAL at 11:30 and OK at 11:35. Aaron received both. The drill override was withdrawn and the original thresholds verified. [Repair](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-munin-contact-repair-20261206-v1/outcome.md) · [Drill](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-munin-scheduled-contact-drill-20261206-v1/outcome.md) |
@@ -42,21 +65,20 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commis
 
 | ID | State | Disposition |
 | --- | --- | --- |
-| P4-W-004 | In progress | Core commissioning passed through reboot. The 48-hour NTP observation and Aaron’s production decision remain. Image release and card write were verified. [Media provenance](../HISTORY.md#phase-8-inventory-comparison). |
-| P4-W-010 | In progress | Kuma host 14 (.50 TCP/22, 60 s) and NTP 3 (ntp.local.theama.co:123, 300 s) remain paused. Aaron owns maintenance review at replacement production acceptance; restore only original states and verify fresh heartbeats. Deadline-only card rollback is superseded by safe fail-forward holds; safety recovery remains binding. |
+| P4-W-004 | Accepted | Aaron accepted the replacement for production on December 8 following commissioning, reboot and the 48-hour observation. Image release and card write were verified. [Media provenance](../HISTORY.md#phase-8-inventory-comparison). |
+| P4-W-010 | Resolved | Kuma host 14 (.50 TCP/22, 60 s) and NTP 3 (ntp.local.theama.co:123, 300 s) resumed successfully on December 8 per Aaron. Both monitors were active and UP at 12:48:48 p.m. CST on December 8. The latest host and NTP heartbeats were 12:48:13 and 12:48:03 respectively. Aaron confirmed retirement of the replacement’s Debian 11 recovery card. [Heartbeat readback](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/run/finish/kuma-heartbeat.json). Deadline-only card rollback is superseded by safe fail-forward holds; safety recovery remains binding. |
 | P4-W-012 | In progress | V9 accepted the foundation baseline with all 29 generic Munin plugins. Replacement NTP Munin onboarding passed under P4-W-025. December 6 scheduled reporting and retention passed; Aaron accepted the replacement dashboard with the endpoint limitation. Four-week leap recurrence remains open. |
-| P4-W-031 | In progress | The replacement exercised the corrected installer across several continuations. Uninterrupted fresh-host installation still needs independent evidence. |
-| P4-W-007 | Open | Network owner: Phase 6 requires [Default LAN-wide IPv4 and IPv6 redirection](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#default-lan-production-scope). IPv4 currently covers nine clients; IPv6 is pending. [Single-client LoRa trial and withdrawal review](/home/aaron/code/.local-evidence/homelab-network/current/phase6-ntp-ipv6-nat-inspection-20261206-v1/review.md) prepared after controller/gateway inspection. [LAN-wide match review](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#lan-wide-rule-qualification-december-6) holds both production families on external-only and redirect-only return matching; IPv6 also needs durable server exclusions. [Route review](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#route-based-production-decision-december-6): retain the nine-client IPv4 pair and the IPv6 WAN deny. The bounded LoRa trial remains pending. IPv4 removal of client 10.1.3.1 from upstream exemptions already passed. |
+| P4-W-031 | In progress | [Fresh commissioning sequence](FLEET-QUALIFICATION.md#commissioning-lessons-and-owner-handoffs) corrected. Offline replay with the [digest-verified .50 exports](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-20261201-v1/run/export-verification.json) reproduced all source-profile fields except the current helper manifest (9 to 13 helpers). Current configuration preflight and staging reproduced the complete retained preview byte-for-byte. Foundation identity and Webmin policy now come from the reviewed host/profile. Production acceptance stands. Continuous native installation including the RTC write and postboot receipt remains unobserved. |
+| P4-W-007 | Cancelled December 8 | Aaron closed production IPv6 NTP redirection as infeasible with the current UniFi GUI. The temporary LoRa rules were withdrawn. Reconsider only if a future release supports the required device-scoped policy. [Network decision](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#default-lan-production-scope) |
 | P4-W-006 | Deferred | Aaron chose stable Codebase Memory plus explicit repository refreshes. Agent maintains freshness; at a supporting release, qualify multi-repository watch ownership before enabling it. |
 
 ### Separate rollout and reproducibility work
 
 - Phase 3A tuning is accepted; optional experiments remain deferred.
-- Phase 3B dashboard is accepted; AB-W-022 remains deferred.
-- Phase 4 core commissioning passed on the replacement. Production acceptance and uninterrupted fresh-host repeatability remain open.
+- Phase 3B dashboard is accepted; AB-W-022 passed December 8.
+- Aaron accepted the replacement for production on December 8. Uninterrupted fresh-host repeatability remains open.
 - Phase 5 DNS record verification is complete. Direct queries on each resolver and queries through both DNS VIPs passed.
-- Phases 6–8 retain IPv6 redirect, end-to-end acceptance and
-  RTC power-loss obligations under the governing plan. See the [host-by-host Phase 8 evidence](../HISTORY.md#phase-8-host-evidence-reconciliation-december-6).
+- Phases 6–8 retain final end-to-end acceptance under the governing plan. See the [host-by-host Phase 8 evidence](../HISTORY.md#phase-8-host-evidence-reconciliation-december-6).
 
 ### Completed Phase 4 items and qualification limits
 
@@ -88,7 +110,7 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commis
 | P4-W-029 | Resolved | Target reload readback preserved the deadline (+0.596509 s). In the independent December 2 proof the native guard fired at 18:14:48 CST after 45 minutes and restored synchronized bootstrap by 18:14:52 on the same boot. That expiry run included no additional post-arm reload. [Recovery timeline](../HISTORY.md) |
 | P4-W-030 | Resolved | The replacement entered cold acquisition with drift absent. The corrected path reached same-process promotion and subsequently passed native precision, stability and postboot client checks. See the [December 2 acquisition failure](#historical-december-2-acquisition-failure). [V5 recovery receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v5/outcome.md) · [V7 stability assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-window2-continuation-20261202-v7/run/stability-assessment.json) · [December 3 reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-reboot-persistence-20261203-v1/outcome.md) |
 | P4-W-032 | Resolved | December 2 documentation consolidation completed: canonical README/fleet/operations/owner guidance, sole OPT catalogue, transferred dashboard policies, historical handoffs and retained generator paths. Markdown, cross-repository links/anchors, original ledger/contract preservation and secret checks pass. P4-W-033 closes inherited evidence-location gaps; no executable or native acceptance change. |
-| P4-W-033 | Resolved | All 32 retired review locators reconciled: 20 historical-archive members and 12 byte-identical nested copies retained by approved deduplication. Review hashes/sizes and containing archive identities verified; dead links repaired. The unresolved classification was an incomplete manifest lookup, not missing evidence. See [verified locators](OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2). No replay or evidence deletion. |
+| P4-W-033 | Resolved | All 32 retired review locators reconciled: 20 historical-archive members and 12 byte-identical nested copies retained by approved deduplication. Review hashes/sizes and containing archive identities verified; dead links repaired. The unresolved classification was an incomplete manifest lookup, not missing evidence. See [verified locators](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2). No replay or evidence deletion. |
 | P4-W-034 | Resolved | Retirement assessment records current consumers, verified replacements and active obligations in Phase 4. No new deletion set is established: previously verified duplicate reviews are already retired; current acceptance/recovery and unresolved commissioning evidence remain required. Reassess individual candidates when their recorded triggers are met. |
 | P4-W-035 | Resolved | Assembly exposed that fresh input generation requires new same-boot pairing for a new release. The owner refresh-service path now preserves bound installed mapping/configuration and refreshes only startup policy/references. The initial path preserved data but did not establish shared validation; P4-W-036 records the subsequent correction. Native admission remains required. |
 | P4-W-036 | Resolved | Fresh, refresh and native admission now share service-profile validation; both generators share one writer. Refresh binds the prior manifest and permits changes only in the three helper payloads. Both reject a non-independent client before output; retained input generation preserves mapping/configuration and acceptance. V2 bindings are refreshed: all 50 members pass provenance/integrity, three helpers change and 162 payloads remain unchanged. Prior preparation is preserved; V2 later failed the separate inspection invocation under P4-W-037; native checks remain open. |
@@ -101,7 +123,7 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commis
 ### Preserved operating boundaries
 
 Foundation precedes clockmaker; service-dependent integrations follow activation.
-The replacement's complete production acceptance remains open. Its direct Webmin
+The production replacement’s direct Webmin
 exception is trusted-LAN HTTP at ntp.local.theama.co:10000; no Caddy onboarding.
 
 Aaron approved two attended windows of up to four hours, with forward work ending
@@ -119,10 +141,10 @@ old-card rollback. New live work needs its applicable review and authority.
 | Watchdog exception | [October 30 one-test disposition](/home/aaron/code/.local-evidence/homelab-server-configs/current/watchdog-timing-disposition-20261030-v1/acceptance.md) satisfies J2's prerequisite. Exact independent reset timing and hardware attribution remain unproved. No repeat panic is required solely for that missing measurement; the exception does not accept another host or alter fleet requirements. |
 | OBS-05 recurrence | [Aaron accepted November 27](/home/aaron/code/.local-evidence/homelab-ntp/current/obs05-recurrence-inspection-20261124-v1/acceptance.md): genuine November 26 17:54:07 CST successful no-change run. This gate is closed; ordinary recurrence review continues. |
 | Permanent dashboard | [November 30 acceptance](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/acceptance.md) against the [closeout assessment](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-permanent-20261128-v1/closeout-assessment.md). Twenty-four scheduled pairs passed. Late November 30 checks do not prove the exact November 29 endpoint. Retain append-only/non-atomic input assumptions, history/burst-capacity limits and unexplained connection-close entries. |
-| Power and management scope | Reported USW-Pro-48-POE / 600 W / PoE+ plus ordinary-load health accepted without measured per-port reserve. Workstation IPv4/IPv6 Webmin access accepted without proving external/controller filtering. Aaron owns master network-persistence verification at its next separately approved maintenance. |
+| Power and management scope | Reported USW-Pro-48-POE / 600 W / PoE+ plus ordinary-load health accepted without measured per-port reserve. Workstation IPv4/IPv6 Webmin access accepted without proving external/controller filtering. The [December 8 reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-master-reboot-20261208-v1/outcome.md) verified master network persistence. |
 
 The [master memory correction](/home/aaron/code/.local-evidence/homelab-server-configs/current/svmf-memory-boot-20261127-v1/outcome.md)
-and protected boot backup remain separate recovery obligations. Optional tuning is
+has a separate rollback copy. Its owner may retire the on-host duplicate after checking the off-host original and closing the rollback obligation. Optional tuning is
 retained in [FUTURE-OPTIMIZATIONS](FUTURE-OPTIMIZATIONS.md), not a commissioning gate.
 
 ## Monitoring and deferred observation register
@@ -139,11 +161,11 @@ operations procedures; future checkpoints are not automatic reminders or approva
 | OBS-04 | [October 24 controlled argument-failure route accepted](/home/aaron/code/.local-evidence/homelab-ntp/current/obs04-cron-failure-delivery-test-20261024-v2/outcome.md), including operator receipt. | No replay. Full diagnostics, scanner crashes, provider fanout reliability and exact SMTP disposition are outside that proof. |
 | OBS-05 | Serving-peer recurrence accepted November 27. | Routine monitoring owns subsequent runs. After the December 5 reboot, the [timer readback](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-repository-validation-20261206-v1/timer-readback.txt) forecast January 2 at 22:08:39 CST. Peer commissioning is closed for this item. |
 | OBS-06 | October 27 initial postboot leap invocation and schedule observed October 28. | Recurrence subsequently accepted under OBS-05; preserve both records. |
-| OBS-07 | Expanded Munin collection/graphs, attribution, contacts and bounded mail recovery accepted. | Follow the [coverage/persistence matrix](PRODUCTION-OBSERVATION-CONTRACT.md#coverage-and-persistence-reconciliation); Aaron owns master network persistence at approved maintenance. |
+| OBS-07 | Expanded Munin collection/graphs, attribution, contacts and bounded mail recovery accepted. | Follow the [operational monitoring checks](OPERATIONS.md#statistics-monitoring-and-dashboard). The [December 8 reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-master-reboot-20261208-v1/outcome.md) closed master network persistence. |
 | OBS-08 | Ordinary-load thermal/undervoltage and fan/control evidence accepted November 26. | Continue ordinary health review; absent RPM and measured port reserve remain unproved. No stress-capacity claim. |
 | OBS-09 | November 24–26 observation accepted with D6/D7. | Ordinary weekly/post-maintenance review; investigate relevant recurrence within applicable authority. Earlier failed windows remain consumed. |
-| OBS-10 | RTC set/readback and warm-boot initialization accepted. | Battery-backed power-loss retention untested; separately approved Phase 8 test or explicit disposition. |
-| OBS-11 | Permanent ntpviz accepted November 30. | Aaron: timer startup and a genuine scheduled pair after next approved J1-SVMF reboot (AB-W-022). |
+| OBS-10 | RTC set/readback and warm-boot initialization accepted. | Aaron accepted unverified battery retention on both hosts on December 8. No power-loss test is required. The historical .50 commissioning-write receipt remains unavailable. |
+| OBS-11 | Permanent ntpviz accepted November 30. | December 8 reboot verified both scheduled pairs (AB-W-022). |
 | OBS-12 | Webmin idle temporary capacity inspected. | Assess disk/RAM before large uploads/backups; no such workload acceptance is implied. |
 
 ## Phase 3A/3B work ledger
@@ -152,7 +174,7 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-ac
 
 | ID | State | Disposition |
 | --- | --- | --- |
-| AB-W-022 | Deferred | Aaron: verify enabled timer startup and a genuine scheduled node/master pair at next separately approved J1-SVMF maintenance reboot. Do not infer persistence from enablement. |
+| AB-W-022 | Closed December 8 | Both render timers started automatically and published fresh generations from scheduled node spools. [Reboot outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-master-reboot-20261208-v1/outcome.md). |
 
 ### Completed Phase 3A/3B items
 
@@ -162,7 +184,7 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-ac
 | AB-W-002 | Resolved | Current J2 tuning accepted; optional experiments deferred to FUTURE-OPTIMIZATIONS. |
 | AB-W-003 | Resolved | Accepted input reconciliation completed; host-specific hardware/address values remain explicit. |
 | AB-W-004 | Resolved | Native host/dependency inspection completed; later capacity results belong to AB-W-005/013. |
-| AB-W-005 | Resolved | Native trial and permanent deployment accepted; reboot persistence remains AB-W-022. |
+| AB-W-005 | Resolved | Native trial and permanent deployment accepted; reboot persistence passed under AB-W-022. |
 | AB-W-006 | Resolved | Approved convergence/recovery timing implemented under P4-W-003; fresh-host acceptance remains Phase 4. |
 | AB-W-007 | Resolved | Mixed-owner spool read contract corrected; source permissions and unprivileged remote reader preserved. |
 | AB-W-008 | Resolved | Verified active hardlink aliases, append/rotation and unsafe-path boundaries qualified; non-atomic prefixes remain a limitation. |
@@ -201,9 +223,9 @@ Webmin, reporting, statistics retention, Munin and ordinary-load hardware checks
 have retained accepted results. Do not turn older failed precision/startup attempts
 back into current J2 gates or transfer its acceptance to the replacement.
 
-The [Phase 3 reconciliation](PHASE3-PREREQUISITE-RECONCILIATION.md),
-[observation contract](FINAL-OBSERVATION-CONTRACT.md) and acceptance records retain
-the detailed scope. RTC battery retention, master persistence, broader access
+The [Phase 3 reconciliation](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE3-PREREQUISITE-RECONCILIATION.md),
+[observation contract](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/FINAL-OBSERVATION-CONTRACT.md) and acceptance records retain
+the detailed scope. RTC battery retention, broader access
 coverage and workload-specific capacity remain limited as listed above.
 
 ## Historical December 2 acquisition failure
@@ -225,12 +247,11 @@ Do not seed drift from another host or from these unsettled measurements.
 
 Owned upload/client staging was exported, content-verified and retired. Protected
 release/controller/recovery dependencies, EEPROM inhibition and the old Debian 11
-card remain retained. Kuma **14/3 remain paused** until Aaron's production-acceptance
-review. Peer, antenna and network policy were unchanged by this operation.
+card were retained at that closeout. Kuma monitors 14 and 3 were paused then and resumed on December 8. Peer, antenna and network policy were unchanged by this operation.
 
 ## Historical handoff notes — superseded
 
-The [December 2 historical snapshot](PRODUCTION-READINESS-ARCHIVE-20261202.md)
+The [December 2 historical snapshot](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PRODUCTION-READINESS-ARCHIVE-20261202.md)
 preserves the previous document, all resolved-row detail and superseded handoffs.
 It is not an execution plan. Original consumed artifacts and failures remain
 unchanged; dated milestones belong in [HISTORY](../HISTORY.md).

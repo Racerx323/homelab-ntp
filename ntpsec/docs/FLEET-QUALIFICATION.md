@@ -1,21 +1,12 @@
-# Second-host fleet qualification
+# Fresh installation and commissioning of an additional NTP host
 
-Status: reusable commissioning procedure under qualification. Phase 4 is
-validating replacement `j2-svntp`; completed stages, remaining gaps and execution
-authority are recorded in readiness. This generic procedure grants no live execution authority. Use [clockmaker](../README.md) from a clean, reviewed
-checkout. The [architecture plan](ntp-architecture-deployment-plan-v1.0.md) defines
-requirements; [readiness](PRODUCTION-READINESS.md) retains production status.
-OBS-02 acceptance and D1–D5 limitations are unchanged. This procedure establishes
-the repeatable core install; it does not close all production observation gates.
+Use this guide to commission an additional host from a reviewed checkout, declared release artifacts and observations from that host. Start with the prerequisites, then follow the [commissioning sequence](#commissioning-lessons-and-owner-handoffs) for the owner commands and the evidence required at each handoff. The [governing plan](ntp-architecture-deployment-plan-v1.0.md) defines acceptance. [Readiness](PRODUCTION-READINESS.md) records production decisions and outstanding qualification.
 
 ## Scope and prerequisites
 
-Select and deploy a second host only after the accepted production deployment of
-J2-SVNTP1. Meanwhile, keep procedure implementation and qualification local.
-For the later trial, qualify one fresh host while a different host serves time. Identify
-both hosts explicitly. A disposable second host may qualify the procedure;
-promotion to the existing other production node still requires the plan's
-Phase 3 completion and Phase 3A review. Do not change DNAT or peer configuration.
+Identify the commissioning host and the peer that will continue serving time.
+Preserve antenna power, peer configuration and the existing redirect throughout
+host commissioning.
 
 The implemented server platform contract is Debian 13 aarch64 Linux with systemd, native
 source builds under `/usr/local`, `/dev/serial0` at 115200 baud and `/dev/pps0`.
@@ -29,7 +20,7 @@ before adapting the contract; do not substitute pilot hardware observations.
 | --- | --- |
 | Base OS and tools | `homelab-server-configs`: updated supported OS, completed required reboot, clean package state, declared recipe build packages and versions. Preserve any explicit update exceptions. |
 | Accounts and access | Fleet baseline: non-root NTP user/group, root execution access, independently usable console and recovery media. Confirm peer/shared-power continuity. |
-| Hardware | Fleet/platform configuration: working UART/PPS devices and observed TOFF/PPS SHM unit mapping. Receiver provisioning is outside clockmaker. |
+| Hardware | Fleet/platform configuration: working UART/PPS devices before install, then the observed TOFF/PPS SHM mapping after installing GPSD. Receiver provisioning is outside clockmaker. |
 | Network and naming | Owning inventory, network and DNS repositories: unique hostname, fixed IPv4/IPv6, approved clients, upstreams, DNS and firewall policy. |
 | Service baseline | Loaded `systemd-timesyncd.service`, active/inactive and enabled/disabled; timeservice inactive/disabled or absent; competing GPSD/time services and sockets inactive. Package-provided GPSD/NTP applications must be absent. |
 | Fleet services | Webmin, watchdog, needrestart and Munin remain in their owning repositories. Record required integration readiness; these are not installed by clockmaker. |
@@ -37,7 +28,7 @@ before adapting the contract; do not substitute pilot hardware observations.
 
 Resolve missing facts through a single scoped current-state assessment within the
 approved deployment outcome. Do not require historic pilot receipts. Do not start
-installation while hardware mapping, account identity or recovery access is unknown.
+installation while physical device identity, account identity or recovery access is unknown. Measure the runtime SHM mapping after installation.
 
 ## Per-host upstream admission
 
@@ -91,8 +82,8 @@ The supervisor observes the local drift file before choosing a path:
 - **Absent:** acquire PPS first, then add the declared NMEA and three NTS
   associations in the same ntpd process. Use this host's observed SHM units.
   Promotion requires the ordered frequency-initialization events, ten minutes
-  of settling and three fresh passing PPS updates from the accepted peer's
-  procedure. The complete activation still has its existing 30-minute deadline.
+  of settling and three fresh passing PPS updates. Complete activation within
+  the 30-minute deadline.
 - **Present:** preserve the bounded numeric file and start the final all-source
   configuration. Presence is not proof of precision, provenance or convergence;
   normal health/client/stability gates still apply.
@@ -105,9 +96,7 @@ protocol tail and the supervisor decision before restoration removes runtime
 state. Tail reads are not atomic multi-file snapshots; measurement errors are
 retained separately and must not prevent bootstrap restoration.
 
-The [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger) records native results and the remaining fresh-install repeatability obligation. Historical trial policies remain unchanged;
-new fleet inputs require the current helper in the installed release. No private
-archive or historical receipt is an installer input.
+The installed release must contain the startup helper specified by the host policy.
 
 ### SHM access and persistent startup evidence
 
@@ -160,37 +149,42 @@ It does not establish GPS acquisition, native NTPsec promotion or target capacit
 
 ## Commissioning lessons and owner handoffs
 
-The accepted peer first acquired PPS, promoted final sources without restarting
-ntpd, then had learned drift observed before its later ordinary all-source
-transition. The [host evidence comparison](../HISTORY.md#phase-3a-tuning-disposition-by-host) records recovery and postboot results. This sequence explains the missing first-start
-contract; it is not authority to run the old PPS-first bundle on a new host.
-
 For a new host, distinguish absent, present and unusable learned-frequency state.
 Retain bounded drift metadata/content and relevant protocol/loop/peer statistics
 around the selected transition, including failure. Absence is a valid first-start
 observation. Do not copy another host's drift, numeric identities, SHM mapping,
 boot IDs or private receipts. The fleet template owns baseline directives;
 validated host input owns addresses/devices, and the current run owns observations.
-The [dated input reconciliation](FLEET-INPUT-RECONCILIATION.md) is provenance only.
 
 Bind these handoffs in the coordinated procedure, using the owners' executable
 entrypoints and declared inputs:
 
-1. Foundation: accepted OS, accounts, hardware prerequisites, mail, Webmin,
-   needrestart, controlled watchdog and generic Munin before clockmaker.
-2. Network: this host's actual source/MAC permits and fixed-family upstream
-   observations before NTP activation; a peer permit is insufficient.
-3. NTP: source release, observed receiver pairing, configuration, explicitly
-   selected first-start behavior and separate controller/independent recovery.
-4. Integration: leap/statistics producers, NTP monitoring, master registration
-   and dashboard collection through their owners after the service exists.
-5. Acceptance: independent clients, stability, reboot persistence and the
-   separately approved final observation before production acceptance and Kuma
-   restoration. Existing successful foundation/build stages are not replayed.
-
-P4-W-029/030/031 retain native acceptance and complete fresh-install repeatability.
-Local tests establish the owner transitions and failure handling, not oscillator
-convergence or actual independent expiry. Precision and safety limits are unchanged.
+1. Complete the [foundation owner phases](../../../homelab-server-configs/foundation/docs/NTP-COMMISSIONING.md#fresh-host-phase-entrypoint).
+   Retain package admission, authenticated Webmin browser/transport results,
+   guarded scan, watchdog and generic Munin acceptance. Check the RTC driver,
+   UTC policy, fake-clock hooks and reviewed hwclock assets during preparation.
+2. Verify this host's DNS records, source/MAC permits and fixed-family upstream
+   results under [per-host admission](#per-host-upstream-admission).
+3. Follow the [execution sequence](#execution-sequence-after-approval) from
+   source preparation through commit. Carry the release digest, pairing result,
+   service profile and recovery receipt into the subsequent checks.
+4. Complete [stability](#committed-service-and-post-reboot-measurements), then
+   [write the RTC and verify its receipt across reboot](#rtc-write-and-reboot-receipt-for-fresh-hosts).
+   Retain both stability boundary client results, postboot service sample,
+   independent clients and postboot RTC verification.
+5. Follow [statistics and monitoring](OPERATIONS.md#statistics-monitoring-and-dashboard)
+   for leap maintenance. For statistics retention, the [producer installer](../scripts/install-maintenance-producers.py)
+   publishes the [logrotate rule](../templates/ntpstats-retention-with-receipt.logrotate) and completion helper. Install the reporting helper and its
+   protected state directory before enabling the [needrestart schedule](../../../homelab-server-configs/Needrestart/ansible/enable-schedule.yaml)
+   with `ntp_record_reporting_success: true`. Its fleet reporter handles mail and
+   the guarded cron job records successful scans. When replacing an existing reporter,
+   check where the old success write lives and preserve exactly one writer across
+   the reporter and schedule. Complete Munin node/master
+   registration. Match each producer record to its own scheduled invocation and
+   verify scheduled master graphs. Follow the [dashboard runbook](../ntpviz/PERMANENT.md)
+   for a scheduled publication and browser confirmation of both the expected host label and plots.
+6. Complete the [final observation](#final-observation-and-recurring-evidence)
+   and record the operator's production decision and monitor resumption in readiness.
 
 ## Final observation and recurring evidence
 
@@ -200,14 +194,12 @@ operator DNS/discovery/authenticated-browser checks have explicit boundary windo
 Do not assume WSL provides native Windows mDNS visibility. A controller reboot or
 source change must be handled by the contract, not silently adopted.
 
-The [J2 contract](FINAL-OBSERVATION-CONTRACT.md) and
-[historical master-hosted observation](OBS09-OBSERVATION-REVIEW.md) preserve useful
-criteria and failure lessons. Reuse applicable measurement definitions, not their
-consumed authorizations or J2-only exceptions. Missing/duplicate samples, late
-boundaries, identity changes and unmeasured checks need explicit disposition.
+Define the sampling cadence and start, midpoint and finish checks for the host.
+Record service continuity, selected PPS offset and jitter, leap state, association
+reach, and independent IPv4 and IPv6 client replies. Record missing or duplicate
+samples, late boundaries, identity changes and the operator’s disposition.
 Actual scheduled job completion, fresh master graphs, bounded storage and ordinary
 hardware health remain distinct from a successful installation or plugin query.
-Readiness records the replacement's approved 48-hour observation and open work.
 
 ## Inputs, outputs and approval
 
@@ -290,9 +282,8 @@ host/boot using the observed mapping, explicit fixed addresses and real ntp UID/
 Rendering does not accept GPSD privileges, leapfile validity or service readiness;
 review the observed credentials and apply the same native preflight used for
 execution. Freeze the generated configuration/service inputs under protected
-root-owned paths before privileged phases. Configuration staging may follow
-source installation when it depends on this native pairing discovery; install
-it only after configure/apply preflight. Do not copy pilot SHM units or IDs.
+root-owned paths before privileged phases. For fresh commissioning, stage configuration after installation and pairing.
+Apply the generated service profile after its native preflight. Do not copy pilot SHM units or IDs.
 
 ## Bounded build and protected handoff
 
@@ -349,12 +340,16 @@ only after a zero exit status. Do not mix diagnostics into that JSON.
 | Prepare / unprivileged | `prepare --input HOST --sha256 HOST_SHA --artifact-cache CACHE --output PREPARED`; retain `PREPARED/profile.json` and its digest. |
 | Build preflight / unprivileged | `preflight --for build --input PROFILE --sha256 PROFILE_SHA --artifact-cache CACHE`; verify current native identity, package and Python assumptions. |
 | Build / unprivileged | `build --input PROFILE --sha256 PROFILE_SHA --artifact-cache CACHE --output CANDIDATE`; retain `CANDIDATE/release.json`, staged payload and `build.log`. Upstream checks must pass. |
-| Configuration check / unprivileged | `preflight --for configure --input CONFIG --sha256 CONFIG_SHA`. |
-| Configuration staging / unprivileged | `configure --input CONFIG --sha256 CONFIG_SHA --output CONFIGURATION`; review rendered files. Create the service profile bound to this configuration and the generated release. |
 | Install preflight / root | `preflight --for install --input RELEASE --sha256 RELEASE_SHA`; save a fresh install state. Daemons must be stopped; bootstrap time may remain active. |
 | Install / root | `install --input RELEASE --sha256 RELEASE_SHA --state STATE --state-sha256 STATE_SHA --journal INSTALL_JOURNAL`; require `copied_not_activated` in `receipt.json`. |
+| Inspect installed release / root | `inspect --input RELEASE --sha256 RELEASE_SHA`; compare all installed files with the new manifest. |
+| Refresh and pair / root | Run `/usr/sbin/ldconfig -X`, then the [bounded native pairing command](#native-input-rendering-and-pairing-discovery). Retain the result and digest. |
+| Generate inputs / operator | Run the linked `prepare-fleet-inputs.py service` command on that host and boot. Use its `configuration.json`, `service.json` and reported digests as CONFIG and SERVICE. |
+| Configuration check / unprivileged | `preflight --for configure --input CONFIG --sha256 CONFIG_SHA`. |
+| Configuration staging / unprivileged | `configure --input CONFIG --sha256 CONFIG_SHA --output CONFIGURATION`; review rendered files. Keep the generated SERVICE bound to CONFIG and RELEASE. |
 | Apply preflight / root | `preflight --for apply-configuration --input SERVICE --sha256 SERVICE_SHA`; save a new apply state. This invokes the real systemd unit parser and checks installed release/device/service state. |
 | Apply / root | `apply-configuration --input SERVICE --sha256 SERVICE_SHA --state STATE --state-sha256 STATE_SHA --journal APPLY_JOURNAL`; require `configured_inactive` in `status.json`. |
+| Prove recovery / root | Follow [deadline recovery](#recovery-and-interruptions) using `preflight --for prove-recovery` and `prove-recovery`. Verify native expiry, restoration and bootstrap health before intended activation. |
 | Activate preflight / root | `preflight --for activate --input SERVICE --sha256 SERVICE_SHA`; save a new activation state after application. |
 | Activate / root | `activate --input SERVICE --sha256 SERVICE_SHA --state STATE --state-sha256 STATE_SHA --journal ACTIVATE_JOURNAL`; require `awaiting_acceptance`; boot enablement remains disabled and the timer remains armed. |
 | Independent client / operator | Transfer `ACTIVATE_JOURNAL/client-challenge.json` with its digest to the declared client using the approved channel. Run `check-client --input CHALLENGE --sha256 CHALLENGE_SHA`; return captured JSON and its digest. |
@@ -384,9 +379,7 @@ Activation now separates trial from persistence and provides independent systemd
 recovery. Client results must match the challenge, boot, service invocation and
 source addresses, be at most 120 seconds old and arrive with at least five
 minutes remaining before expiry for bounded commit/recovery. Native
-acceptance rechecks health before enabling startup. These are repository-qualified
-controls; actual systemd expiry, external client behavior and reboot persistence
-still need the later authorized native trial. The selected Phase 4 replacement and its execution authority are recorded in readiness.
+acceptance rechecks health before enabling startup. Apply the stated acceptance bounds to the host being commissioned.
 
 ### RTC write and reboot receipt for fresh hosts
 
@@ -416,7 +409,7 @@ clockmaker.py verify-postboot-rtc --input "$service" --sha256 "$service_sha" \
 Fresh-host reboot acceptance requires the accepted postboot rtc.json alongside
 the normal precision and independent client results. It identifies the original
 write by digest and records the new boot's kernel initialization epoch. Ordinary
-service sampling remains read-only. Battery retention requires a power-loss test.
+service sampling remains read-only. A warm reboot establishes kernel initialization only. Aaron accepted the battery-retention evidence limitation for both production hosts.
 
 ## Committed-service and post-reboot measurements
 
@@ -475,76 +468,6 @@ existing check-client command on the independent host and bind each result to
 its challenge digest, nonce, boot, invocation and source addresses. Do not reuse
 accept-service on an already consumed activation plan.
 
-## Installed helper corrections without a source rebuild
-
-For an existing installed service, use `prepare-fleet-inputs.py refresh-service`
-with the previous service profile, configuration and helper-update release,
-each bound by its digest, plus `--previous-release` bound by that service profile.
-For `cli-only`, only the two CLI payloads may change; all startup/native payloads
-and the complete configuration remain unchanged. For `cli-and-startup`, the
-selected CLI, supervisor/PPS and SHM payloads may change and the current startup
-policy is applied. Both reject other runtime/receiver changes. Both preserve
-mapping, credentials, NTP/unit/leap bytes and health/client criteria. They do not
-manufacture new pairing or boot evidence. Fresh native admission checks installed
-state and hardware; fresh installations use `service` with same-boot pairing.
-Publish through configuration preflight/apply before activation; recover
-service/configuration before reversing the helper update.
-
-Both generation paths use one publisher and the same service-profile validator
-as live admission. This checks release/configuration identity, daemon/startup
-configuration, storage/leap inputs, peer mapping, health bounds, credentials and
-independent client addresses before writing generated files. Live admission also
-resolves actual account IDs and performs native state checks. Offline validation
-is not target acceptance; fresh pairing and retained installed inputs are different
-evidence sources for the same final contract.
-
-For this startup correction, use `refresh-cli --include-startup` to stage both
-CLI helpers, `timeservice.py`, `pps-startup.py` and the SHM sources from the
-repository against the complete retained release. It also compiles the native
-SHM helper on that build host. A CLI-only refresh rejects missing or older startup
-dependencies; use the full startup refresh when that diagnostic requires it.
-Inspect the actual delta; all other payloads and source-build provenance remain
-unchanged. Publish through the existing install/update and reverse-order recovery
-path. Staging is local preparation, not permission to install it.
-
-For a clockmaker CLI correction on an inactive service, use the corrected owner
-entrypoint to prepare a candidate from the protected original release and stage:
-
-```sh
-python3 -I -B CLOCK refresh-cli --input OLD_RELEASE --sha256 OLD_SHA --output CANDIDATE
-python3 -I -B CLOCK preflight --for install --input NEW_RELEASE --sha256 NEW_SHA --previous OLD_RELEASE --previous-sha256 OLD_SHA
-python3 -I -B CLOCK install --input NEW_RELEASE --sha256 NEW_SHA --previous OLD_RELEASE --previous-sha256 OLD_SHA --state STATE --state-sha256 STATE_SHA --journal UPDATE_JOURNAL
-```
-
-These are argument forms, not execution authorization. Bind exact paths/digests
-and save the native preflight stdout as STATE before installation. The candidate
-verifies every original staged payload, replaces only clockmaker.py and
-clockmaker-service.py, and preserves build provenance with a previous-release
-digest. The existing installer skips matching files, retains backups and records
-only actual replacements. GPSD/NTPsec binaries are not rebuilt or rewritten.
-
-Bind subsequent service inputs to the new full release manifest and verify the
-installed payload against it. Preserve the original release and service profile;
-write a new profile with the same configuration/health/client settings and the
-new release reference. Check both installed CLI bytes against the candidate and
-require the subsequent service preflight to verify the full candidate before continuing. Do not declare the
-installed CLI corrected merely because a separate controller copy works.
-
-For interrupted publication, inspect the update receipt and use its ordinary
-rollback command under the approved recovery scope. Reverse service/configuration
-first when applicable. Undo the CLI update before using the original source
-installation receipt; never apply that old receipt directly over changed CLI
-files. A healthy completed CLI update may remain in a fail-forward hold.
-
-Use the most recently installed release as OLD_RELEASE after a successful update.
-Derive expected replacements from its actual delta; a later service-helper-only
-correction does not require rewriting the unchanged CLI. Keep every receipt needed
-to reverse updates before applying an older source-install rollback.
-
-Preflight emits native unit observations on stderr before checking required
-properties. Retain both streams; stdout alone is the state JSON. MainPID belongs
-to service units, while socket and timer admission uses common state properties.
-
 ## Recovery and interruptions
 
 - Before effects, preserve the serving peer, attended console/media access and
@@ -597,26 +520,27 @@ to service units, while socket and timer admission uses common state properties.
   continuity and client health. Record whether recovery restored bootstrap only
   or the accepted precision service. Recovery cannot undo clock corrections.
 
-## Completion and remaining work
+## Installation acceptance record
 
-A second-host result must identify the exact revision, profile/artifacts, native
-build results, installation/configuration receipts, acceptance measurements,
-recovery outcome and reboot outcome. Missing gates remain open. Confirm no prior
-pilot evidence was used and that the same procedure works from the supplied
-checkout/cache/host inputs. Preserve failed criteria and OBS-02/D1–D5 limitations.
+Record the host identity, checkout revision, profile and artifact digests, native
+build result, installation and configuration receipts, recovery result, client
+and stability measurements, RTC write receipt and post-reboot verification.
+Record failed or unmeasured criteria and the operator’s disposition. Use the
+new host’s evidence for its production decision.
 
-J2 production acceptance is complete; the Phase 4 review binds the selected
-replacement host, current inputs, client/recovery commands and deadlines to this
-reusable procedure. Selection is not execution approval.
-Do not execute this generic document or treat local tests as native acceptance.
-NTP maintenance scheduling (leap refresh, statistics retention and reporting)
-and fleet monitoring integration remain separate reusable-procedure work; core
-service qualification does not install or accept them. After native qualification,
-map remaining callers before retiring historical wrappers. Evidence deduplication
-or deletion requires a separate retention scope.
+## Maintainer qualification without spare hardware
 
-The independent client runs on the explicitly named Linux host with Python 3
-and working dual-stack/mDNS paths; it does not need the server's Debian 13/aarch64
-platform. Check actual probe capabilities before activation. The current checker
-is not a native Windows implementation; WSL multicast failure cannot establish
-absence of discovery. Configuration-only recovery retains its 1800-second bound.
+Maintainers can replay preparation and configuration against retained inputs to
+check a change to the installer. Attribute native results to the original host,
+boot, release and invocation. Pairing, activation, recovery, RTC write and reboot
+require hardware. The [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger)
+tracks uninterrupted fresh-install qualification under P4-W-031.
+
+For an offline repeat, point `HOST`, `CACHE` and `CONFIG` at the exported inputs
+and supply their retained hashes. Use new output directories. Run the table's
+`prepare`, `preflight --for configure` and `configure` commands. Compare
+`profile.json` field by field and compare the entire staged directory with the
+retained configuration preview. Verify each changed helper against the current
+checkout. Record differences and skipped native stages before drawing conclusions.
+Retained records are regression inputs only. A fresh installation consumes the
+new host's own observations.

@@ -1,11 +1,6 @@
 # Separate-host ntpviz pipeline
 
-The permanent J1-SVMF dashboard was accepted November 30 with retained late
-boundary-check and existing limitations. Use [PERMANENT.md](PERMANENT.md) for
-its recurring lifecycle. [Readiness](../docs/PRODUCTION-READINESS.md) owns current
-status, including Aaron's deferred reboot-persistence check. Earlier bounded
-trial helpers below are provenance and qualification tools, not the permanent
-service's deployment instructions.
+Use the [permanent installation and operations procedure](PERMANENT.md) for either NTP node on J1-SVMF. Select the node profile before creating its reader, key or timers. [Production readiness](../docs/PRODUCTION-READINESS.md) records acceptance for each dashboard.
 
 `build.py` builds the pinned NTPsec 1.2.5 release with the destination's Python
 and compiler. It stages upstream installation privately, then retains only
@@ -42,13 +37,9 @@ qualification binary to J1-SVMF.
   restores the previous report. Failed rendering cannot replace it.
 
 Raw snapshots and keys must remain outside the served tree. A dedicated
-read-only collector must not join J2's writable `ntp` group. The [bounded trial runbook](DEPLOYMENT.md) owns account/key installation and
-cleanup. It changes no source ACLs. The local spool uses root ownership plus the ntp
-supplementary group, an empty capability set and a read-only source mount to
-read mixed retained ownership; remote collection remains unprivileged. `job.py` consumes at most two attempts and
-records partial failure; the native units impose resource/time bounds. The
-trial tests one hourly refresh; permanent cadence remains measurement-dependent. Do not run
-these helpers against production under a consumed inspection approval.
+read-only collector must not join J2's writable `ntp` group. Follow the [account, credential and withdrawal procedure](permanent/EXECUTION.md) for the selected instance. The local spool uses the ntp group for read access. The remote reader collects the spool through a restricted SSH key.
+
+The [November 2026 trial](DEPLOYMENT.md) records the original two-attempt qualification.
 
 Apache configuration belongs to
 [homelab-monitoring-observability/Apache2](../../../homelab-monitoring-observability/Apache2/README.md),

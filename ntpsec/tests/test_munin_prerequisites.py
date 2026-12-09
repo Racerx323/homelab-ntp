@@ -28,10 +28,9 @@ class MuninTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
         self.profile=self.root/'profile.md';self.profile.write_text('Review draft, not deployed.\n')
-        p=patch.dict(r.SOURCES,{'profile-review.md':self.profile,'package-qualification.md':self.profile,
-                             'network-profile.py':self.profile,'network-profile-tests.py':self.profile,
+        p=patch.dict(r.SOURCES,{'network-profile.py':self.profile,'network-profile-tests.py':self.profile,
                              **{key:self.profile for key in ('network-readiness.py','network-readiness-tests.py',
-                                                           'network-readiness-review.md','network-ipam.yaml')}});p.start();self.addCleanup(p.stop)
+                                                           'network-ipam.yaml')}});p.start();self.addCleanup(p.stop)
 
     def test_contact_credentials_and_url_queries_are_not_exported(self):
         p=self.root/'munin.conf'

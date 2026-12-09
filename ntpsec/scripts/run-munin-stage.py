@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import runpy
 import os
 from pathlib import Path
 import re
@@ -50,26 +51,6 @@ def archive_files(raw,digest,reserve=900):
     return spec,files
 
 
-def render_reporter(raw):
-    marker=b'\nexit 0\n'
-    if not raw.endswith(marker) or b'ntp-maintenance-success.py' in raw:raise ValueError('unexpected reporter source')
-    hook=b'''\n# Test, lock-skip and failure paths never reach this real completion point.
-if ! /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py reporting; then
-    report_failure 1 \\
-        "Needrestart completion record failed on ${SYSTEM_ID}" \\
-        "The real scan completed, but its protected success record could not be written."
-    exit $?
-fi
-'''
-    return raw[:-len(marker)]+hook+marker
-
-
-def render_rule(raw):
-    if raw.count(b'    firstaction\n')!=1 or raw.count(b'    endscript')!=1:raise ValueError('unexpected cleanup rule')
-    a=raw.index(b'    firstaction\n');b=raw.index(b'    endscript',a)
-    return raw[:a]+b'    firstaction\n        /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py retention\n'+raw[b:]
-
-
 def accepted_capture(path):
     raw=(path/'inspection.tar').read_bytes();r=json.loads((path/'result.json').read_text());data=(path/'stdout.txt').read_bytes();c=json.loads(data)
     with tarfile.open(fileobj=io.BytesIO(raw)) as t:
@@ -78,6 +59,13 @@ def accepted_capture(path):
             or c.get('operation_id')!=s['operation_id'] or c.get('spec_sha256')!=sha(encoded(s))):raise ValueError('accepted node readiness required')
     if s.get('mode')!='node' or s.get('hostname')!='j2-svntp1':raise ValueError('fixed node readiness identity')
     return s,c,known,sha(raw),sha(data)
+
+
+def reviewed_node_packages():
+    manifest = json.loads((ROOT/'configs/installation-assets.json').read_bytes())
+    select = runpy.run_path(str(ROOT/'scripts/fetch-installation-assets.py'))['reviewed_packages']
+    fields = ('package', 'version', 'architecture', 'filename', 'url', 'sha256', 'size')
+    return [{key: row[key] for key in fields} for row in select(manifest, 'munin')]
 
 
 def seal(args):
@@ -104,7 +92,8 @@ def seal(args):
             raw=(FLEET/n).read_bytes()
             if release.get('homelab-monitoring-observability/Munin/'+n)!=sha(raw):raise ValueError('qualified profile input changed')
             worker['artifacts'][n]=sha(raw);files['profile/'+n]=raw
-        packages=json.loads((ROOT/'configs/munin-package-review.json').read_text())['packages'];worker['packages']=packages
+        packages = reviewed_node_packages()
+        worker['packages'] = packages
         for row in packages:
             if Path(row['filename']).name!=row['filename']:raise ValueError('package filename')
             raw=(args.packages/row['filename']).read_bytes()
@@ -118,15 +107,14 @@ def seal(args):
     else:
         files['worker.py']=(ROOT/'scripts/install-maintenance-producers.py').read_bytes()
         files['inputs/helper.py']=(ROOT/'scripts/maintenance-success.py').read_bytes()
-        files['inputs/reporter.sh']=render_reporter((ROOT/'scripts/needrestart.sh').read_bytes())
-        files['inputs/retention.conf']=render_rule((ROOT/'templates/ntpstats-retention.logrotate').read_bytes())
+        files['inputs/retention.conf']=(ROOT/'templates/ntpstats-retention-with-receipt.logrotate').read_bytes()
         worker.update(state_root=str(stage/'producer-state'),input_root=str(stage/'inputs'),files={},
                       job_inputs={path:{key:c['files'][path][key] for key in ('sha256','mode')}
                                   for path in ('/etc/cron.d/needrestart_check','/var/lib/ntpstats-retention/trigger')})
-        for target,inputname,mode in [('/usr/local/libexec/ntp-maintenance-success.py','helper.py',0o644),('/usr/local/sbin/needrestart.sh','reporter.sh',0o755),('/etc/logrotate.d/ntpstats-retention','retention.conf',0o644)]:
+        for target,inputname,mode in [('/usr/local/libexec/ntp-maintenance-success.py','helper.py',0o644),('/etc/logrotate.d/ntpstats-retention','retention.conf',0o644)]:
             before=None if inputname=='helper.py' else c['files'][target]['sha256']
             if inputname!='helper.py':
-                source=ROOT/('scripts/needrestart.sh' if inputname=='reporter.sh' else 'templates/ntpstats-retention.logrotate')
+                source=ROOT/'templates/ntpstats-retention.logrotate'
                 if sha(source.read_bytes())!=before:raise ValueError('accepted producer source drift')
             worker['files'][target]={'input':inputname,'mode':mode,'before_sha256':before,'after_sha256':sha(files['inputs/'+inputname])}
     inventory=(ROOT.parent.parent/'homelab-server-configs/inventory/prod/hosts/j2-svntp1.yaml').read_bytes()
@@ -279,14 +267,14 @@ listeners, exact installed sources/settings/links and NTP continuity. Independen
 controller TCP-connect checks use both literal families; application protocol
 collection from the allowed master is a separate master stage. No master contact,
 registration, scheduler or notification. Failed local or TCP acceptance invokes
-only authored service containment; packages/guard/backups remain.''' if node else '''Install only the fixed root-owned helper and rendered reporter/retention rule.
+only authored service containment; packages/guard/backups remain.''' if node else '''Install only the fixed root-owned completion helper and statistics retention rule.
 Acquire existing reporter and global logrotate locks nonblocking; do not create
 lock files, run jobs, rotate logs or acquire unrelated locks. Save exact original
 bytes privately; install helper first and then hooks through atomic replace/fsync.
 Provision /var/lib/needrestart-reporting root:root 0700; preserve retention state.
 The rule invokes real four-stream 30-day cleanup before success recording; the
-reporter records only after a real quiet/actionable scan succeeds, after any
-required mail submission. Tests, lock skips and failures do not advance records.
+fleet needrestart schedule owns reporting. After provisioning, verify exactly one
+reporting writer and its genuine scheduled completion under the fleet procedure.
 No synthetic records, package action, schedule/service restart, real scan or mail.
 Use actual scheduled completions to accept each record later. Restore only
 matching authored hooks/helper on failure, retaining genuine records/evidence.'''

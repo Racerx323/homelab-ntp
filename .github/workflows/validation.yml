@@ -36,8 +36,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: Racerx323/homelab-server-configs
-          ref: dd1eaa0c10fa24f9e0308e2572f0733fd475a0eb
+          ref: e6760b50e18ef2c0baa73536c4de0bda732969de
           path: homelab-server-configs
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Racerx323/homelab-dns
+          ref: 1f635464935ae7c2917888731a1897bfc4cfd8e5
+          path: homelab-dns
           persist-credentials: false
       - name: Run synthetic collector tests
         run: ntpsec/tests/run.sh

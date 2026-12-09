@@ -17,6 +17,7 @@ for their existing callers and are not fresh-install prerequisites.
 | Task | Canonical document |
 | --- | --- |
 | Invoke clockmaker and understand its inputs | This README and the CLI command reference below |
+| Find the configuration for either production host | [Configuration by host](configs/README.md) |
 | Commission a fresh host, including foundation/owner handoffs | [Fleet qualification](docs/FLEET-QUALIFICATION.md) |
 | Operate, diagnose, maintain or recover an installed service | [Operations](docs/OPERATIONS.md) |
 | Understand topology, ownership and acceptance requirements | [Architecture plan](docs/ntp-architecture-deployment-plan-v1.0.md) |
@@ -34,39 +35,11 @@ their owning repositories.
 
 ## Fresh source lifecycle
 
-1. Supply a hash-bound host JSON with `schema: 1`, `hostname`, `recipe` containing
-   `path` and `sha256`, `packages` mapping installed package names to versions,
-   and `python` containing `executable`, `version` (major/minor integers) and
-   `module_directory`. Recipe paths are relative to the host JSON. Use current
-   inventory/observations, not an accepted foundation archive. The source recipe
-   remains `configs/source-build-recipe.json`; Python/package facts are inputs,
-   not claims that preparation has inspected a host.
-2. Run `clockmaker.py prepare --input HOST_JSON --sha256 HOST_SHA --artifact-cache CACHE --output PREPARED`.
-   Preparation is offline, verifies pinned source bytes and writes only a private
-   `profile.json`. It does not copy the cache or substitute values into code.
-   Source authentication remains the declared recipe/release verification boundary.
-3. On the authorized target, run `clockmaker.py preflight --for build --input PROFILE --sha256 PROFILE_SHA --artifact-cache CACHE`.
-   `build` and `update` use that same input reader and repeat native identity,
-   package versions, Python compatibility, source and helper hash checks. Invoke
-   either with the same input/cache arguments and a new `--output CANDIDATE`.
-   Source paths default to the profile directory for existing callers.
-4. Stage host configuration with the existing configuration-profile schema:
-   `clockmaker.py preflight --for configure --input CONFIG_PROFILE --sha256 CONFIG_SHA`,
-   then `configure` with the same inputs and a new `--output CONFIGURATION`.
-   Both use the same validator and hash-bound file reader. This stages files;
-   it does not install systemd units or start services.
-5. During approved cutover with daemons stopped, use
-   `clockmaker.py preflight --for install --input RELEASE --sha256 RELEASE_SHA`
-   and retain its JSON stdout as the current destination state. It validates
-   staged payloads, destination parents, package conflicts and stopped daemons.
-   `install` takes the same release plus `--state STATE --state-sha256 STATE_SHA`
-   and a new protected `--journal JOURNAL`; it repeats checks before mutation.
-   The journal parent must be root-owned and not group/world writable. For
-   updates, both commands also take `--previous RELEASE --previous-sha256 SHA`.
-6. Retain the installation receipt and backup for `rollback --input RECEIPT --sha256 RECEIPT_SHA`.
-   Installation/rollback copy files without activating services. Configuration
-   application and activation use the service lifecycle below. Native acceptance
-   remains separate; local tests do not authorize target operations.
+Follow the [fleet commissioning sequence](docs/FLEET-QUALIFICATION.md#execution-sequence-after-approval)
+for fresh installation, receiver pairing and configuration. The install receipt
+and protected backup support `rollback --input RECEIPT --sha256 RECEIPT_SHA`.
+For an update, install preflight and installation also require
+`--previous RELEASE --previous-sha256 SHA`.
 
 Preparation and staging outputs must not already exist. Preflight does not grant
 authorization or suppress execution-time checks. Build logs and installation
@@ -89,7 +62,7 @@ These modes implement the Raspberry Pi UART/PPS platform currently supported by
 `timeservice.py`: `/dev/serial0`, `/dev/pps0`, and the runtime paths below.
 They do not provision accounts, hardware overlays, networking or fleet packages.
 The target needs a non-root NTP user/group, systemd, the installed release from
-fresh preparation (including all eight helpers), and an inactive/disabled
+fresh preparation (including the declared fleet helpers), and an inactive/disabled
 `timeservice.service`. Conflicting time/GPSD services and sockets must be inactive.
 The supported bootstrap is `systemd-timesyncd.service`, enabled or disabled and
 active or inactive. Other baselines fail preflight for explicit adaptation.
@@ -253,62 +226,23 @@ owned by `homelab-server-configs`. Munin is owned by
 Clockmaker checks explicit prerequisite contracts rather than installing those
 applications. NTP-specific reporting and metrics integration remain relevant.
 
-## Initial implementation map
+## Installer and support entrypoints
 
-These are migration destinations, not permission to delete files. Validate callers
-and tests before moving code; some workers mix reusable logic and pilot policy.
-
-| Lifecycle / owner | Existing implementation | Required change |
-| --- | --- | --- |
-| Clockmaker build/update | `clockmaker.py`, `pinup.py`, `fetch-installation-assets.py`, `prepare-source-build.py`, `source-build-stage.py`, `run-source-build.py` | New clockmaker prepare/preflight use explicit inputs; preserve legacy wrappers for historical callers until migrated. |
-| Clockmaker inspect/install/configure/rollback | `clockmaker.py`, `runtime-artifacts.py`, `inspect-source-destinations.py`, `source-install-stage.py`, `run-source-install.py` | Shared source/configuration/install validators are implemented; current snapshots and optional prior installed releases drive file installation. |
-| NTP runtime and health | `timeservice.py`, `gpsd-pairing.py`, `pps-startup.py`, `shm-access.py`, `shm-access.c`, `measure-time-service.py`, `check-time-client.py`, `check-pps.py` | Retain needed behavior; separate hardware/platform inputs from implementation and expose acceptance through the lifecycle. |
-| Activation and boot integration | `run-gpsd-acquisition.py`, `service-cutover-stage.py`, `production-transition.py`, `production-boot.py`, `service-monitor-stage.py` and their runners | Fresh application/activation now use `clockmaker-service.py`; native platform acceptance and remaining historical caller migration are separate. |
-| NTP maintenance/reporting | `statistics-retention.py`, `leap-activation.py`, `mail-reporting.py`, `maintenance-success.py` and their runners | Keep NTP behavior; use fleet notification prerequisites and current installed state. |
-| Fleet prerequisites | `foundation-*`, `prepare-foundation.py`, package-resolution helpers, `webmin-*`, `run-webmin-*`, `needrestart.sh`, base-OS `maintenance-*`, `run-watchdog-inspection.py` | Separate generic OS/application ownership from NTP build dependencies; migrate reusable fleet behavior to its owner before retiring wrappers. |
-| Monitoring integration | `run-munin-*`, `read-munin-health-state.py`, `inspect-munin-ntp-selection.py`, `install-maintenance-producers.py` | Keep an explicit NTP integration contract; move general installer/poller ownership to monitoring. |
-| Historical continuations | `continue-foundation.py`, `continue-source-acceptance.py`, `run-host-recovery-continuation.py`, `leap-timer-correction.py`, `maintenance-native-files.py` | Preserve historical artifacts; extract reusable fixes and remove consumed-operation dependencies from the supported path. |
-| Host/network provisioning | `host-network-stage.py`, `run-host-network.py`, `host-configuration-stage.py`, `run-host-configuration.py`, `rtc-commissioning.py` | Separate network/fleet policy from NTP hardware integration; consume owned inventory and platform profiles. |
-
-Script names above are relative to `scripts/`. Remaining diagnostics and tests
-must be classified by actual callers during each migration, not deleted by name.
-Keep release recipes in `configs/`; distinguish host overrides and accepted pilot
-snapshots from defaults. Keep templates separate from rendered configurations.
-`configs/j2-svntp1-ntp.conf` represents the accepted peer configuration. Its stale
-candidate comment was corrected locally; executable directives are unchanged.
-Captured originals and sealed operations remain byte-exact historical records.
-Neither that host mirror nor the final fleet template alone specifies the complete
-first-start commissioning process.
+| Task | Entrypoint |
+| --- | --- |
+| Build, install, start or recover an NTP node | Follow [Fleet Qualification](docs/FLEET-QUALIFICATION.md). It identifies the inputs for `prepare-fleet-inputs.py` and the ordered `clockmaker.py` commands, including RTC commissioning. |
+| Maintain either production host | Use [Operations](docs/OPERATIONS.md) and [base OS maintenance](docs/BASE-OS-MAINTENANCE.md). Foundation owns package updates, Webmin and needrestart. |
+| Verify NTP and monitoring after maintenance | Follow [post-maintenance checks](docs/OPERATIONS.md#after-maintenance). The monitoring owner consumes the NTP statistics inspector; the watchdog owner consumes the node, watchdog and cutover inspectors. |
+| Diagnose NTS transport | The [network owner](../../homelab-network/Ubiquiti/ntp-ipv6/prepare.py) prepares the diagnostic. Its runner loads cutover inspection, protected staging and foundation transport code from this checkout. |
+| Investigate an earlier commissioning attempt | See [deployment history](HISTORY.md) for the outcome and original evidence. |
 
 ## Implementation sequence and acceptance
 
-Use the [second-host qualification procedure](docs/FLEET-QUALIFICATION.md) for
-the complete command sequence, prerequisites and acceptance boundaries. It is
-implemented in parts; the complete fresh-host procedure remains unqualified.
-Use [current readiness](docs/PRODUCTION-READINESS.md#decision-and-next-action) and
-the [approved commissioning contract](docs/ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance)
-for the accepted baseline and remaining first-start/owner-handoff work.
-
-1. Implemented shared preparation/preflight inputs, offline two-host checks and
-   fresh configuration/activation with recovery. Qualify the actual second-host
-   platform, service health, recovery and reboot persistence under live approval
-   only after J2-SVNTP1 production deployment is accepted.
-2. Replace pilot constants and predecessor-operation prerequisites in the
-   fresh-install path. Keep generic fleet installers outside that path.
-3. Exercise a second host profile from a clean checkout with a caller-selected
-   artifact cache/output directory, without historical evidence or pilot paths.
-   Local checks establish portability only; authorized native deployment and
-   recovery remain separate acceptance requirements.
-4. Reconcile tests with supported behavior. Retire unused continuations only
-   after checking callers, preserving historical evidence and updating docs.
-5. Prepare a separate evidence-retention/deletion inventory. Deduplicate large
-   artifacts by digest; preserve unique outcomes and usable recovery copies.
-   No evidence deletion is authorized by this migration map.
-
-[Architecture requirements](docs/ntp-architecture-deployment-plan-v1.0.md),
-[operations](docs/OPERATIONS.md), and [current readiness](docs/PRODUCTION-READINESS.md)
-retain their distinct roles. Existing OBS-02 acceptance and D1–D5 limitations,
-other accepted outcomes and remaining production gates are unchanged.
+Use [Fleet Qualification](docs/FLEET-QUALIFICATION.md#commissioning-lessons-and-owner-handoffs)
+for the ordered handoffs, the [governing plan](docs/ntp-architecture-deployment-plan-v1.0.md#replacement-commissioning-and-acceptance)
+for acceptance criteria, and [readiness](docs/PRODUCTION-READINESS.md) for host results
+and P4-W-031. Both hosts reached production. The replacement completed the
+sequence across several releases.
 
 The independent client runs on the explicitly named Linux host with Python 3
 and working dual-stack/mDNS paths; it does not need the server's Debian 13/aarch64
@@ -325,3 +259,11 @@ credentials in a bounded native unit. Neither helper imports pilot records. See
 [the fleet sequence](docs/FLEET-QUALIFICATION.md#native-input-rendering-and-pairing-discovery)
 for ordering, protection and cleanup. Local qualification does not establish
 fresh-host activation, recovery or reboot acceptance.
+
+### Optional observation replay
+
+Run `python3 -I -B ntpsec/tests/test_service_observation.py` from the repository
+root. Set `OBS09_RETAINED_RUN` and `OBS09_RETAINED_BUNDLE` to replay a complete
+historical capture and its frozen inputs. Set `OBS09_NATIVE_IMAGE` to the local
+Munin validation image to exercise the native parser using network-disabled
+Podman. The ordinary suite runs the portable checks without private captures.

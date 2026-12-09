@@ -1,16 +1,15 @@
 # Permanent ntpviz lifecycle
 
-Permanent deployment was accepted November 30 with the retained limitations in
-[readiness](../docs/PRODUCTION-READINESS.md). P1–P6 below own the approved operating
-policy; the proposal preserves its measured basis and decision history.
-The [coordinated command runbook](permanent/EXECUTION.md) binds commissioning,
-first-send ordering, acceptance and restoration. This procedure is not live authority. The trial runbook and its consumed receipts
-remain historical; use current repository inputs and a current-operation backup.
-No pilot receipt or private evidence directory is required at runtime.
+Use this procedure to commission and operate the dashboards for `j2-svntp` and
+`j2-svntp1` on J1-SVMF. Select the source node in the
+[command runbook](permanent/EXECUTION.md). It covers installation, publication,
+scheduled acceptance and withdrawal. [Readiness](../docs/PRODUCTION-READINESS.md)
+records the accepted state and limitations of each instance.
 
 ## Inputs and ownership
 
-Use `permanent/svmf.json`, `pipeline.py`, `recurring.py`, `spool.py`,
+Use `permanent/svmf.json` for `j2-svntp1` or
+`permanent/j2-svntp/master-profile.json` for `j2-svntp`. Bind `pipeline.py`, `recurring.py`, `spool.py`,
 `resource_admission.py`, `job.py` (resource reader only), `build.py` and
 `build-launch.py`. Build the declared NTPsec release on master; use its verified
 manifest and native ABI, not a workstation binary. The permanent units live under
@@ -25,9 +24,7 @@ backup. Nothing here changes listeners, fleet ingress, Caddy or source retention
 ## Installation and admission
 
 The execution review must bind exact files, hosts, permitted native commands and
-recovery. Reuse the bounded trial's proven native account/build/key/site commands,
-with these permanent inputs; never execute its expired configuration or two-start
-controller. Before mutation record current host identity/boot, service health,
+recovery. Use the coordinated runbook for the selected instance’s accounts, build, key and site. Before mutation record current host identity/boot, service health,
 protected hashes, listeners, certificate/SAN/ACL and current owned-path inventory.
 Stop on foreign objects. A routine reboot before admission is allowed; an
 unexpected reboot during deployment requires reconciliation.
@@ -227,7 +224,7 @@ mirror wholesale. DNS recovery restores only the admitted post-retraction bytes.
 ## Approved operating policies
 
 Aaron approved P1–P6 on November 27. The [measured trial outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/ntpviz-trial-20261127-v4/outcome.md) supports these operating limits. The [governing plan](../docs/ntp-architecture-deployment-plan-v1.0.md#phase-3a-and-3b-acceptance-criteria) specifies deployment acceptance.
-The late boundary-check limitation and AB-W-022 reboot deferral remain in readiness.
+The late boundary-check limitation remains in readiness. The [December 8 reboot](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-master-reboot-20261208-v1/outcome.md) verified scheduled publication for both hosts.
 
 ### P1 — cadence and workload limits
 

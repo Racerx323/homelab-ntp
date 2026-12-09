@@ -354,14 +354,19 @@ def entry(spec,files,mode,proofs=None):
     raise ValueError('closed diagnostic mode required')
 
 
+def checkout_sources(files):
+    code = dict(PATHS, **{'helper.py':'scripts/foundation-install.py'})
+    if 'observation.py' in files:
+        code['observation.py'] = 'scripts/inspect-source-destinations.py'
+    return code
+
+
 def prepare(bundle,checksum):
     c=load(ROOT/'scripts/run-service-cutover.py');t=load(ROOT/'scripts/run-foundation-preflight.py')
     raw=t.private_file(bundle,16*1024**2)
     if sha(raw)!=checksum:raise ValueError('approved diagnostic archive required')
     files=c.unpack(raw);spec=json.loads(files['spec.json']);validate(spec,files)
-    code = dict(PATHS, **{'helper.py':'scripts/foundation-install.py'})
-    if 'observation.py' in files:
-        code['observation.py'] = 'scripts/inspect-source-destinations.py'
+    code = checkout_sources(files)
     if any(files[n]!=(ROOT/p).read_bytes() for n,p in code.items()) or t.private_file(bundle.parent/'known_hosts',4096)!=files['known_hosts']:
         raise ValueError('reviewed controller/input drift; reseal required')
     for mode in ('start','readback','cleanup'):compile(c.payload(spec,files,mode),'sealed-diagnostic-payload','exec')
@@ -519,6 +524,10 @@ def seal(args):
             item=tarfile.TarInfo(name);item.mode=0o600;item.size=len(raw);item.mtime=now;archive.addfile(item,io.BytesIO(raw))
     digest=sha(bundle.read_bytes());prepare(bundle,digest)
     result={'bundle':str(bundle),'sha256':digest,'target':spec['hostname'],'expires_epoch':spec['expires_epoch'],'target_contact':False,'execution_authorized':False}
+    result['checkout_inputs'] = {
+        os.path.abspath(ROOT / path): sha(files[name])
+        for name, path in checkout_sources(files).items()
+    }
     t.write_new(args.output/'sealing.json',result);return result
 
 

@@ -1,13 +1,8 @@
 #!/usr/bin/python3
-"""Offline parser, bounds, and one-shot launcher regression checks."""
-import importlib.util
-import io
-import base64
-import hashlib
+"""Offline parser and bounds regression checks."""
 import json
-import os
+import importlib.util
 from pathlib import Path
-import tarfile
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -24,7 +19,6 @@ def load(name, filename):
 
 
 collector = load('hook_collector', 'hook-closure-preflight.py')
-launcher = load('hook_launcher', 'run-hook-closure-preflight.py')
 CONFIG = 'Config: config\nTemplates: templates\n\nName: config\nDriver: File\nFilename: /var/cache/debconf/config.dat\nReject-Type: password\n'
 
 
@@ -148,94 +142,6 @@ class Collection(unittest.TestCase):
         self.assertTrue(all(argv[0] in ('/usr/bin/dpkg-query', '/usr/bin/dpkg', '/usr/bin/systemctl') for argv in calls))
 
 
-class Launcher(unittest.TestCase):
-    def test_agent_forwarded_without_unrelated_environment(self):
-        with patch.dict(launcher.os.environ, {'SSH_AUTH_SOCK': '/fixture/agent', 'PRIVATE': 'omitted'}, clear=True):
-            self.assertEqual(launcher.ssh_environment(), {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'SSH_AUTH_SOCK': '/fixture/agent'})
-        with patch.dict(launcher.os.environ, {}, clear=True), self.assertRaises(ValueError):
-            launcher.ssh_environment()
-
-    def test_submission_receives_agent_and_records_terminal_result(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            def run(argv, **kwargs):
-                self.assertEqual(kwargs['env']['SSH_AUTH_SOCK'], '/fixture/agent')
-                self.assertNotIn('PRIVATE', kwargs['env'])
-                kwargs['stdout'].write(b'{"state":"collected","gaps":[]}\nHOOK_CLOSURE_EXIT_STATUS=0\n')
-                return SimpleNamespace(returncode=0)
-            argv = ['launcher', '--bundle', str(directory / 'bundle.tar'), '--sha256', 'fixture']
-            with patch('sys.argv', argv), patch.object(launcher, 'prepare', return_value=(b'fixture', {'not_before': 0, 'expires_epoch': 9999999999})), patch.dict(launcher.os.environ, {'SSH_AUTH_SOCK': '/fixture/agent', 'PRIVATE': 'omitted'}, clear=True), patch.object(launcher.subprocess, 'run', side_effect=run):
-                self.assertEqual(launcher.main(), 0)
-            self.assertTrue((directory / 'execution.json').exists())
-            self.assertEqual(json.loads((directory / 'result.json').read_text())['transport_exit_status'], 0)
-
-    def test_transport_is_fixed(self):
-        argv = launcher.transport(Path('/private/evidence'))
-        self.assertEqual(argv[-1], 'cd / && sudo -n -k /usr/bin/python3 -I -B -')
-        self.assertIn('StrictHostKeyChecking=yes', argv)
-        self.assertIn('/dev/null', argv)
-        self.assertNotIn('sudoers', ' '.join(argv))
-
-    def test_registration_blocks_resubmission(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            bundle = directory / 'bundle.tar'
-            (directory / 'execution.json').write_text('{}')
-            argv = ['launcher', '--bundle', str(bundle), '--sha256', 'fixture']
-            with patch('sys.argv', argv), patch.object(launcher, 'prepare', return_value=(b'fixture', {'not_before': 0, 'expires_epoch': 9999999999})), patch.object(launcher.subprocess, 'run') as run, patch.dict(launcher.os.environ, {'SSH_AUTH_SOCK': '/fixture/agent'}):
-                with self.assertRaises(FileExistsError):
-                    launcher.main()
-                run.assert_not_called()
-
-    def test_hash_rejected_before_transport(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bundle = Path(tmp) / 'bundle.tar'
-            bundle.write_bytes(b'fixture')
-            bundle.chmod(0o600)
-            with self.assertRaisesRegex(ValueError, 'hash mismatch'):
-                launcher.prepare(bundle, 'wrong')
-
-    def test_bundle_success_then_rendering_rejection(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            spec = {'hostname': 'j2-svntp1', 'expires_epoch': 9999999999}
-            key = b'fixture-key'
-            known = b'10.1.0.137 ssh-ed25519 ' + base64.b64encode(key) + b'\n'
-            files = {'collector.py': b'', 'launcher.py': Path(launcher.__file__).read_bytes(),
-                     'spec.json': json.dumps(spec).encode(), 'known_hosts': known,
-                     'review.md': b'fixture', 'tests.py': b'fixture'}
-            files['payload.py'] = launcher.render_payload(files['collector.py'], spec)
-            self.assertEqual(files['payload.py'], launcher.render_payload(files['collector.py'], dict(reversed(list(spec.items())))))
-            (directory / 'known_hosts').write_bytes(known)
-            (directory / 'known_hosts').chmod(0o600)
-            bundle = directory / 'bundle.tar'
-            def seal():
-                files['manifest.json'] = json.dumps({'members': {k: launcher.digest(v) for k, v in files.items() if k != 'manifest.json'}}).encode()
-                with tarfile.open(bundle, 'w') as archive:
-                    for name, data in files.items():
-                        info = tarfile.TarInfo(name); info.size = len(data)
-                        archive.addfile(info, io.BytesIO(data))
-                bundle.chmod(0o600)
-                return launcher.digest(bundle.read_bytes())
-            fingerprint = 'SHA256:' + base64.b64encode(hashlib.sha256(key).digest()).decode().rstrip('=')
-            with patch.object(launcher, 'FINGERPRINT', fingerprint):
-                payload, returned = launcher.prepare(bundle, seal())
-                self.assertEqual(payload, files['payload.py'])
-                self.assertEqual(returned, spec)
-                files['payload.py'] += b'print("extra")\n'
-                with self.assertRaisesRegex(ValueError, 'rendering mismatch'):
-                    launcher.prepare(bundle, seal())
-
-    def test_archive_members_rejected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bundle = Path(tmp) / 'bundle.tar'
-            with tarfile.open(bundle, 'w') as archive:
-                member = tarfile.TarInfo('../escape')
-                member.size = 1
-                archive.addfile(member, io.BytesIO(b'x'))
-            bundle.chmod(0o600)
-            with self.assertRaisesRegex(ValueError, 'archive members'):
-                launcher.prepare(bundle, launcher.digest(bundle.read_bytes()))
 
 
 if __name__ == '__main__':

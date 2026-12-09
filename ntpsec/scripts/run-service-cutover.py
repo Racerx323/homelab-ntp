@@ -436,7 +436,7 @@ and `--mode cleanup` using the same archive/hash. Never replay start.
 
 
 def seal(args):
-    raise ValueError('legacy cutover sealing retired; use run-service-monitor.py with current code and accepted revalidation')
+    raise ValueError('legacy cutover sealing retired; use the fleet commissioning procedure')
 
 
 def request(c,directory,spec,files,checksum,mode,stem,endpoint,proofs=None):

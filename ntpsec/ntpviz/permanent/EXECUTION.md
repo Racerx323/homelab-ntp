@@ -9,8 +9,10 @@ DNS owner transaction. A private current-operation record is an output.
 
 ## Boundaries and records
 
-Admission targets are `ama@10.1.0.51` / `j2-svntp1`, `pi@10.1.3.83` /
-`J1-SVMF`, and the two DNS nodes in the owner transaction. Use the sealed Ed25519
+Bind the selected node to its profile and management address (`j2-svntp`
+at 10.1.0.50 or `j2-svntp1` at 10.1.0.51). Record the other node as the
+continuity peer. Admit J1-SVMF at 10.1.3.83 and the DNS nodes covered by
+the reviewed DNS transaction. Use the sealed Ed25519
 keys, aliases, literal addresses, BatchMode, strict host checking, no agent/X11/
 proxy forwarding or connection reuse. Use the existing administration identity
 and `sudo -n`; no credential discovery or authentication workaround.
@@ -307,6 +309,8 @@ mixed-owner dated/active aliases and source metadata. Never change source ACLs.
 
 ## Native build and restricted credential
 
+When adding an instance to a master with an accepted shared renderer, verify its installed manifest, native version and access as the selected render account. Continue at the master `keygen` step. The following build and release-publication commands apply when provisioning a new shared renderer.
+
 Stage the verified source as `/var/lib/ntpviz/source.tar.gz`, ntpviz:ntpviz 0600.
 Require a fresh output and absent `ntpviz-build.service`. Run the bound launcher
 once; its submission receipt is not build acceptance:
@@ -315,11 +319,26 @@ once; its submission receipt is not build acceptance:
 python3 -I -B /opt/ntpviz/build-launch.py --records /opt/ntpviz/build-launch
 ```
 
-Use the qualified build completion procedure in the sealed `DEPLOYMENT.md`
-**Native build launch and completion** section only. Its 45-minute native limit,
-actual resource admission, invocation identity, logs and release-manifest checks
-apply unchanged. None of that document's trial expiry/start/timer instructions
-apply. No dependent step may start on uncertain submission or incomplete build.
+After submission, record current boot ID, unit InvocationID, ExecMainStartTimestampMonotonic
+and the launch receipt. Observe the existing unit at bounded checkpoints, using
+its 45-minute start deadline (and 15-second stop grace), within the approved window. No later phase starts until completion is accepted:
+
+```sh
+systemctl show ntpviz-build.service -p LoadState -p ActiveState -p SubState \
+    -p Result -p ExecMainCode -p ExecMainStatus -p InvocationID \
+    -p ExecMainStartTimestampMonotonic -p ExecMainExitTimestampMonotonic
+journalctl -u ntpviz-build.service --no-pager
+```
+
+Preserve observations before assertions. `activating` means pending, not failure
+or success. Success requires the admitted boot and recorded InvocationID,
+`ActiveState=active`, `SubState=exited`, `Result=success`, `ExecMainCode=1` and
+`ExecMainStatus=0`, the successful pre-workload resource-admission journal
+record, plus complete upstream configure/build/install logs, version
+check and release-manifest verification. Missing/unloaded unit, changed invocation,
+failed/timeout result, or absent release evidence cannot pass. RemainAfterExit
+retains successful native status until explicit cleanup. Never infer success
+from inactive/not-found with default zero fields.
 
 After accepted build, export logs/properties, stop the owned build unit and verify
 no process remains under its cgroup or the new account. Inspect the release tree:

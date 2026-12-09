@@ -56,9 +56,7 @@ The project covers:
 | IPv6 DNS VIP | `fd36:5aa8:6971:1::55` |
 | DHCP NTP servers | `10.1.0.50`, `10.1.0.51` |
 
-UniFi DHCP Option 42 supplies both IPv4 NTP servers. UniFi blocks outbound UDP
-123 from other Default LAN clients and redirects hard-coded external NTP
-destinations to the active local DNAT target.
+UniFi DHCP Option 42 advertises both IPv4 NTP servers. Default LAN has no IPv6 NTP advertisement. The gateway redirects external IPv4 UDP/123 for nine selected clients and enforces the IPv6 WAN deny with upstream permits for the two servers. Clients can query either server directly over IPv6.
 
 ### Servers
 
@@ -279,8 +277,7 @@ paired same-LAN return-path rule. The November 30 handover selected
 `j2-svntp1` (.51). Manual handover updates the existing pair. Preserve
 one effective backend and verify both translation directions.
 
-Phase 6 requires Default LAN-wide external UDP/123 redirection over both IPv4
-and IPv6. Both servers retain upstream access. The network owner maintains the
+Aaron cancelled production IPv6 NTP redirection on December 8. The network owner maintains the IPv4
 [production scope and rollback baseline](../../../homelab-network/Ubiquiti/ntp-return-path-correction.md#default-lan-production-scope).
 
 ### Leapfile maintenance
@@ -332,16 +329,33 @@ silently shorten retention to recover space. Keep private operation evidence and
 any longer-lived comparison archives outside this cleanup directory, with their
 own approved retention and backup/restoration scope.
 
-For OBS-02, Aaron selected a 48-hour growth baseline on October 22, 2026,
-with snapshots at t0, +6 hours, +24 hours and +48 hours. Use 31 days at twice
-the measured peak daily-equivalent gross growth, plus the observed active-file
-allowance, for bytes and inode budgeting. Retain the deployed 10 GiB available-
-space and 5 percent available-inode alert floors. Record actual elapsed times,
-retention reclamation and other filesystem consumers; do not treat net directory
-size as gross growth or assume unknown reserves are zero. The
-[observation contract](PRODUCTION-OBSERVATION-CONTRACT.md) defines accounting,
-coverage and remaining final-window decisions. This selects a measurement plan,
-not live access, a new scheduler or the duration of final Phase 3 observation.
+#### OBS-02 statistics capacity policy
+
+For j2-svntp1, assess capacity for 31 days of uncompressed `loopstats`,
+`peerstats`, `clockstats` and `protostats`. The approved growth baseline uses
+snapshots at 0, 6, 24 and 48 hours. Calculate rates from actual elapsed times
+and identify short intervals extrapolated to a day.
+
+Bind snapshots to the filesystem, boot, writer and configuration. Count each
+device/inode once across hard links. By stream, sum positive increments on
+continuing files and sizes of new files. Record reclaimed files separately.
+Track logical and allocated growth and use the larger rate for the byte budget.
+Count newly created inodes separately from net consumption. Record gaps, inode
+reuse, shrinkage and changes of writer. A quiet event-driven stream leaves its
+burst rate unmeasured.
+
+Let R and I be the highest aggregate daily-equivalent byte and new-inode rates
+across fully accounted intervals. Add the largest observed active-file
+allowances A (bytes) and Aᵢ (unique inodes). Required capacity is
+`31 × 2 × R + A` bytes and `ceil(31 × 2 × I) + Aᵢ` inodes.
+
+For each budget, subtract only the additional capacity still needed from current
+availability. Give no credit for future cleanup. Include explicit reserves for
+other consumers and metadata. The projection must leave at least 10 GiB and 5%
+free inodes. An unknown reserve makes the result conditional on statistics
+growth alone. Record limitations for all four streams and corroborate storage
+metrics, limits and rule-specific completion on the monitoring master. Prior
+notification delivery does not demonstrate a storage-floor alarm.
 
 #### Thirty-day retention through logrotate
 
@@ -483,6 +497,8 @@ Installed-version manuals and live observations remain authoritative for deploym
 | Architecture diagrams | `homelab-docs` |
 | Secrets and private keys | Approved secrets manager |
 
+The production NTP Pis follow the signed Raspberry Pi APT packages and the vendor default EEPROM updater. Schedule reboots for pending bootloader changes with the serving peer and antenna-power roles accounted for.
+
 ## Planned repository layout
 
 ```text
@@ -500,9 +516,8 @@ ntpsec/
 │   ├── clockmaker.py
 │   ├── pinup.py
 │   ├── timeservice.py
-│   ├── inspect-node.sh
-│   ├── install-node-config.sh
-│   └── validate-node.sh
+│   ├── prepare-fleet-inputs.py
+│   └── check-time-client.py
 ├── templates/
 │   ├── timeservice.service
 │   ├── ntpleapfetch.service
@@ -654,7 +669,7 @@ and validate:
 | Network and DNS | Stable node IPv4 and ULA, retained Router Advertisement global IPv6 and default route, both DNS VIPs with DHCP/RA DNS replacement disabled; dual-stack reachability and reboot persistence |
 | `webmin` | Package provenance, service health, authenticated management access from an approved LAN path, intended bind/firewall scope, and no unintended External exposure; restore required settings from observed Debian 11 state only after review |
 | `needrestart` | Trixie package, enabled kernel checks with the Pi 4 filter, list-only reporting, actual kernel/service report and notification through the accepted msmtp/Mailrise path; no unattended restart of the combined time service |
-| `msmtp` | `msmtp` and `msmtp-mta` for the sendmail workflow; exact eight-package dependency selection in `configs/mail-installation-assets.json`; protected relay configuration, successful test delivery through Mailrise, and no committed credentials |
+| `msmtp` | `msmtp` and `msmtp-mta` for the sendmail workflow; exact eight-package dependency selection in the `mail` package selection of `configs/installation-assets.json`; protected relay configuration, successful test delivery through Mailrise, and no committed credentials |
 | `munin-node` endpoint | Installed package and enabled service; observed listener and client allowlist; collection from the approved Munin poller over each intended address family; usable host metrics and no unintended External exposure. The Munin component owns endpoint configuration and plugin choices |
 | `watchdog` | Observed `/dev/watchdog` owner/driver and service configuration, reboot behavior and recovery path; enable only after the node can be recovered independently and a controlled acceptance test is approved |
 | GPS/RTC HAT | Verified board revision, antenna/fix, UART device and baud, I2C RTC identity and sane time, PPS GPIO and `/dev/pps*` pulses, `gpsd` feed and permissions, and persistence after reboot; choose boot overlays for the selected image and observed hardware |
@@ -1525,9 +1540,7 @@ companion, not a standby redirect rule. Under a separately approved network
 operation, retarget both existing rules from J1 to J2 after antenna/reference
 continuity passes; preserve source/interface scope and verify translated requests
 and replies. Bind partial-save restoration before execution. No automatic failover
-is claimed. IPv6 redirection remains required in Phase 6 before project closeout,
-but is separate from this interim IPv4 handover. After primary acceptance, restore
-both IPv4 targets to J1 under reviewed authority and verify client traffic.
+is claimed. The December 8 [IPv4 handback](/home/aaron/code/.local-evidence/homelab-network/current/phase6-ipv4-handback-20261208-v1/outcome.md) restored redirected traffic to .50 and verified client replies.
 
 Before J1 shutdown or upgrade, put its 10.1.0.50 host monitor and NTP service
 monitor into scoped Uptime Kuma maintenance using the owning pause procedure.
@@ -1542,6 +1555,8 @@ GPS/PPS, power, fan, NTP, mail, watchdog, and reboot checks on the primary;
 standby success does not prove primary hardware or boot behavior. Keep the service on the peer during recovery. A window expiry calls for a safe hold. Use the approved native activation recovery on a safety failure. If old-card recovery is needed, boot it exclusively on the primary and verify service before moving traffic.
 
 #### Replacement commissioning and acceptance
+
+[Fleet Qualification](FLEET-QUALIFICATION.md#commissioning-lessons-and-owner-handoffs) owns the fresh-install sequence and the evidence passed between owners.
 
 Commission foundation first, then clockmaker, in two attended windows of up to four hours each. Stop forward work at hour three and reserve the last hour for recovery. The network owner controls paired rule publication and rollback. Keep the peer on DC PASS and the primary on DC BLOCK unless a separately reviewed physical transfer changes that arrangement.
 
@@ -1658,10 +1673,7 @@ IPv4 PTR, and IPv6 PTR from both nodes and both DNS VIPs.
 
 ### Phase 6: audit and enforce UniFi policy
 
-The current IPv4 pair covers nine clients; IPv6 redirection is absent. Extend
-coverage to all Default LAN clients for both families, preserving server exemptions,
-direct local service and bounded recovery. The LoRa trial verifies the IPv6 path
-before broader publication.
+The IPv4 pair covers nine clients. The December 8 IPv6 LoRa trial was withdrawn after verification. Production IPv6 redirection and IPv6 NTP advertisement are outside the current rollout.
 
 1. Reconcile DHCP Option 42 with `10.1.0.50` and `10.1.0.51`.
 2. Place NTP-server allow policy above the Default LAN deny policy.
@@ -1679,8 +1691,7 @@ from the router-advertised global address.
 
 Test DNAT from a controlled VLAN 1 client with a hard-coded external
 destination. Pair the client observation with UniFi counters and a capture on
-the selected NTP node. Test standby promotion and restoration for one family
-at a time. Leave the primary target active after acceptance.
+the selected NTP node. Test IPv4 standby promotion and restoration. Leave the primary target active after acceptance.
 
 ### Phase 7: add inventory
 
@@ -1716,9 +1727,7 @@ Acceptance requires:
 - Each RTC has commissioning evidence: device/driver identity, UTC policy,
   synchronized system-time reference, set/readback results against a reviewed
   tolerance, and boot-time initialization after reboot. Record fake-hwclock
-  package and hook before/after states, or verified absence. Battery retention
-  across power loss is a separate test and must remain explicitly pending if
-  untested; an ordinary reboot does not establish it.
+  package and hook before/after states, or verified absence. Aaron accepted unverified battery retention for both deployed hosts on December 8. No power-loss test is required for their closeout.
 - The reproducibility audit covers RTC commissioning and fake-clock handling
   through repository-owned procedures and pinned, versioned inputs. Retain the
   installed package/hook decisions, exact approved changes, acceptance and
@@ -1734,8 +1743,7 @@ Acceptance requires:
 - Both NTP nodes reach approved IPv4 and IPv6 upstreams over UDP 123 and TCP
   4460.
 - Other Default LAN clients cannot send UDP 123 to the External zone.
-- After final handback, both families reach `j2-svntp`. Prove manual handover
-  to `j2-svntp1` and restoration one family at a time.
+- After final IPv4 handback, verify redirected clients reach `j2-svntp`. Prove IPv4 manual handover to `j2-svntp1` and restoration.
 - Inventory names, functions, components, hardware, and OS facts match live
   observations, including Pi and GPS/RTC board revisions, installed PoE HAT model and boot/root media. A PoE HAT without a revision identifier is complete by model.
 - Each repository passes its focused tests, full baseline, secret scan, and
@@ -1770,7 +1778,7 @@ copy operational transcripts or volatile timer timestamps into it.
 | OBS-07 | Munin collection under [baseline acceptance](#per-node-baseline-and-acceptance) | After endpoint/poller setup, across the agreed observation interval, then continuously | Verify intended address-family polling, useful fresh metrics and failure/staleness visibility. Endpoint/plugin ownership remains with the monitoring repository. Required for Phase 3 host acceptance |
 | OBS-08 | Sustained PoE, fan, thermal and power health under [baseline acceptance](#per-node-baseline-and-acceptance) | During the agreed host observation interval and after relevant hardware/load changes | Record duration/load, fan/control, temperature, undervoltage/throttling and power evidence. Boot success is insufficient. Stress, switch changes and watchdog failure/recovery tests require their own approval |
 | OBS-09 | Final host and end-to-end observation under [Phase 3](#phase-3-rebuild-and-accept-j2-svntp1) and [Phase 8](#phase-8-end-to-end-acceptance) | After required changes and gates, over an explicitly agreed interval | Agree duration, sampling cadence, tolerances, owner and reset/retest rules before starting. Review time-service health, clients, DNS/network errors and relevant counters; record inventory. Required at the owning phase, then hand recurring health checks to operations |
-| OBS-10 | RTC battery-backed retention under [Phase 8](#phase-8-end-to-end-acceptance) | Separately approved power-loss test when recovery and antenna-power dependencies permit | Warm reboot evidence does not prove battery retention. Keep explicitly untested until a test or recorded disposition; do not silently add a power interruption to another stage |
+| OBS-10 | RTC battery-backed retention under [Phase 8](#phase-8-end-to-end-acceptance) | Disposition accepted December 8 for both hosts | Battery retention through power loss remains unverified. Aaron closed this item without a power-loss test |
 | OBS-11 | Required ntpviz refresh and stale/failure checks under [statistics policy](#statistics-30-day-retention-and-ntpviz) | Phase 3B after j2 completion and before the next NTPsec installation, then recurring dashboard operation | Select the analysis host and acceptance cadence; prove usable plots, refresh, last-good output and stale/failure visibility. Required before Phase 4, not a blocker for current Phase 3 completion |
 | OBS-12 | Webmin temporary-storage/load suitability under [baseline acceptance](#per-node-baseline-and-acceptance) | Before large uploads/backups and after material workload changes | Inspect expected workload and disk/RAM headroom. An idle-capacity snapshot does not qualify large jobs; Caddy migration remains a separate project |
 

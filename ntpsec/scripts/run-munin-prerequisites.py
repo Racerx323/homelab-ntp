@@ -19,15 +19,11 @@ import types
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {'runner.py': ROOT/'scripts/run-munin-prerequisites.py',
            'helper.py': ROOT/'scripts/run-production-inspection.py',
-           'tests.py': ROOT/'tests/test_munin_prerequisites.py',
-           'package-review.json': ROOT/'configs/munin-package-review.json',
-           'package-qualification.md': ROOT.parent.parent/'homelab-monitoring-observability/Munin/docs/ntp-package-qualification.md',
-           'profile-review.md': ROOT.parent.parent/'homelab-monitoring-observability/Munin/docs/ntp-monitoring-review.md'}
+           'tests.py': ROOT/'tests/test_munin_prerequisites.py'}
 SOURCES['network-profile.py']=ROOT.parent.parent/'homelab-network/Ubiquiti/munin-master-profile/persist.py'
 SOURCES['network-profile-tests.py']=ROOT.parent.parent/'homelab-network/Ubiquiti/munin-master-profile/test_persist.py'
 SOURCES['network-readiness.py']=ROOT.parent.parent/'homelab-network/Ubiquiti/munin-master-profile/inspect.py'
 SOURCES['network-readiness-tests.py']=ROOT.parent.parent/'homelab-network/Ubiquiti/munin-master-profile/test_inspect.py'
-SOURCES['network-readiness-review.md']=ROOT.parent.parent/'homelab-network/Ubiquiti/svmf-static-network-review.md'
 SOURCES['network-ipam.yaml']=ROOT.parent.parent/'homelab-network/ipam/hosts.yaml'
 TARGETS = {'node-dependencies': ('10.1.0.51','ama','10.1.0.137'),
            'master': ('10.1.3.83','pi','svmf.local.theama.co'),
@@ -482,11 +478,6 @@ retain no raw master config or contact command. Commands bounded to 30 seconds
 and 1 MiB; remote deadline 240 seconds, SSH 270 seconds and 16 MiB per stream.
 Report missing packages, unresolved sources, simulation errors and partial failures.
 A complete capture does not accept dependencies, a profile, alerts or polling.
-
-The bundled profile-review.md is a review draft owned by the Munin repository.
-It proposes baseline/storage/time-health/statistics/job-health measurements,
-minimal privilege and the approved 10 GiB/5 percent free-inode floors. It is not
-a deployable plugin list, inventory assignment or master registration.
 
 One pinned-key SSH/sudo Python transaction through stdin, with no target staging.
 No package refresh/download/install, service/container action, file mutation,

@@ -18,8 +18,7 @@ PATHS={'stage.py':'scripts/run-nts-transport-inspection.py','base.py':'scripts/r
        'network.py':'scripts/inspect-nts-network.py','recipe.json':'configs/nts-transport-inspection.json',
        'controller.py':'scripts/run-service-cutover.py','transport.py':'scripts/run-foundation-preflight.py',
        'tests.py':'tests/test_nts_transport_inspection.py','base-tests.py':'tests/test_cutover_inspection.py',
-       'architecture.md':'docs/ntp-architecture-deployment-plan-v1.0.md','operations.md':'docs/OPERATIONS.md',
-       'history.md':'HISTORY.md','network-access.md':'../../homelab-network/Ubiquiti/UNIFI_ACCESS.md'}
+       'network-access.md':'../../homelab-network/Ubiquiti/UNIFI_ACCESS.md'}
 CAPTURE_FILES=('source-state.json','metadata.json','addresses.json','addresses.stdout','addresses.stderr',
                'services.json','services.stdout','services.stderr','resolve.json','resolve.stdout','resolve.stderr',
                'routes.json','root-probes.json','root-probes.stdout','root-probes.stderr',

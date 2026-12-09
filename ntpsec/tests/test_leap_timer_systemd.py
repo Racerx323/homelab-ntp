@@ -47,46 +47,13 @@ def install(name, text):
 def main():
     assert Path('/run/.containerenv').exists(), 'isolated Podman container required'
     assert Path('/proc/1/comm').read_text().strip() == 'systemd', 'systemd PID 1 required'
-    assert sys.argv[1:] in (['initial'], ['reboot'], ['upgrade'], ['transaction'])
+    assert sys.argv[1:] in (['initial'], ['reboot'], ['upgrade'])
     template = Path('/work/templates/ntpleapfetch.timer').read_text()
     assert 'OnBootSec=15min' in template and 'OnUnitActiveSec=4w' in template
     assert 'OnActiveSec=' not in template
     version = ctl('--version').splitlines()[0]
     print(version, flush=True)
     print('template SHA256', hashlib.sha256(template.encode()).hexdigest(), flush=True)
-    if sys.argv[1] == 'transaction':
-        import importlib.util
-        import socket
-        # Exercise the real worker against harmless services and container files.
-        entry = importlib.util.spec_from_file_location('correction', '/work/scripts/run-leap-timer-correction.py')
-        runner = importlib.util.module_from_spec(entry); entry.loader.exec_module(runner)
-        # Shorten only the boot wait: retain the production four-week interval
-        # and jitter while testing the unmodified transaction implementation.
-        transaction_timer = template.replace('15min','3s')
-        original = transaction_timer.replace('OnBootSec=', 'OnActiveSec=')
-        previous = last('ntpleapfetch')
-        ctl('stop','ntpleapfetch.timer')
-        install('ntpleapfetch', original.replace('3s','1s').replace('30min','0'))
-        ctl('daemon-reload'); ctl('enable','--now','ntpleapfetch.timer')
-        await_run('ntpleapfetch',previous,timeout=10)
-        ctl('stop','ntpleapfetch.timer'); install('ntpleapfetch',original)
-        (UNITS/'timeservice.service').write_text('[Service]\nExecStart=/bin/sleep infinity\n')
-        ctl('daemon-reload'); ctl('start','timeservice.service'); ctl('start','ntpleapfetch.timer')
-        leap = Path(runner.base.LEAP); leap.parent.mkdir(parents=True,exist_ok=True)
-        leap.write_text('#@ '+str(int(time.time())+2208988800+180*86400)+'\n')
-        spec = {'operation_id':'container-timer-transaction-v2','hostname':socket.gethostname().split('.')[0],
-                'boot_id':Path('/proc/sys/kernel/random/boot_id').read_text().strip()}
-        baseline = {'files':{p:runner.h.file_record(p,content=True) for p in
-                            (runner.base.SERVICE,runner.base.TIMER,runner.base.LEAP)}}
-        operation = runner.worker.TimerCorrection(spec,baseline,transaction_timer.encode(),runner.h)
-        baseline['service'] = operation.unit('timeservice.service')
-        result = operation.run()
-        Path('/var/lib/leap-timer-transaction-v2-result.json').write_text(json.dumps(result,indent=2)+'\n')
-        assert result['accepted'], result
-        assert result['checks'] == dict.fromkeys(runner.worker.CHECKS,True)
-        ctl('stop','ntpleapfetch.timer'); ctl('stop','timeservice.service')
-        print('PASS real correction worker: prior run preserved, production four-week schedule, reload, continuity', flush=True)
-        return
     if sys.argv[1] == 'upgrade':
         accelerated = template.replace('15min', '3s').replace('4w', '20s').replace('30min', '1s')
         accelerated = accelerated.replace('[Timer]', '[Timer]\nAccuracySec=100ms')

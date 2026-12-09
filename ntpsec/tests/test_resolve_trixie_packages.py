@@ -1,13 +1,10 @@
 """Offline isolation, byte/time bounds, trust and dependency-closure checks."""
-import importlib.util
-import base64
 import hashlib
-import io
 import json
+import importlib.util
 from pathlib import Path
 import sys
 import tempfile
-import tarfile
 import time
 from types import SimpleNamespace
 import unittest
@@ -26,7 +23,6 @@ def load(name, filename):
 HELPER = load('inspect_trixie', 'inspect-trixie.py')
 with patch.dict(sys.modules, {'inspect_trixie': HELPER}):
     ENGINE = load('resolve_trixie', 'resolve-trixie-packages.py')
-CLIENT = load('resolution_client', 'run-package-resolution.py')
 
 
 class ResolutionTests(unittest.TestCase):
@@ -431,43 +427,6 @@ class ResolutionTests(unittest.TestCase):
             self.assertEqual(status.read_text(), 'installed-state fixture')
             self.assertFalse(any('update' in argv for argv in calls))
 
-    def test_workstation_hash_and_paste_rejection_precede_submission(self):
-        with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
-            key = b'fixture-public-key'
-            fingerprint = 'SHA256:' + base64.b64encode(hashlib.sha256(key).digest()).decode().rstrip('=')
-            known = ('10.1.0.137 ssh-ed25519 ' + base64.b64encode(key).decode() + '\n').encode()
-            members = {'operator-paste.txt': b'# offline fixture\n', 'known_hosts': known,
-                       'spec.json': json.dumps({'groups': {'diagnostics': ['pps-tools']}}).encode(),
-                       'run-package-resolution.py': (SCRIPTS / 'run-package-resolution.py').read_bytes()}
-            argv = ['timeout', '--signal=TERM', '--kill-after=5s', '840s', 'ssh', '-T']
-            for option in ('BatchMode=yes', 'StrictHostKeyChecking=yes', 'HostKeyAlgorithms=ssh-ed25519',
-                           'UpdateHostKeys=no', 'ProxyCommand=none', 'ProxyJump=none', 'ControlMaster=no',
-                           'ControlPath=none', 'ControlPersist=no', 'PermitLocalCommand=no',
-                           'ClearAllForwardings=yes', 'ForwardAgent=no', 'ForwardX11=no',
-                           'GlobalKnownHostsFile=/dev/null',
-                           'UserKnownHostsFile=' + str(base / 'metadata-resolution-known-hosts')):
-                argv += ['-o', option]
-            argv += ['ama@10.1.0.137', 'cd / && sudo -n /usr/bin/python3 -I -B - --controller-epoch @CONTROLLER_EPOCH@']
-            manifest = {'transport_argv': argv,
-                        'members': {k: hashlib.sha256(v).hexdigest() for k, v in members.items()}}
-            members['manifest.json'] = json.dumps(manifest).encode()
-            bundle = base / 'fixture.tar'
-            with tarfile.open(bundle, 'w') as archive:
-                for name, data in members.items():
-                    info = tarfile.TarInfo(name); info.size = len(data)
-                    archive.addfile(info, io.BytesIO(data))
-            digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
-            (base / 'metadata-resolution-paste.txt').write_bytes(members['operator-paste.txt'])
-            (base / 'metadata-resolution-known-hosts').write_bytes(known)
-            with patch.object(CLIENT.subprocess, 'run') as submit:
-                self.assertEqual(CLIENT.prepare(bundle, digest, fingerprint)['transport_argv'], argv)
-                with self.assertRaises(ValueError):
-                    CLIENT.prepare(bundle, '0' * 64, fingerprint)
-                (base / 'metadata-resolution-paste.txt').write_text('changed')
-                with self.assertRaises(ValueError):
-                    CLIENT.prepare(bundle, digest, fingerprint)
-            submit.assert_not_called()
 
 
 if __name__ == '__main__':

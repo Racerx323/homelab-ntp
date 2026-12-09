@@ -1,24 +1,19 @@
 #!/usr/bin/python3
-"""Offline install recovery, RTC gating and sealed transport regression checks."""
+"""RTC worker installation recovery, clock write and readback checks."""
 import base64
-import copy
-import importlib.util
-import io
-import json
-import os
+import hashlib
 import shutil
+import importlib.util
 from pathlib import Path
 import tempfile
 import time
 from types import SimpleNamespace
-import tarfile
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-entry = importlib.util.spec_from_file_location('rtc_runner', ROOT/'scripts/run-rtc-commissioning.py')
-c = importlib.util.module_from_spec(entry); entry.loader.exec_module(c)
-w = c.worker
+entry = importlib.util.spec_from_file_location('rtc_worker', ROOT/'scripts/rtc-commissioning.py')
+w = importlib.util.module_from_spec(entry); entry.loader.exec_module(w)
 
 
 class Worker(unittest.TestCase):
@@ -78,7 +73,7 @@ class Worker(unittest.TestCase):
 
     def run_install(self):
         raw=b'x'*290088
-        with patch.object(w,'PACKAGE_SHA',c.helper.sha(raw)):
+        with patch.object(w,'PACKAGE_SHA',hashlib.sha256(raw).hexdigest()):
             return w.run(self.spec,base64.b64encode(raw).decode())
 
     def test_install_acceptance_and_no_clock_invocation(self):
@@ -177,42 +172,6 @@ class Worker(unittest.TestCase):
         with self.assertRaises(ValueError):w.check_readback({'before_epoch':100,'after_epoch':101,'rtc_epoch':90})
 
 
-class Sealing(unittest.TestCase):
-    def setUp(self):
-        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
-        self.root=Path(self.temp.name);self.source=self.root/'source';self.source.mkdir(mode=0o700)
-        os.umask(0o077)
-        old={'hostname':'j2-svntp1','endpoints':['10.1.0.51','fd36:5aa8:6971:1::51'],
-             'host_key_alias':'10.1.0.137','members':{'known_hosts':c.helper.sha(b'fixture')}}
-        with tarfile.open(self.source/'production-inspection.tar','w') as t:
-            for name,raw in {'spec.json':c.helper.encoded(old),'known_hosts':b'fixture'}.items():
-                item=tarfile.TarInfo(name);item.size=len(raw);t.addfile(item,io.BytesIO(raw))
-        digest=c.helper.sha((self.source/'production-inspection.tar').read_bytes())
-        (self.source/'sealing.json').write_bytes(c.helper.encoded({'sha256':digest}))
-        (self.source/'result.json').write_bytes(c.helper.encoded({'capture_complete':True,'bundle_sha256':digest}))
-        boot='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
-        (self.source/'stdout.txt').write_bytes(c.helper.encoded({'hostname':'j2-svntp1','boot_before':boot,'boot_after':boot,'spec_sha256':c.helper.sha(c.helper.encoded(old))}))
-        args=SimpleNamespace(inspection_dir=self.source,inspection_sha256=digest,action_name='set-readback',operation_id='rtc-fixture',output=self.root/'bundle',package=None)
-        self.sealed=c.seal(args);self.bundle=Path(self.sealed['bundle'])
-
-    def test_flat_package_free_rtc_bundle_and_tamper_rejection(self):
-        spec,files=c.prepare(self.bundle,self.sealed['sha256'])
-        self.assertNotIn('package.deb',files)
-        self.assertFalse(any(n.endswith('.tar') for n in files))
-        with self.assertRaisesRegex(ValueError,'hash'):c.prepare(self.bundle,'0'*64)
-        (self.bundle.parent/'review.md').write_text('tampered')
-        with self.assertRaisesRegex(ValueError,'approval'):c.prepare(self.bundle,self.sealed['sha256'])
-
-    def test_transport_compiles_registers_and_never_replays(self):
-        def capture(argv,**kwargs):
-            self.assertTrue((self.bundle.parent/'execution.json').exists())
-            compile(kwargs['payload'],'remote','exec')
-            return {'returncode':255,'stdout':'partial','stderr':'failure'}
-        args=SimpleNamespace(bundle=self.bundle,sha256=self.sealed['sha256'])
-        with patch.object(c.helper,'bounded',side_effect=capture) as call:
-            result=c.execute(args);self.assertFalse(result['accepted'])
-            with self.assertRaises(FileExistsError):c.execute(args)
-            self.assertEqual(call.call_count,1)
 
 
 if __name__=='__main__':

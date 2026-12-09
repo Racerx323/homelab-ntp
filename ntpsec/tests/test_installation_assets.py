@@ -23,6 +23,17 @@ class Assets(unittest.TestCase):
                     'url': 'https://publisher.example/fixture.tar.gz', 'size': len(self.data),
                     'sha256': hashlib.sha256(self.data).hexdigest()}
 
+    def test_reviewed_selections_exclude_other_group_members(self):
+        manifest = json.loads((ROOT/'configs/installation-assets.json').read_bytes())
+        for group, count in [('mail', 8), ('munin', 15)]:
+            selected = f.reviewed_packages(manifest, group)
+            self.assertEqual(len(selected), count)
+            self.assertEqual([row['id'] for row in selected], manifest['package_selections'][group])
+            self.assertLess(count, sum(group in row['groups'] for row in manifest['assets']))
+        manifest['package_selections']['mail'] *= 2
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            f.reviewed_packages(manifest, 'mail')
+
     def test_repository_manifest_has_both_required_packages_and_authenticated_sources(self):
         manifest = json.loads((ROOT / 'configs/installation-assets.json').read_text())
         f.validate_manifest(manifest)

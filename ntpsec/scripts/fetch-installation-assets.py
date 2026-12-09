@@ -53,6 +53,19 @@ def validate_manifest(manifest):
             raise ValueError('source signature/key binding missing')
 
 
+def reviewed_packages(manifest, group):
+    """Resolve the ordered, reviewed subset independently of download groups."""
+    validate_manifest(manifest)
+    ids = manifest['package_selections'][group]
+    by_id = {row['id']: row for row in manifest['assets']}
+    if not ids or len(ids) != len(set(ids)):
+        raise ValueError('empty or duplicate reviewed package selection')
+    rows = [by_id[key] for key in ids]
+    if any(group not in row['groups'] or 'package' not in row for row in rows):
+        raise ValueError('reviewed package outside its download group')
+    return rows
+
+
 def verify_file(path, row):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, 'rb') as stream:
@@ -106,14 +119,19 @@ def verify_signature(row, by_id, cache, keys, manifest_path):
         raise ValueError('source signature does not match pinned signing identity')
 
 
-def run(manifest_path, cache, groups, verify_only=False, timeout=30):
+def run(manifest_path, cache, groups, verify_only=False, timeout=30, *, selection=None):
     raw = manifest_path.read_bytes()
     manifest = json.loads(raw)
-    validate_manifest(manifest)
-    known = {g for row in manifest['assets'] for g in row['groups']}
-    if not groups or set(groups) - known:
-        raise ValueError('choose explicit manifest groups')
-    selected = [row for row in manifest['assets'] if set(groups) & set(row['groups'])]
+    if selection is None:
+        validate_manifest(manifest)
+        known = {g for row in manifest['assets'] for g in row['groups']}
+        if not groups or set(groups) - known:
+            raise ValueError('choose explicit manifest groups')
+        selected = [row for row in manifest['assets'] if set(groups) & set(row['groups'])]
+    else:
+        if groups:
+            raise ValueError('choose either download groups or a reviewed selection')
+        selected = reviewed_packages(manifest, selection)
     by_id = {row['id']: row for row in manifest['assets']}
     for row in selected[:]:
         if 'signature' in row and by_id[row['signature']] not in selected:
@@ -138,6 +156,8 @@ def run(manifest_path, cache, groups, verify_only=False, timeout=30):
     report = {'manifest_sha256': hashlib.sha256(raw).hexdigest(), 'groups': sorted(set(groups)),
               'verified_assets': len(selected), 'verified_signatures': signatures,
               'cache': str(cache.absolute()), 'installation_performed': False}
+    if selection is not None:
+        report['package_selection'] = selection
     if not verify_only:
         with (cache / 'fetch-receipt.json').open('x') as stream:
             json.dump(report, stream, indent=2)
@@ -150,11 +170,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest', type=Path, default=DEFAULT)
     parser.add_argument('--cache', type=Path, required=True)
-    parser.add_argument('--group', action='append', required=True)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument('--group', action='append', default=[])
+    scope.add_argument('--selection', choices=('mail', 'munin'))
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
     try:
-        print(json.dumps(run(args.manifest, args.cache, args.group, args.verify_only)))
+        print(json.dumps(run(args.manifest, args.cache, args.group, args.verify_only, selection=args.selection)))
         return 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         print('Installation asset verification failed: ' + type(exc).__name__, file=sys.stderr)

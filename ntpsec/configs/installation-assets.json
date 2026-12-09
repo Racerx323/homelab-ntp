@@ -1557,5 +1557,34 @@
   ],
   "root_providers": {
     "pkg-config": "pkgconf"
+  },
+  "package_selections": {
+    "mail": [
+      "package-libgsasl18-arm64",
+      "package-libgssglue1-arm64",
+      "package-libidn12-arm64",
+      "package-libntlm0-arm64",
+      "package-libsecret-1-0-arm64",
+      "package-libsecret-common-all",
+      "package-msmtp-arm64",
+      "package-msmtp-mta-arm64"
+    ],
+    "munin": [
+      "package-libhtml-tagset-perl-all",
+      "package-liburi-perl-all",
+      "package-libhtml-parser-perl-arm64",
+      "package-libcgi-pm-perl-all",
+      "package-libio-multiplex-perl-all",
+      "package-libio-socket-inet6-perl-all",
+      "package-libio-socket-ssl-perl-all",
+      "package-libnet-cidr-perl-all",
+      "package-libnet-server-perl-all",
+      "package-libexporter-tiny-perl-all",
+      "package-liblist-moreutils-xs-perl-arm64",
+      "package-liblist-moreutils-perl-all",
+      "package-munin-common-all",
+      "package-munin-plugins-core-all",
+      "package-munin-node-all"
+    ]
   }
 }

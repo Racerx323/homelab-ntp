@@ -1,0 +1,14 @@
+# NTPsec owns daily file generation. Rotate only this root-owned trigger.
+# Provision its parent root:root 0700 and the trigger root:root 0600.
+/var/lib/ntpstats-retention/trigger {
+    daily
+    rotate 0
+    ifempty
+    nocompress
+    nocopytruncate
+    create 0600 root root
+    su root root
+    firstaction
+        /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py retention
+    endscript
+}

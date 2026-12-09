@@ -1,11 +1,10 @@
 #!/usr/bin/python3
 """Offline checks of actual completion paths and guarded stage boundaries."""
 import contextlib
-import importlib.util
 import io
 import json
 import os
-import fcntl
+import importlib.util
 from pathlib import Path
 import subprocess
 import tarfile
@@ -26,7 +25,7 @@ def load(name):
 
 
 r=load('run-munin-stage.py');p=load('install-maintenance-producers.py')
-h=load('maintenance-success.py');mail=load('mail-reporting.py')
+h=load('maintenance-success.py')
 
 
 class CompletionTests(unittest.TestCase):
@@ -91,64 +90,15 @@ class CompletionTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):h.complete('retention')
         self.assertEqual((self.state/'last-success.json').read_bytes(),old)
 
-    def reporter(self,actionable=False,scan_failure=False,test=False,helper_failure=False):
-        scanner=self.root/'scanner'
-        scanner.write_text('#!/bin/bash\n'+('exit 7\n' if scan_failure else
-            "printf 'NEEDRESTART-KSTA: 1\\n'\n"+("printf 'NEEDRESTART-SVC: example.service\\n'\n" if actionable else '')))
-        scanner.chmod(0o700)
-        capture=self.root/'capture';capture.write_bytes(mail.capture_program(self.root/'message'));capture.chmod(0o700)
-        completion=self.root/'completion'
-        completion.write_text('#!/bin/bash\n'+('exit 1\n' if helper_failure else 'touch '+str(self.root/'called')+'\n'))
-        completion.chmod(0o700)
-        raw=r.render_reporter((ROOT/'scripts/needrestart.sh').read_bytes())
-        raw=mail.captured_reporter(raw,capture,scanner)
-        raw=raw.replace(b'if ((EUID != 0)); then',b'if false; then')
-        raw=raw.replace(b'/usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py reporting',str(completion).encode())
-        reporter=self.root/'reporter';reporter.write_bytes(raw)
-        return subprocess.run(['/bin/bash',str(reporter),*(['-t'] if test else [])],
-            env={**os.environ,'RECIPIENT':'notify@mailrise.xyz'},capture_output=True,timeout=10)
-
-    def test_quiet_reporter_records_genuine_completion(self):
-        row=self.reporter();self.assertEqual(row.returncode,0,row.stderr)
-        self.assertTrue((self.root/'called').exists());self.assertFalse((self.root/'message').exists())
-
-    def test_actionable_reporter_records_after_captured_submission(self):
-        row=self.reporter(actionable=True);self.assertEqual(row.returncode,0,row.stderr)
-        self.assertTrue((self.root/'called').exists());self.assertIn('example.service',(self.root/'message').read_text())
-
-    def test_test_does_not_record(self):
-        row=self.reporter(test=True);self.assertEqual(row.returncode,0,row.stderr)
-        self.assertFalse((self.root/'called').exists())
-
-    def test_failed_scan_does_not_record(self):
-        self.assertNotEqual(self.reporter(scan_failure=True).returncode,0)
-        self.assertFalse((self.root/'called').exists())
-
-    def test_cron_lock_skip_never_invokes_reporter(self):
-        raw=(ROOT/'templates/needrestart.cron.example').read_bytes().replace(b'@CRON_RECIPIENT@',b'notify.failure@mailrise.xyz').replace(b'@ALERT_RECIPIENT@',b'notify@mailrise.xyz')
-        command=mail.cron_command(raw)
-        lock=self.root/'lock';lock.touch()
-        reporter=self.root/'must-not-run';reporter.write_text('#!/bin/bash\ntouch '+str(self.root/'called')+'\n');reporter.chmod(0o700)
-        command=command.replace('/run/lock/needrestart-check.lock',str(lock)).replace('/usr/local/sbin/needrestart.sh',str(reporter))
-        with lock.open('r+') as held:
-            fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            row=subprocess.run(['/bin/bash','-c',command],capture_output=True,timeout=5)
-        self.assertEqual(row.returncode,1,row.stderr);self.assertFalse((self.root/'called').exists())
-        self.assertIn(b'lock may already be held',row.stdout)
-
-    def test_writer_failure_propagates_existing_reporter_failure(self):
-        row=self.reporter(helper_failure=True);self.assertNotEqual(row.returncode,0)
-        self.assertIn('completion record failed',(self.root/'message').read_text())
-
     def test_retention_render_calls_only_real_helper(self):
-        raw=r.render_rule((ROOT/'templates/ntpstats-retention.logrotate').read_bytes())
+        raw=(ROOT/'templates/ntpstats-retention-with-receipt.logrotate').read_bytes()
         self.assertIn(b'firstaction\n        /usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py retention\n',raw)
         self.assertNotIn(b'postrotate',raw);self.assertNotIn(b'find ',raw)
-        with self.assertRaises(ValueError):r.render_reporter(b'unexpected')
+        self.assertNotIn('/usr/local/sbin/needrestart.sh', p.TARGETS)
 
     def test_real_logrotate_debug_does_not_advance_success(self):
         control=self.root/'control';control.mkdir(mode=0o700);(control/'trigger').touch(mode=0o600)
-        raw=r.render_rule((ROOT/'templates/ntpstats-retention.logrotate').read_bytes())
+        raw=(ROOT/'templates/ntpstats-retention-with-receipt.logrotate').read_bytes()
         # Debug must not execute firstaction at all; this marker command has no job or transport.
         raw=raw.replace(b'/usr/bin/python3 -I -B /usr/local/libexec/ntp-maintenance-success.py retention',b'touch '+str(self.root/'called').encode())
         import pwd,grp
@@ -257,7 +207,8 @@ class StageTests(unittest.TestCase):
         # installer first-start/recovery suite is retained separately, unchanged.
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);events=root/'events'
-            code=f'''from pathlib import Path
+            code=f'''import importlib.util
+from pathlib import Path
 PACKAGE_PLUGINS=['cpu','load','memory','uptime','processes']
 CUSTOM_PLUGINS=['ntp_health','ntp_storage','ntp_statistics','ntp_jobs']
 EVENTS=Path({str(events)!r})

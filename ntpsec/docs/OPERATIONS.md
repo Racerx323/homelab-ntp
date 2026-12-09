@@ -5,10 +5,16 @@ owns commissioning through `clockmaker.py`; the [README](../README.md) is its co
 entrypoint. The [architecture plan](ntp-architecture-deployment-plan-v1.0.md) defines
 requirements. [Readiness](PRODUCTION-READINESS.md) owns current state and open work.
 
-The [historical operations record](OPERATIONS-HISTORY.md) preserves the pilot
+The [historical operations record](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md) preserves the pilot
 acquisition, cutover, diagnostic and maintenance attempts. Its commands and pending
 states are not prerequisites for a fresh installation. No procedure here authorizes
 target contact, mutation, reboot, failure injection or notification.
+
+## After maintenance
+
+1. On an affected time server, check `systemctl is-active timeservice.service` and the installed `ntpq -pn` and `ntpq -c rv`. Confirm selected PPS, rising or full reach, leap 0 and stratum 1. Compare offset and jitter after convergence with the host’s accepted range. Verify an independent client receives a matching reply over each configured address family.
+2. After master maintenance, check its management addresses, routes and resolvers. Verify both render timers are enabled and waiting. At the next normal cycle for each host, match the node spool completion to a successful master render and fresh 1-, 7- and 30-day reports.
+3. Record the boot, time and results. Inspect the relevant unit journals for any failed check.
 
 ## Routine health and diagnosis
 
@@ -59,7 +65,7 @@ from the installed NTPsec release rather than adding an NTP restart. A valid fil
 can cause a no-download success, which does not establish the HTTPS replacement
 path. A changed command, forced download or timer correction needs its own scoped
 review. Historical inspection/activation commands remain in
-[the original record](OPERATIONS-HISTORY.md#leapfile-monitoring-and-routine-maintenance).
+[the original record](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#leapfile-monitoring-and-routine-maintenance).
 
 ## Statistics, monitoring and dashboard
 
@@ -72,9 +78,10 @@ unmeasured burst capacity or reserved free space.
 The [Munin NTP profile](../../../homelab-monitoring-observability/Munin/node/profiles/ntp/README.md)
 owns readers, limits and producer-record validation. Check both node output and
 master registration, scheduled collection and fresh graphs. A node plugin response
-alone does not establish dashboard onboarding. The
-[coverage matrix](PRODUCTION-OBSERVATION-CONTRACT.md#coverage-and-persistence-reconciliation)
-records the dated acceptance scope, not a current inventory of every client/VLAN.
+alone does not establish dashboard onboarding. Record the node, source, address family and client network actually checked.
+Verify scheduled data and limits on the master. After a reboot or network
+change, check the affected host’s addresses, route and resolvers. Record
+untested paths and any accepted coverage limits in readiness.
 
 The retention producer must publish success only when its actual cleanup rule
 completes, including a genuine no-op. A global logrotate run that skips the rule is
@@ -85,8 +92,7 @@ delivery. Never synthesize or backdate records to clear monitoring.
 Use [permanent ntpviz operations](../ntpviz/PERMANENT.md) for schedules, bounded
 storage, stale/failure monitoring, last-good restoration and credential retirement.
 Do not use the trial or proposal as a recurring installer. Observe actual input
-coverage; complete-line prefixes are not an atomic multi-file snapshot. Master
-reboot persistence remains the separately tracked AB-W-022 obligation.
+coverage; complete-line prefixes are not an atomic multi-file snapshot. Use the [post-maintenance checks](#after-maintenance) after a change.
 
 ## Foundation services and management
 
@@ -116,10 +122,7 @@ Preserve a serving peer and the actual antenna-power arrangement. Bind package
 sources/selection, archive cache, native results, co-resident services, retained
 controls and conditional reboot/recovery in one reviewed operation.
 
-EEPROM inhibition and protected boot backups are independent obligations. An OS
-package update does not authorize firmware flashing or removal of inherited
-controls. Do not replay the historical 22-package update or a consumed maintenance
-review. Restore only controls whose ownership and original state are established.
+Both production Pis use the packaged Raspberry Pi bootloader updater on the vendor default release channel. Allow APT updates and the enabled boot service to stage and apply firmware through normal reboots. A deployment-era boot copy has no routine restore role once its rollback is retired. For new boot changes, capture current host-specific recovery inputs.
 
 ## Source build
 
@@ -137,6 +140,78 @@ installation and recovery. Bind current backups, installed manifest, service sta
 and the approved conditional recovery path before mutation. Do not reconstruct an
 installer from historical cutover commands or import code from old receipts.
 
+## Installed helper corrections without a source rebuild
+
+In the commands below, replace `CLOCK` with the reviewed path to `ntpsec/scripts/clockmaker.py`. Use the release, state and journal paths for this update.
+
+For an existing installed service, use `prepare-fleet-inputs.py refresh-service`
+with the previous service profile, configuration and helper-update release,
+each bound by its digest, plus `--previous-release` bound by that service profile.
+For `cli-only`, only the two CLI payloads may change; all startup/native payloads
+and the complete configuration remain unchanged. For `cli-and-startup`, the
+selected CLI, supervisor/PPS and SHM payloads may change and the current startup
+policy is applied. Both reject other runtime/receiver changes. Both preserve
+mapping, credentials, NTP/unit/leap bytes and health/client criteria. They do not
+manufacture new pairing or boot evidence. Fresh native admission checks installed
+state and hardware; fresh installations use `service` with same-boot pairing.
+Publish through configuration preflight/apply before activation; recover
+service/configuration before reversing the helper update.
+
+Both generation paths use one publisher and the same service-profile validator
+as live admission. This checks release/configuration identity, daemon/startup
+configuration, storage/leap inputs, peer mapping, health bounds, credentials and
+independent client addresses before writing generated files. Live admission also
+resolves actual account IDs and performs native state checks. Offline validation
+is not target acceptance; fresh pairing and retained installed inputs are different
+evidence sources for the same final contract.
+
+For an update that changes startup helpers, use `refresh-cli --include-startup` to stage both
+CLI helpers, `timeservice.py`, `pps-startup.py` and the SHM sources from the
+repository against the complete retained release. It also compiles the native
+SHM helper on that build host. A CLI-only refresh rejects missing or older startup
+dependencies; use the full startup refresh when that diagnostic requires it.
+Inspect the actual delta; all other payloads and source-build provenance remain
+unchanged. Publish through the existing install/update and reverse-order recovery
+path. Staging is local preparation, not permission to install it.
+
+For a clockmaker CLI correction on an inactive service, use the corrected owner
+entrypoint to prepare a candidate from the protected original release and stage:
+
+```sh
+python3 -I -B CLOCK refresh-cli --input OLD_RELEASE --sha256 OLD_SHA --output CANDIDATE
+python3 -I -B CLOCK preflight --for install --input NEW_RELEASE --sha256 NEW_SHA --previous OLD_RELEASE --previous-sha256 OLD_SHA
+python3 -I -B CLOCK install --input NEW_RELEASE --sha256 NEW_SHA --previous OLD_RELEASE --previous-sha256 OLD_SHA --state STATE --state-sha256 STATE_SHA --journal UPDATE_JOURNAL
+```
+
+These are argument forms, not execution authorization. Bind exact paths/digests
+and save the native preflight stdout as STATE before installation. The candidate
+verifies every original staged payload, replaces only clockmaker.py and
+clockmaker-service.py, and preserves build provenance with a previous-release
+digest. The existing installer skips matching files, retains backups and records
+only actual replacements. GPSD/NTPsec binaries are not rebuilt or rewritten.
+
+Bind subsequent service inputs to the new full release manifest and verify the
+installed payload against it. Preserve the original release and service profile;
+write a new profile with the same configuration/health/client settings and the
+new release reference. Check both installed CLI bytes against the candidate and
+require the subsequent service preflight to verify the full candidate before continuing. Do not declare the
+installed CLI corrected merely because a separate controller copy works.
+
+For interrupted publication, inspect the update receipt and use its ordinary
+rollback command under the approved recovery scope. Reverse service/configuration
+first when applicable. Undo the CLI update before using the original source
+installation receipt; never apply that old receipt directly over changed CLI
+files. A healthy completed CLI update may remain in a fail-forward hold.
+
+Use the most recently installed release as OLD_RELEASE after a successful update.
+Derive expected replacements from its actual delta; a later service-helper-only
+correction does not require rewriting the unchanged CLI. Keep every receipt needed
+to reverse updates before applying an older source-install rollback.
+
+Preflight emits native unit observations on stderr before checking required
+properties. Retain both streams; stdout alone is the state JSON. MainPID belongs
+to service units, while socket and timer admission uses common state properties.
+
 ## Package foundation and installation controls
 
 Follow the [foundation-first sequence](ntp-architecture-deployment-plan-v1.0.md#foundation-first-commissioning-order)
@@ -150,12 +225,12 @@ The [fleet hardware prerequisite](FLEET-QUALIFICATION.md#scope-and-prerequisites
 and governing plan own RTC bring-up. Preserve observed I2C/device identity and
 approved synchronized write/reboot checks. Warm-boot initialization does not prove
 battery-backed power-loss retention; OBS-10/Phase 8 retains that obligation.
-[Historical RTC work](OPERATIONS-HISTORY.md#rtc-commissioning-and-fake-clock-handling)
+[Historical RTC work](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#rtc-commissioning-and-fake-clock-handling)
 explains prior decisions but does not authorize device probing or clock writes.
 
 ## Kuma maintenance during primary recovery
 
-Before shutting down the primary, verify the host and NTP monitor IDs, endpoints and current states. Record which monitors were active, pause those two and read back both states. Keep peer monitoring active. Aaron reviews the replacement’s maintenance at production acceptance; the [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger) identifies the monitors and checkpoint. On release or cancellation, restore only the states changed by the operation and verify fresh host and NTP heartbeats. See the [Kuma owner procedure](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md).
+Before shutting down the primary, verify the host and NTP monitor IDs, endpoints and current states. Record which monitors were active, pause those two and read back both states. Keep peer monitoring active. The [readiness ledger](PRODUCTION-READINESS.md#phase-4-work-ledger) records the replacement’s monitor identities and December 8 resumption. On release or cancellation, restore only the states changed by the operation and verify fresh host and NTP heartbeats. See the [Kuma owner procedure](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md).
 
 ## Recovery, records and validation
 
@@ -165,14 +240,12 @@ Early controller restoration is not independent recovery-timer expiry. Inspect
 uncertain state after interruption; never adopt a new boot identity silently or
 replay an operation to obtain a cleaner record.
 
-Old-card recovery restores its original OS/hostname/configuration, not physical
-wiring or network policy. Confirm the actual antenna-power source before an outage.
-Deadline-only rollback is superseded for the current replacement by Aaron's safe
-fail-forward decision; safety containment and native recovery remain binding.
+Both hosts’ Debian 11 recovery cards are retired. For recovery on either production
+host, identify and verify the available recovery material for that host before an
+outage. Confirm the antenna-power source and the active redirect target separately.
+The [readiness ledger](PRODUCTION-READINESS.md#current-service) records their current roles.
 
-Keep current status in readiness, concise milestones in HISTORY and exact attempts
-in retained outcomes. Preserve unique evidence and protected recovery copies until
-their consumers and retirement conditions are satisfied. Documentation cleanup
+Boot-file copies from a completed installation are retirement candidates once the old rollback is closed. Keep the current host configuration and files still used by a recovery command, including inode-linked Munin publisher proofs. The master memory-change backup has a separate owner and an off-host original. Verify the replacement copy before retiring a duplicate. Keep exact attempts in retained outcomes. Documentation cleanup
 never grants evidence deletion or a new live operation.
 
 For repository changes, run focused checks first and the required release checks

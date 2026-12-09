@@ -1,5 +1,17 @@
 # NTPsec deployment history
 
+## December 8 — commissioning controller retirement
+
+Fresh commissioning uses [Clockmaker and the fleet procedure](docs/FLEET-QUALIFICATION.md).
+The October RTC, mail, Webmin, package elevation, base OS update, pre-rebuild,
+source build and service-monitor controllers have been retired from new use.
+The RTC worker and postboot verification, maintenance producers, observation
+checks and network/watchdog diagnostic dependencies continue to have callers.
+The network owner's legacy NTS review binds the checkout's Python file digests.
+Reconstruct a consumed review from its approved source revision when investigating it.
+
+Completed phase proposals, observation reviews and the earlier readiness snapshot are available in the [December 8 project tree](https://github.com/Racerx323/homelab-ntp/tree/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs). Use the [fleet guide](docs/FLEET-QUALIFICATION.md) for installation and [readiness](docs/PRODUCTION-READINESS.md) for current host status.
+
 ## Phase 8 host evidence reconciliation, December 6
 
 | Requirement | Replacement j2-svntp (.50) | Serving j2-svntp1 (.51) |
@@ -70,9 +82,9 @@ A commissioning write receipt and power-loss retention remain open.
 
 ### Fresh-install RTC audit
 
-Foundation verifies the RTC driver and device after boot. At the time of the replacement build, the [clockmaker lifecycle](scripts/clockmaker.py) did not invoke an RTC write or require its receipt. The [commissioning runner](scripts/run-rtc-commissioning.py) separately binds a prior inspection, host, boot and utility inputs. Its [worker](scripts/rtc-commissioning.py) checks UTC policy, synchronization and PPS before writing the RTC, brackets readback with system timestamps, enforces two-second agreement and saves the command results. UTC policy is a prerequisite. The worker does not configure it or remove fake-hwclock.
+Foundation verifies the RTC driver and device after boot. At the time of the replacement build, the [clockmaker lifecycle](scripts/clockmaker.py) did not invoke an RTC write or require its receipt. The [commissioning runner](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/scripts/run-rtc-commissioning.py) separately binds a prior inspection, host, boot and utility inputs. Its [worker](scripts/rtc-commissioning.py) checks UTC policy, synchronization and PPS before writing the RTC, brackets readback with system timestamps, enforces two-second agreement and saves the command results. UTC policy is a prerequisite. The worker does not configure it or remove fake-hwclock.
 
-The [boot verifier](scripts/production-boot.py) checks fake-clock package, units and paths, UTC readback and the new boot’s kernel initialization record. The peer has both a [write receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/rtc-set-readback-20261015-v3/outcome.md) and a [boot receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/production-boot-20261015-v2/outcome.md). The replacement has the read-only evidence above. Its successful clockmaker run alone could not produce a write receipt.
+The [boot verifier](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/scripts/production-boot.py) checks fake-clock package, units and paths, UTC readback and the new boot’s kernel initialization record. The peer has both a [write receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/rtc-set-readback-20261015-v3/outcome.md) and a [boot receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/production-boot-20261015-v2/outcome.md). The replacement has the read-only evidence above. Its successful clockmaker run alone could not produce a write receipt.
 
 The corrected [fresh-host commissioning sequence](docs/FLEET-QUALIFICATION.md#rtc-write-and-reboot-receipt-for-fresh-hosts) uses the shared write/readback and boot checks through clockmaker. An accepted postboot receipt binds the preboot receipt digest, host and service profile. Local CLI regression followed a commissioning receipt into postboot and rejected the same boot and a changed digest. Offline replay also passed the shared checks on the peer’s October write/readback and kernel records. Native qualification on a fresh host remains open.
 
@@ -297,7 +309,7 @@ Focused regressions and retained-input CLI generation pass locally. The prior
 unsealed V2 source/release/input bindings are stale and require refresh before
 sealing; its earlier integrity result is preserved, not promoted. No target contact
 or deployment occurred. Native startup, recovery and fresh-install acceptance remain
-open. See the [Phase 4 reassessment](docs/PHASE4-PROPOSAL.md#shared-installer-contract-reassessment--december-2).
+open. See the [Phase 4 reassessment](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE4-PROPOSAL.md#shared-installer-contract-reassessment--december-2).
 
 ## December 2, 2026 — cold-start continuation assembled, unsealed
 
@@ -344,7 +356,7 @@ Local qualification covers the actual owner generator/helper/state transitions,
 file preservation, recovery handoff and foundation fresh/correction task parity.
 Native acquisition, expiry and complete fresh-host repeatability remain open;
 no target was contacted, source rebuilt, operation sealed or accepted state changed.
-The [Phase 4 assessment](docs/PHASE4-PROPOSAL.md#implementation-and-retirement-assessment--december-2)
+The [Phase 4 assessment](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE4-PROPOSAL.md#implementation-and-retirement-assessment--december-2)
 records implementation limits and retirement consumers/triggers. Already removed
 review duplicates remain verified; no new deletion set was established. Active
 acceptance records, failure evidence and protected recovery copies are retained.
@@ -358,7 +370,7 @@ Every review matches its original SHA-256/size, and each containing archive matc
 the original inventory. The earlier lookup searched only standalone paths and the
 historical archive manifest; its incomplete conclusion is superseded.
 
-[Historical evidence locators](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[Historical evidence locators](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 now cover all 32 retired review paths. Editable documentation links use those
 verified locators. The prior readiness snapshot and sealed/consumed evidence remain
 unchanged. Retention preserves unique decisions, failure and recovery evidence;
@@ -1532,7 +1544,7 @@ limitation at /home; other applicable hooks passed. No safety guard was weakened
 
 ## 2026-11-30 — Phase 4 primary rebuild proposal prepared
 
-Prepared the [J1 readiness/rebuild proposal](docs/PHASE4-PROPOSAL.md) after
+Prepared the [J1 readiness/rebuild proposal](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE4-PROPOSAL.md) after
 accepted J2 and dashboard deployment. Aaron confirmed antenna continuity and
 replacement media are available; exact physical arrangements remain to be
 recorded and verified. Proposed inspection covers missing native inputs and
@@ -1885,7 +1897,7 @@ credentials and archives remain untouched.
 
 ## Permanent ntpviz policy proposal prepared — November 27, 2026
 
-Extended the existing [Phase 3A/3B proposal](docs/PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27)
+Extended the existing [Phase 3A/3B proposal](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE3AB-PROPOSAL.md#permanent-dashboard-proposal--november-27)
 with V4-based hourly scheduling, bounded copies/reports/records, independent
 freshness/failure monitoring, restricted credential rotation and recovery,
 owner-managed DNS/browser acceptance and a proposed 24-hour scheduled window.
@@ -2174,7 +2186,7 @@ Reviewed the governing optimization and required private plotting phases after
 J2 acceptance. Proposed retaining accepted tuning, reconciling reusable
 clockmaker inputs, and qualifying J1-SVMF/private ntpviz naming as candidates.
 Resource bounds and refresh cadence await actual-host measurements. The
-[proposal](docs/PHASE3AB-PROPOSAL.md) defines scope, ownership, recovery and
+[proposal](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE3AB-PROPOSAL.md) defines scope, ownership, recovery and
 AB-AC-01–06; readiness owns AB-W-001–005. Decisions and live qualification remain
 pending. No target contact or deployment occurred; OBS-05 and all retained
 acceptance limitations are unchanged.
@@ -2432,7 +2444,7 @@ sampling occurred; OBS-02/D1–D5 remain unchanged.
 
 ## Bounded OBS-09 observation review prepared — October 30, 2026
 
-Prepared the [node/master/client review](docs/OBS09-OBSERVATION-REVIEW.md) with
+Prepared the [node/master/client review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OBS09-OBSERVATION-REVIEW.md) with
 missing entry checks, 577 scheduled slots, approved completeness/tolerance rules,
 bounded effects and interruption handling. Aaron confirmed dual-stack workstation
 access, trusted-LAN Webmin, master-persistence ownership and PoE+ capability on
@@ -2445,7 +2457,7 @@ D1–D5 and all accepted limitations remain unchanged.
 ## Remaining OBS-09 contract criteria approved — October 30, 2026
 
 Aaron explicitly approved the remaining completeness, tolerance, reset/response
-and handoff criteria in the [final contract](docs/FINAL-OBSERVATION-CONTRACT.md).
+and handoff criteria in the [final contract](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/FINAL-OBSERVATION-CONTRACT.md).
 The 48-hour window, five-minute sampling and bounded OBS-05 deferral remain agreed.
 Next: prepare the bounded node/master/client observation review with missing
 read-only entry checks. Unresolved prerequisites and separate execution approval
@@ -2458,7 +2470,7 @@ Aaron selected a new 48-hour OBS-09 window, five-minute node/client samples and
 existing Munin records. He approved deferring the OBS-05 Phase 3 gate, with Aaron
 owning genuine recurrence review within 24 hours of its verified next trigger.
 OBS-05 remains open; no current trigger date is inferred from an older boot.
-The [final contract](docs/FINAL-OBSERVATION-CONTRACT.md) proposes detailed
+The [final contract](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/FINAL-OBSERVATION-CONTRACT.md) proposes detailed
 completeness/tolerance/reset criteria. Hardware/power, Wi-Fi, client/access and
 master-persistence dispositions remain explicit. No live contact or observation
 started; accepted OBS-02/D1–D5 and original recovery evidence are unchanged.
@@ -2843,7 +2855,7 @@ unchanged; base OS/ALSA open and panic/OBS-09 held pending actual results.
 ## Local maintenance simplification assessed — October 27, 2026
 
 Aaron approved stepping back from repeated inspection/approval cycles. The
-[consolidated plan](docs/MAINTENANCE-SIMPLIFICATION.md) records the missed base-OS
+[consolidated plan](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/MAINTENANCE-SIMPLIFICATION.md) records the missed base-OS
 commissioning gate, the two runner defects and the limits of prior local tests.
 It proposes native APT with one bounded update/reboot/verification/recovery scope,
 retaining independent backups, exact package policy and EEPROM containment.
@@ -3633,7 +3645,7 @@ OBS-09 remains unstarted. No target contact or live fact acceptance occurred.
 
 Compared governing Phase 3/baseline/observation requirements with retained
 acceptance, operations procedures and the current readiness register. Added the
-[reconciliation](docs/PHASE3-PREREQUISITE-RECONCILIATION.md) with gate-specific
+[reconciliation](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/PHASE3-PREREQUISITE-RECONCILIATION.md) with gate-specific
 missing evidence, decision ownership, approval boundaries and preparation order.
 Corrected stale readiness rows that still requested completed OBS-02 sampling
 and accepted OBS-04 cron delivery. Marked the older OPERATIONS runtime handoff
@@ -8642,7 +8654,7 @@ activation. No target contact, service change or new execution bundle occurred.
 
 ## Monitor v3 handoff failed; recovery verified — October 14, 2026
 
-Executed the approved [monitor v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Executed the approved [monitor v3 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once, bound to the digest in its `sealing.json`. Receiver pairing, early ntpd
 functionality and workstation IPv4/IPv6 responses with denied administrative
 queries passed. Handoff failed with `one GPIO PPS platform and class required`;
@@ -8663,7 +8675,7 @@ before another activation. Final timing/mDNS acceptance remains pending.
 
 ## Corrected PPS-first monitor v3 prepared — October 14, 2026
 
-Prepared [monitor v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared [monitor v3](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted runtime revalidation v3, matching readback attempt 1 and
 diagnostic closure. The new operation also binds the original restoration and
 recovered monitor v2 provenance. Its archive digest is in adjacent `sealing.json`.
@@ -8690,7 +8702,7 @@ monitor operations or treat preparation as activation/timing acceptance.
 
 ## Runtime revalidation v3 accepted and closed — October 14, 2026
 
-Executed the approved [read-only revalidation v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Executed the approved [read-only revalidation v3](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 capture once on j2-svntp1, bound to the archive digest in adjacent `sealing.json`.
 All seven checks passed: restoration, predecessor-stage continuity, idle workers,
 runtime, hardware, observation continuity and source preservation. The exact
@@ -8740,7 +8752,7 @@ protected staging now share an explicit 64 MiB bound; ordinary file/report and
 capture bounds remain unchanged. Local regression checks cover the protection
 path, and sealing validates the complete output archive.
 
-Prepared [read-only revalidation v3](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2);
+Prepared [read-only revalidation v3](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2);
 the bundle digest is in adjacent `sealing.json`. Scope: one bounded capture,
 conditional dual-stack readback and diagnostic closure; no service/boot change.
 Offline tests exercise real inherited handoff/measurement and recovered-source
@@ -8780,7 +8792,7 @@ its historical evidence.
 
 ## Fresh PPS-first monitor activation prepared — October 14, 2026
 
-Prepared [monitor v2](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared [monitor v2](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted revalidation v2, matching readback attempt 1 and diagnostic
 closure, together with the accepted restoration archive and its receipts. The
 new operation preserves the failed monitor v1 and all earlier evidence. No target
@@ -8843,7 +8855,7 @@ one-shot transport loss, dual-stack readback and closure after expiry, and termi
 failure retention. Retained archive validation remains separate from synthetic
 fixture results; neither establishes live acceptance.
 
-Prepared the [replacement v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [replacement v2 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for one read-only capture, conditional readback and diagnostic closure. No target
 contact or boot/service change occurred. V1 and all prior executed evidence remain
 preserved. Next: separately approve the exact v2 archive, execute once and require
@@ -8871,7 +8883,7 @@ stages. Fresh accepted revalidation remains required before monitor activation.
 
 ## Hardware/runtime revalidation prepared — October 14, 2026
 
-Prepared the separate [read-only revalidation review](/home/aaron/code/.local-evidence/homelab-ntp/current/runtime-revalidation-20261014-v1/review.md)
+Prepared the separate [read-only revalidation review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/runtime-revalidation-20261014-v1/review.md`)
 for j2-svntp1. It binds the failed monitor archive, its preflight rejection and
 missing-state readback, plus accepted restoration provenance. No target contact
 occurred during this preparation; prior executed artifacts remain unchanged.
@@ -8900,7 +8912,7 @@ synchronized client/mDNS acceptance remain separate.
 ## Start-and-monitor preflight stopped — October 14, 2026
 
 Executed the approved start once, bound to the unchanged
-[sealed review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
+[sealed review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The target returned `accepted bound hardware/reboot gate required` during the
 nested runtime preflight. Conditional readback returned a missing operation
 `state.json`. No installation watchdog, service installation or daemon startup
@@ -8927,7 +8939,7 @@ remain pending.
 
 ## Start-and-monitor stage prepared — October 14, 2026
 
-Prepared the independent [activation/recovery review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the independent [activation/recovery review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, using the accepted restoration archive, receipt, matched readbacks
 and closure. Current inputs and a unique operation ID are sealed together.
 No target contact or live activation occurred during preparation.
@@ -8982,7 +8994,7 @@ cleanup remain pending. No deadline extension was adopted.
 ## Retained PPS policy review — October 14, 2026
 
 Completed the approved offline review in the private
-[analysis record](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
+[analysis record](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The executed startup helper matches current source. Frozen-machine replay of
 30 retained supervisor snapshots agrees with stored qualification counts,
 update tuples and phases. Both terminal readback results match; six statistic
@@ -9010,7 +9022,7 @@ warm-restart policy, timing acceptance and source-stage cleanup remain pending.
 
 ## Restoration continuation accepted — October 14, 2026
 
-Executed the approved [restoration continuation](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Executed the approved [restoration continuation](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once. All ten restoration checks passed; readback attempt 1 matched over IPv4 and
 IPv6, and conditional closure completed. The adjacent acceptance receipt records
 restoration only. No time-service activation or timing acceptance is claimed.
@@ -9044,7 +9056,7 @@ unloaded, PID-zero failed timeservice state, reset only that unit, and confirm
 inactive/dead before the unchanged runtime checker runs. An already inactive unit
 requires no reset. Loaded, running, altered, incomplete or duplicate metadata holds.
 
-Prepared [restoration continuation v1](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared [restoration continuation v1](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 from the accepted inspection, matching readbacks and cleanup, and the immutable v6
 archive. Its adjacent sealing receipt supplies the exact approval digest and expiry.
 It verifies that files, created directories and UART settings are already restored,
@@ -9065,7 +9077,7 @@ PPS qualification and source-stage cleanup remain unaccepted.
 
 ## Read-only recovery inspection completed — October 13, 2026
 
-Executed the approved [recovery inspection](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Executed the approved [recovery inspection](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once. Both endpoints returned the same captured report on readback attempt 2;
 attempt 1 was blocked by the local sandbox before connection. Diagnostic closure
 completed and preserved all source/inspection evidence. This accepts retrieval
@@ -9092,7 +9104,7 @@ PPS qualification policy remains a separate unresolved question.
 
 ## Read-only cutover recovery inspection prepared — October 13, 2026
 
-Prepared the [recovery inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [recovery inspection review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against v6's matching held readback attempt 13 and exact executed bundle. Its
 adjacent sealing receipt supplies the digest and inspection-only expiry. No
 target/controller contact occurred; the later recovery-timer outcome remains
@@ -9132,7 +9144,7 @@ Readback 12 straddled a sample update and produced no matching receipt. Readback
 13 returned matching held state through IPv4 and IPv6. No explicit recovery retry
 or cleanup was attempted after drift detection. The independent timer has not
 been confirmed canceled; do not assume the held state is the final timer outcome.
-The immutable [v6 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+The immutable [v6 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and all readbacks remain private and preserved.
 
 Next: prepare a scoped read-only inspection of retained operation/supervisor
@@ -9142,7 +9154,7 @@ trial. No timing, diagnostic or persistent-service acceptance is claimed.
 
 ## PPS-led runtime diagnostic v6 prepared — October 13, 2026
 
-Prepared the [v6 diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [v6 diagnostic review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline with the corrected journal classifier. The adjacent sealing receipt
 identifies its exact bundle SHA-256. It binds current inputs, accepted receiver
 and network evidence, original retained diagnostics, and v5's matching recovered
@@ -9191,7 +9203,7 @@ Automatic recovery restored the baseline. Readback attempt 1 returned matching
 recovered state over IPv4 and IPv6; conditional cleanup completed. The terminal
 receipt records both diagnostic and time-service acceptance as false. Retained
 journal/statistics and the rejecting sample remain beside the immutable
-[v5 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
+[v5 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 The 2 MiB observer reported TPACKET_V3, zero packets and zero drops during this
 brief bootstrap; that does not qualify capture under NTS traffic.
 
@@ -9201,7 +9213,7 @@ preparing another separately approved trial. Preserve v5 and do not replay it.
 
 ## PPS-led runtime diagnostic v5 prepared — October 13, 2026
 
-Prepared the [fresh v5 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [fresh v5 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 using the checked-in diagnostic recipe and tested startup/promotion helpers.
 The adjacent sealing receipt supplies the bundle digest. Inputs bind accepted
 receiver/runtime and network evidence, original retained diagnostics, and v4's
@@ -9293,7 +9305,7 @@ trial with the tested observer candidate and explicit recovery reserve.
 
 ## Retained startup and capture analysis — October 13, 2026
 
-Completed [offline analysis](/home/aaron/code/.local-evidence/homelab-ntp/analysis/runtime-v4-20261013/report.md)
+Completed [offline analysis](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `analysis/runtime-v4-20261013/report.md`)
 with a private recomputation script and input/source hashes. No target/controller
 contact, candidate change or new trial. Pinned public libpcap source was read to
 verify the capture-buffer hypothesis.
@@ -9359,7 +9371,7 @@ nonterminal readbacks rather than renaming or overwriting them.
 
 ## Corrected source policy and diagnostic v4 prepared — October 13, 2026
 
-Prepared the [v4 runtime review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [v4 runtime review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline against v3's matching recovered receipts and completed cleanup. Its
 adjacent sealing receipt binds current inputs and the unchanged execution window.
 No target or controller contact occurred during preparation.
@@ -9437,12 +9449,12 @@ A pre-activation boot-bound cursor scopes journal queries to the new operation.
 The new review binds the latest recovered diagnostic and unchanged retained
 evidence anchor, without treating the failed diagnostic as accepted.
 
-Next: separately approve the [v3 runtime diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
+Next: separately approve the [v3 runtime diagnostic review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2).
 Its sealing receipt binds the new hash and window. No second activation occurred.
 
 ## Bounded runtime diagnostic prepared — October 13, 2026
 
-Prepared the [runtime diagnostic review](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-runtime-20261013-v2/review.md)
+Prepared the [runtime diagnostic review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/nts-pps-runtime-20261013-v2/review.md`)
 from accepted retained diagnostics and cutover v3 recovery. Its adjacent sealing
 receipt binds the archive digest and execution window. Preparation and testing
 were offline; no daemon restart, target or controller contact occurred.
@@ -9474,7 +9486,7 @@ remain pending. Preserve all previous executed bundles and evidence.
 
 Executed the approved retained-data capture once. Both management endpoints
 returned matching terminal evidence; diagnostic acceptance and cleanup completed.
-The [private outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/nts-pps-retained-20261013-v1/outcome.json)
+The [private outcome](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/nts-pps-retained-20261013-v1/outcome.json`)
 binds the approved bundle and result hashes. All source bytes and captured
 artifacts remain preserved. No daemon, configuration, receiver or firewall
 change occurred.
@@ -9500,7 +9512,7 @@ the current evidence before authorizing any service start or active probe.
 
 ## Retained NTS/PPS diagnostic review prepared — October 13, 2026
 
-Prepared the [read-only diagnostic review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [read-only diagnostic review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against v3's recovered/cleaned state. The adjacent sealing receipt identifies the
 archive digest. Preparation used local retained evidence only; no target or
 controller contact, service start or network probe occurred.
@@ -9539,7 +9551,7 @@ identify a packet-path fault or explain the startup timing transient.
 Used the approved conditional recovery before exhausting the 40-probe budget.
 Both management endpoints returned matching recovered state; terminal cleanup
 completed. Original files, `/etc/ntp.conf` absence, UART and bootstrap timesyncd
-were restored. The private [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/service-cutover-20261013-v3/outcome.json)
+were restored. The private [outcome](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/service-cutover-20261013-v3/outcome.json`)
 binds all five probes, recovery, readbacks and cleanup. Preserve all stages,
 backups and generated timing statistics. The time service remains unaccepted.
 
@@ -9550,7 +9562,7 @@ do not replay v3 or change calibration/thresholds from these observations.
 
 ## Service cutover v3 prepared — October 13, 2026
 
-Prepared the [v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [v3 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 with its digest in adjacent `sealing.json`, without target/controller contact.
 It binds v2's matching recovered-state receipts and cleanup, accepted network
 and receiver/runtime evidence, current inputs and a unique operation ID.
@@ -9583,7 +9595,7 @@ The cumulative journal gate could not clear with waiting. Immediate approved
 recovery restored the original files, `/etc/ntp.conf` absence, UART state and
 bootstrap timesyncd. Both management endpoints returned matching recovered
 state; terminal cleanup completed and all evidence/backups remain retained.
-The private [outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/service-cutover-20261013-v2/outcome.json)
+The private [outcome](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/service-cutover-20261013-v2/outcome.json`)
 binds the probe, recovery, readbacks and cleanup. The time service is not accepted.
 
 Offline source review verified the pinned NTPsec archive digest and found
@@ -9596,7 +9608,7 @@ replay v2 or broaden the existing exception during execution.
 
 ## Corrected service cutover prepared — October 13, 2026
 
-Prepared the [v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [v2 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for separate execution approval. Its adjacent sealing receipt identifies the
 archive SHA-256. No target or UniFi contact occurred during preparation.
 The accepted firewall v2 receipts and matching after-capture evidence are
@@ -9898,7 +9910,7 @@ the current installation-assets manifest controller-side, without adding
 collector inputs. The regression checks include rejection of a manifest/spec
 binding mismatch. All 56 pinned foundation requirements validate offline.
 
-Prepared [v3 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared [v3 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1 with operation ID
 `foundation-mdns-snapshot-20261012t202254z`. Bundle SHA-256:
 `b22386e29521b628a9c6d2a9191909f4b62b3bebfd489653c250b480f7f1e11b`.
@@ -9919,8 +9931,8 @@ password database was not read.
 Snapshot SHA-256:
 `bb1906d5fa9f62263655654e1fe3c27fe560bbb5577470fad4f9196d72cbb6c6`.
 Collected at `2026-10-12T20:30:41Z` against the current recipe/pinned-manifest
-binding. [Acceptance](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-preflight-20261012-v3/acceptance.json)
-and [cleanup receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-preflight-20261012-v3/cleanup-result.json)
+binding. [Acceptance](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-preflight-20261012-v3/acceptance.json`)
+and [cleanup receipt](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-preflight-20261012-v3/cleanup-result.json`)
 are retained with complete controller/transport evidence and the executed
 bundle. Cleanup verified and removed only the approved root-owned stage.
 No package refresh/install, service/policy/update change, sudoers change or
@@ -9975,7 +9987,7 @@ authorized by this history entry.
 
 ### October 12: revised snapshot-bound metadata resolution sealed
 
-Prepared the [resolution review](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v3/review.md)
+Prepared the [resolution review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-resolution-20261012-v3/review.md`)
 offline for j2-svntp1, ama UID 1000, 10.1.0.137 and kernel 6.18.50+rpt-rpi-v8.
 Operation ID: `foundation-resolution-20261012-v3`.
 Bundle SHA-256:
@@ -10010,9 +10022,9 @@ isolated APT_CONFIG in the worker process, so the protected Debconf collector
 rejected it. Acceptance remains false; the simulation does not authorize installation.
 
 Collection and bound terminal readback both returned matching transport/worker
-status 2. The [held report](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v3/held-resolution.json)
+status 2. The [held report](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-resolution-20261012-v3/held-resolution.json`)
 is retained with signed metadata and complete command output. Conditional
-[cleanup](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v3/cleanup-result.json)
+[cleanup](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-resolution-20261012-v3/cleanup-result.json`)
 returned transport/worker status 0 and removed the exact disposable workspace
 and root-owned stage. No package installation, live APT list refresh, service
 change or reboot occurred. The consumed v3 bundle was preserved and not replayed.
@@ -10020,7 +10032,7 @@ change or reboot occurred. The consumed v3 bundle was preserved and not replayed
 Corrected the repository resolver to restore the previous APT_CONFIG, including
 its absence, in its finally path. Regression coverage exercises the actual
 assignment and failure path with absent and pre-existing values. Protected
-collector checks remain intact. Sealed [v4 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+collector checks remain intact. Sealed [v4 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline against the same still-fresh accepted snapshot, with unique operation ID
 `foundation-resolution-20261012-v4`. Bundle SHA-256:
 `c2e9918c7fbd00e59b1ed9a4e0d62dc978d797c72ee98e246818667bab30a044`.
@@ -10039,14 +10051,14 @@ Installed state, live metadata, protected inputs and boot remained unchanged.
 Accepted resolution SHA-256:
 `3b953c4a742b5a6b0346a67c025ba080b4c84daa6c7ed2f5665c099b61dddf62`.
 It binds the accepted v3 snapshot and current pinned asset manifest.
-[Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v4/acceptance.json)
+[Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-resolution-20261012-v4/acceptance.json`)
 and complete signed metadata/query evidence remain private. The simulation
 confirmed seven additions and no upgrades or removals: libavahi-client-dev,
 libavahi-client3, libavahi-common-dev, libavahi-compat-libdnssd-dev and
 libavahi-compat-libdnssd1 at 0.8-16; libdbus-1-dev at 1.16.2-2; and
 libsystemd-dev at 257.13-1~deb13u1, all arm64.
 
-[Verified cleanup](/home/aaron/code/.local-evidence/homelab-ntp/current/fresh-foundation-resolution-20261012-v4/cleanup-result.json)
+[Verified cleanup](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/fresh-foundation-resolution-20261012-v4/cleanup-result.json`)
 removed only the bound disposable APT workspace and root-owned code/evidence
 stage. No package installation, service/update-policy change or reboot occurred.
 Prior executed evidence remains preserved. Next prepare the foundation delta
@@ -10057,7 +10069,7 @@ for separate execution approval. Snapshot freshness ends October 13, 2026 at
 
 ### October 12: mDNS prerequisite installation prepared and sealed
 
-Prepared the [installation review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [installation review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, ama UID 1000, 10.1.0.137, kernel 6.18.50+rpt-rpi-v8.
 Operation ID: `mdns-20261012-v1`; exclusive target stage:
 `/var/lib/ntp-foundation-mdns-20261012-v1`.
@@ -10069,7 +10081,7 @@ The install/readback/recovery window ends October 13, 2026 at 20:30:41 UTC.
 
 Fetched only the seven missing archives on the workstation through the checked-in
 verified fetcher, checking pinned sizes/hashes against the authenticated accepted
-resolution. The [fetch receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/foundation-mdns-install-20261012-v1-assets/fetch-receipt.json)
+resolution. The [fetch receipt](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/foundation-mdns-install-20261012-v1-assets/fetch-receipt.json`)
 and native archive-control inspection remain private. The preparer used no
 historical baseline/bundle and contacted no target. It derived the exact expected
 inventory of 686 records from the accepted 679-record baseline plus seven
@@ -10108,7 +10120,7 @@ All seven exact pinned packages are installed. The accepted inventory now contai
 observed terminal inventory byte-for-byte in configs/accepted-packages.tsv;
 its SHA-256 is
 `009fa317306e75c70b7f4cbbb8a6cc651cafddf689eb1fc32fbb3a6a4997176c`.
-[Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/foundation-mdns-install-20261012-v1/acceptance.json)
+[Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/foundation-mdns-install-20261012-v1/acceptance.json`)
 and complete private evidence are retained. Temporary policies and runtime masks
 were restored/removed, original automatic updates restored, and the approved
 final needrestart policy retained with microcode checking disabled.
@@ -10124,7 +10136,7 @@ for further execution.
 
 ### October 12: mDNS-enabled source build prepared and sealed
 
-Prepared the [source build review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [source build review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 offline for j2-svntp1, ama UID 1000, 10.1.0.137 and kernel 6.18.50+rpt-rpi-v8.
 Operation ID: `mdns-20261012-v1`; exclusive unprivileged target workspace:
 `/home/ama/.ntp-source-build-mdns-20261012-v1`.
@@ -10181,7 +10193,7 @@ change, reboot or hardware/receiver/network configuration occurred.
 Accepted release SHA-256:
 `7ea41e51c571744776c2d4563b0da42eb03ce7a237c45922ddc976ee726390f6`.
 The release contains 159 file/link entries and is mirrored byte-for-byte in
-configs/accepted-source-release.json. [Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/current/source-build-mdns-20261012-v1/acceptance.json)
+configs/accepted-source-release.json. [Acceptance receipt](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/source-build-mdns-20261012-v1/acceptance.json`)
 and complete private terminal evidence are retained. The accepted target stage
 is `/home/ama/.ntp-source-build-mdns-20261012-v1`; its candidate, claims and logs
 remain preserved, along with the earlier v5 evidence. Conditional readback was
@@ -10197,7 +10209,7 @@ the governed runtime stage.
 
 ### October 12: destination/collision inspection prepared and sealed
 
-Prepared the [read-only inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [read-only inspection review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 for j2-svntp1, operation `source-destinations-20261012-v1`, without target contact.
 Bundle SHA-256:
 `efa5fc69df7f9dce63bbace722c7961a95541e2b5d4e163f34c80d4105c94775`.
@@ -10233,7 +10245,7 @@ No inspection execution or live installation has occurred.
 
 ### October 12: destination/collision inspection accepted; staging removed
 
-Executed the separately approved [inspection review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Executed the separately approved [inspection review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 once on j2-svntp1, bound to bundle
 `efa5fc69df7f9dce63bbace722c7961a95541e2b5d4e163f34c80d4105c94775`.
 Capture, conditional terminal readback and verified cleanup each completed with
@@ -10327,7 +10339,7 @@ Next prepare runtime discovery/configuration for its own hash-bound approval.
 
 ### October 12: read-only runtime discovery and configuration inputs prepared
 
-Prepared the [runtime discovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/runtime-discovery-20261012-v1/review.md)
+Prepared the [runtime discovery review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/runtime-discovery-20261012-v1/review.md`)
 for j2-svntp1 entirely offline. Operation `runtime-discovery-20261012-v1` binds
 accepted native installation bundle
 `cda87986ec9ab35499356f8dda1258d558a247db755debedbc212059bf752f32`,
@@ -10577,9 +10589,9 @@ The three governing documents agree on accepted live networking, separately
 pending hardware/reboot and conditional runtime-prerequisite execution, and
 later GNSS/time-service/client and maintenance gates. Preparation contacted no
 target. Next obtain separate execution approval for the exact
-[hardware review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[hardware review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and its `sealing.json` SHA-256, followed by the conditional
-[runtime review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[runtime review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and its own SHA-256. Preserve the primary's antenna-power path and original
 Debian 11 card; declare console readiness before reboot submission.
 
@@ -10630,7 +10642,7 @@ cleanup preserve the original stage and all local executed evidence.
 
 No target contact occurred during preparation. Hardware recovery remains
 incomplete and runtime/account setup remains unstarted. Next approve the
-[inspection review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-registry-inspection-20261013-v1/review.md)
+[inspection review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-registry-inspection-20261013-v1/review.md`)
 and its `sealing.json` SHA-256. Recovery continuation cannot be sealed until
 the inspection is executed and its findings accepted; do not presume the
 registry difference is harmless or bypass the existing guard.
@@ -10663,7 +10675,7 @@ retained evidence drift, single reboot submission, new-boot/dual-endpoint
 acceptance and lost responses.
 
 Recovery remains incomplete; account/runtime setup remains unstarted.
-Next approve the [recovery review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-recovery-continuation-20261013-v1/review.md)
+Next approve the [recovery review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-recovery-continuation-20261013-v1/review.md`)
 and its `sealing.json` SHA-256. Retain console/media readiness and the original
 Debian 11 card. Do not replay the consumed hardware controller modes.
 
@@ -10722,7 +10734,7 @@ preparation. The replacement hardware mutation bundle is deliberately not
 sealed without the new live observations; runtime/account setup remains
 unstarted.
 
-Next approve the [fresh baseline capture](/home/aaron/code/.local-evidence/homelab-ntp/current/host-baseline-20261013-v1/review.md)
+Next approve the [fresh baseline capture](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-baseline-20261013-v1/review.md`)
 and its `sealing.json` SHA-256 for one read-only capture with conditional
 readback and cleanup. After acceptance, seal the corrected hardware/boot
 bundle and obtain its separate execution approval.
@@ -10742,7 +10754,7 @@ permits only the constrained loopback UUID replacement. UART/PPS/RTC bring-up
 and account/runtime prerequisites remain unaccepted and unstarted respectively;
 clock services remain unactivated.
 
-Next approve the [corrected hardware review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-hardware-20261013-v2/review.md)
+Next approve the [corrected hardware review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-hardware-20261013-v2/review.md`)
 and its `sealing.json` SHA-256 for hardware/boot setup, one controlled reboot,
 dual-stack/device-metadata acceptance and conditional recovery/cleanup.
 Console/media readiness is required before reboot. Account/runtime execution
@@ -10797,7 +10809,7 @@ path escapes, property/entry bounds, changing metadata, restored-file drift
 and recovered-boot/cleanup binding. These checks establish capture behavior,
 not a diagnosis of the failed candidate boot. No target contact occurred.
 
-Next approve the [UART/sysfs review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-uart-inspection-20261013-v1/review.md)
+Next approve the [UART/sysfs review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-uart-inspection-20261013-v1/review.md`)
 and its `sealing.json` SHA-256 for one read-only capture with conditional
 readback and cleanup. Receiver timing, hardware acceptance, account/runtime
 setup and clock-service activation remain pending.
@@ -10832,7 +10844,7 @@ read-only capture with conditional readback and cleanup. No target contact
 occurred during this preparation; no replacement hardware bundle has been
 sealed against stale observations.
 
-Next approve the [fresh baseline review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-baseline-20261013-v2/review.md)
+Next approve the [fresh baseline review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-baseline-20261013-v2/review.md`)
 and its `sealing.json` SHA-256. After capture acceptance and cleanup, seal the
 corrected hardware bundle for separate execution approval. Account/runtime
 setup and clock-service activation remain pending hardware acceptance.
@@ -10854,7 +10866,7 @@ mapping in protected state before any hold or recovery. The constrained
 loopback comparison and remaining network/native/PPS/RTC checks remain binding.
 No hardware execution or account/runtime setup occurred in this step.
 
-Next approve the [hardware v3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-hardware-20261013-v3/review.md)
+Next approve the [hardware v3 review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-hardware-20261013-v3/review.md`)
 and its `sealing.json` SHA-256 for hardware/boot setup, one controlled reboot,
 dual-stack/device-metadata acceptance and conditional readback/recovery/cleanup.
 Console/media recovery readiness is required before reboot. Account/runtime
@@ -10891,7 +10903,7 @@ not proof of the precise candidate-boot failure or hardware acceptance.
 Prepared `host-baseline-20261013-v3` from v3's completed recovery/cleanup for
 one read-only capture with conditional readback and cleanup. No additional
 target contact occurred after the approved cleanup. Next approve the
-[fresh baseline v3 review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-baseline-20261013-v3/review.md)
+[fresh baseline v3 review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-baseline-20261013-v3/review.md`)
 and its `sealing.json` SHA-256. After acceptance, seal the corrected hardware
 bundle for separate execution approval; do not replay consumed v3 modes.
 
@@ -10911,7 +10923,7 @@ partial ancestry/error retention, while requiring one matching PL011 AMBA
 ancestor and retaining the network/native/PPS/RTC checks. No hardware or
 account/runtime execution occurred in this step.
 
-Next approve the [hardware v4 review](/home/aaron/code/.local-evidence/homelab-ntp/current/host-hardware-20261013-v4/review.md)
+Next approve the [hardware v4 review](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-hardware-20261013-v4/review.md`)
 and its `sealing.json` SHA-256 for boot setup, one controlled reboot,
 dual-stack/device-metadata acceptance and conditional readback/recovery/cleanup.
 Console/media readiness is required before reboot. Account/runtime setup and
@@ -10947,7 +10959,7 @@ Tests cover virtual PPS classes without a device link, platform mappings,
 RTC ancestry, excluded sample/clock reads, path/size bounds, candidate drift
 and stable capture acceptance. No new target contact occurred during preparation.
 
-Next approve the [candidate PPS/RTC inspection](/home/aaron/code/.local-evidence/homelab-ntp/current/host-timing-inspection-20261013-v1/review.md)
+Next approve the [candidate PPS/RTC inspection](/home/aaron/code/.local-evidence/homelab-ntp/archives/retention-20261014-v1/historical-evidence.tar.gz) (archive member `current/host-timing-inspection-20261013-v1/review.md`)
 and its `sealing.json` SHA-256 for one capture with conditional readback and
 cleanup of only the new diagnostic stage. This does not accept hardware or
 clean up the retained hardware stage. Use the observed hierarchy to determine
@@ -11056,7 +11068,7 @@ reboot or receiver/PPS/RTC I/O is authorized by preparation. Conditional
 readback, guarded account/cache recovery and operation cleanup are defined
 in the new review; prior artifacts remain preserved.
 
-Next approve the [account/runtime v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Next approve the [account/runtime v2 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 using its exact `sealing.json` hash. No target contact or runtime mutation
 occurred during preparation. Hardware metadata remains accepted; final
 NTP configuration, physical timing and service activation remain later gates.
@@ -11095,7 +11107,7 @@ administrative queries. The user also selected separate GPSD acquisition
 before rendering final NTP configuration. These are configuration decisions;
 no NTS association or client service is activated by preparation.
 
-Prepared the [GPSD acquisition review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [GPSD acquisition review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 against accepted account/runtime v2, its cleanup receipt and candidate boot.
 The adjacent sealing.json binds the exact archive hash and execution window.
 The checked-in recipe/controller defines one receiver-read-only GPSD run,
@@ -11138,7 +11150,7 @@ service cutover remain gated on accepted timing and SHM observations.
 
 ### October 13: corrected explicit-PPS acquisition v2 prepared offline
 
-Prepared the [v2 acquisition review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+Prepared the [v2 acquisition review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 with `/dev/serial0` and explicit `/dev/pps0`, retaining receiver-read-only mode,
 115200, loopback access and the 900-second limit. Added `gpspipe -P` so PPS/TOFF
 reports expose device paths, timestamps and SHM unit names. Pinned-source
@@ -11317,7 +11329,7 @@ retrying cutover. Do not relax acceptance or change upstreams without evidence.
 
 Prepared `run-cutover-inspection.py` and offline regression tests for one scoped
 read-only retrieval on `j2-svntp1`. The
-[private review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[private review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind the executed cutover archive, recovered/cleaned
 state, matching recovery receipts, current inputs, target boot and a unique
 operation ID. No target contact occurred during preparation.
@@ -11375,7 +11387,7 @@ canonical UUID for target validation. Added malformed-ID rejection and regressio
 coverage that exercises the local `journalctl` parser with `--help`, without
 opening a journal. Existing bounded capture, drift, held-result and cleanup tests
 remain required. The
-[v2 review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[v2 review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind a new operation/stage to the recovered cutover
 state and current inputs. No target contact occurred during preparation; v1's
 executed archive, partial report and cleanup evidence remain preserved.
@@ -11442,7 +11454,7 @@ with offline tests for controller identity/TLS failure, credential redaction,
 pagination/ordering completeness, bounded public-address probes, NTP-account
 privilege drop, refused connections and protected evidence preservation. Reused
 the tested diagnostic staging/readback/closure controls. The
-[private review](docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
+[private review](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#historical-evidence-link-resolution--december-2)
 and adjacent `sealing.json` bind current inputs and the recovered cutover state.
 No target, controller or Doppler access occurred during preparation.
 

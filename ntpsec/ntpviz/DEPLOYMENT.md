@@ -1,9 +1,6 @@
 # Bounded J1-SVMF ntpviz trial
 
-This is an operator-executed runbook, not an unattended installer. Execute only
-under a review binding this file, its helpers, units and Apache candidate to a
-digest. Capture command, start/end time, stdout, stderr and return status from
-admission onward. Preserve failures. No consumed operation is reusable.
+Historical record of the November 2026 serving-peer trial. For current installations on either node, use the [permanent procedure](PERMANENT.md). The commands below describe the completed trial.
 
 ## Scope and outcome
 
