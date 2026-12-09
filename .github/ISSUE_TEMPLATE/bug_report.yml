@@ -1,0 +1,31 @@
+---
+name: Bug report
+description: Report unexpected behavior in a server or client component.
+title: '[Bug] '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Share only sanitized excerpts. For vulnerabilities, use the [security policy](https://github.com/Racerx323/homelab-ntp/blob/main/.github/SECURITY.md).
+  - type: textarea
+    id: component
+    attributes:
+      label: Affected component and version
+      description: Which script or configuration is affected? Include the commit and platform if known.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Describe the steps in your own environment.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: What did you expect, and what happened? Include only relevant, sanitized output.
+    validations:
+      required: true

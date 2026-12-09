@@ -1,0 +1,24 @@
+---
+name: Documentation correction
+description: Report an error or unclear instruction in a guide.
+title: '[Docs] '
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: Share only sanitized excerpts. For vulnerabilities, use the [security policy](https://github.com/Racerx323/homelab-ntp/blob/main/.github/SECURITY.md).
+  - type: textarea
+    id: location
+    attributes:
+      label: Guide and section
+      description: Link the page or give its repository path and heading.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What needs to change?
+      description: Describe the unclear or incorrect step and suggest a correction if you have one.
+    validations:
+      required: true
