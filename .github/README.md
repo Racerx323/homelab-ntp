@@ -1,5 +1,10 @@
 # Homelab NTP
 
+![License](https://badgen.net/github/license/Racerx323/homelab-ntp)
+![last commit](https://badgen.net/github/last-commit/Racerx323/homelab-ntp)
+[![Open Issues](https://badgen.net/github/open-issues/Racerx323/homelab-ntp)](https://github.com/Racerx323/homelab-ntp/issues?q=is%3Aissue%20state%3Aopen)
+<!-- markdownlint-disable-next-line MD033 -->
+<a href="https://app.thecoderegistry.com/verify/vault/a2422c02-57c4-4e39-a3bc-95d38e943811" target="_blank" rel="noopener noreferrer"><img src="https://thecoderegistryprod.blob.core.windows.net/public-web/verification-badges/level-1/vault/a2422c02-57c4-4e39-a3bc-95d38e943811/default-style_1-2ff3a6964bbc.png?v=1796851664" alt="The Code Registry Verification Badge" width="100" /></a>
 [![Harness Score](https://raw.githubusercontent.com/Racerx323/homelab-ntp/badges/harness-badge.svg)](https://github.com/Racerx323/homelab-ntp/actions/workflows/harness-score.yml)
 
 The badge shows the last published maturity level. Open the linked workflow for
