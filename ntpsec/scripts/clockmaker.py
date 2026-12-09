@@ -180,7 +180,7 @@ def run(argv, cwd, environment, log):
         stream.write((json.dumps(argv) + '\n').encode())
         stream.flush()
         process = subprocess.Popen(argv, cwd=cwd, env=environment, stdout=stream,
-                                   stderr=subprocess.STDOUT, start_new_session=True)
+                                   stderr=subprocess.STDOUT, start_new_session=True, umask=0o022)
         try:
             returncode = process.wait(timeout=1800)
         except BaseException:
@@ -211,7 +211,7 @@ def inventory(stage):
         if stat.S_ISREG(info.st_mode):
             mode = stat.S_IMODE(info.st_mode)
             if mode & 0o7022 != 0:
-                raise ValueError('unsafe installed file mode')
+                raise ValueError(f'unsafe installed file mode {mode:o}: {relative}')
             files[relative] = {'type': 'file', 'sha256': digest(regular_bytes(path)),
                                'mode': mode}
         elif stat.S_ISLNK(info.st_mode):
