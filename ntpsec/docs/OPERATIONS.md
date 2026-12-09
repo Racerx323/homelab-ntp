@@ -67,6 +67,47 @@ path. A changed command, forced download or timer correction needs its own scope
 review. Historical inspection/activation commands remain in
 [the original record](https://github.com/Racerx323/homelab-ntp/blob/1391a5b7ef3082b1efc27768c49424ab21d6f134/ntpsec/docs/OPERATIONS-HISTORY.md#leapfile-monitoring-and-routine-maintenance).
 
+## Install scheduled maintenance on a fresh host
+
+Use the [file publisher](../ntpviz/publication.py) on the admitted node. Stage
+the following sources from the reviewed checkout. Record each source SHA-256
+and the current destination digest or confirmed absence before publication.
+
+| Source relative to `ntpsec/` | Destination |
+| --- | --- |
+| `scripts/maintenance-success.py` | `/usr/local/libexec/ntp-maintenance-success.py` |
+| `templates/ntpleapfetch-j2.service` | `/etc/systemd/system/ntpleapfetch.service` |
+| `templates/ntpleapfetch.timer` | `/etc/systemd/system/ntpleapfetch.timer` |
+| `templates/ntpstats-retention-with-receipt.logrotate` | `/etc/logrotate.d/ntpstats-retention` |
+
+Before enabling either job, bind the installed services and schedules, back up
+the current leapfile, and identify and back up any statistics eligible for the
+first cleanup. Admit root-owned destination parents and a private root-owned
+receipt directory. Provision `/var/lib/ntpstats-retention` and
+`/var/lib/needrestart-reporting` as root:root 0700, and the empty retention
+`trigger` as root:root 0600 in the retention directory. Create missing objects
+only after confirming absence. Preserve existing triggers and records.
+
+For each table row, use its approved digest, destination baseline and a unique
+new receipt path under the private directory. All four files use mode 0644.
+
+```sh
+/usr/bin/python3 -I -B "$CHECKOUT/ntpsec/ntpviz/publication.py" publish \
+    --scope maintenance --source "$SOURCE" --source-sha256 "$SOURCE_SHA" \
+    --target "$DEST" --expected "$BEFORE" --mode 0644 --record "$RECORD"
+```
+
+Set `BEFORE=absent` only for a confirmed absent destination. Verify unit
+definitions, the installed leap fetch executable and logrotate configuration
+before enabling the timer. Reload systemd, enable and start
+`ntpleapfetch.timer`, and verify the next trigger. Enable reporting through
+the foundation owner's guarded needrestart schedule after its helper is in place.
+Check each job's own scheduled result. For withdrawal, contain the affected
+schedule, use the same publisher's `restore --scope maintenance --record "$RECORD"`
+for each published file in reverse order, then restore the admitted schedule
+state. File restoration does not recover rotated data or an updated leapfile;
+use the current change’s backups when those need restoration.
+
 ## Statistics, monitoring and dashboard
 
 The [statistics policy](ntp-architecture-deployment-plan-v1.0.md#statistics-30-day-retention-and-ntpviz)

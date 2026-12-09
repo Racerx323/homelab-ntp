@@ -60,7 +60,7 @@ owns the reporter, guarded schedule and recipient configuration for both hosts.
 Both nodes use the [leap service](../templates/ntpleapfetch-j2.service) and
 [timer](../templates/ntpleapfetch.timer). The replacement publication payloads
 match both files byte-for-byte. The deployed statistics rule invokes the
-retention success reporter. The [publisher](../scripts/run-munin-stage.py) installs the [receipt-writing logrotate rule](../templates/ntpstats-retention-with-receipt.logrotate).
+retention success reporter. Follow the [fresh-host maintenance procedure](../docs/OPERATIONS.md#install-scheduled-maintenance-on-a-fresh-host) to install the [receipt-writing logrotate rule](../templates/ntpstats-retention-with-receipt.logrotate).
 Use the [operations runbook](../docs/OPERATIONS.md#statistics-monitoring-and-dashboard)
 for scheduled result checks.
 

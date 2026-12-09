@@ -38,7 +38,16 @@ upstreams. Verify applicable UDP/123 and TCP/4460 permits, referenced lists and
 ordering before rejects, including exemption from client NTP redirection.
 A peer's MAC-specific permit and this host's management ULA do not establish
 coverage. Replacement hardware requires fresh source/permit verification.
-Use the network owner's [IPv6 NTP procedure](../../../homelab-network/Ubiquiti/ntp-ipv6/README.md).
+Use the network owner's [controller access procedure](../../../homelab-network/Ubiquiti/UNIFI_ACCESS.md)
+to inspect the current permits, address lists and order. On the admitted host,
+record the interface MAC and addresses, resolve each approved upstream to A and
+AAAA, and check the selected route and source with `ip -4 route get ADDRESS`
+or `ip -6 route get ADDRESS`. Record the bounded TCP connection result on port
+4460 for each family and upstream under both root and the intended NTP account.
+If coverage is missing, have the network owner review the change for this host.
+The [earlier two-host permit transactions](../../../homelab-network/Ubiquiti/ntp-ipv6/README.md)
+bind those hosts and their prior states; their preparation commands do not apply
+to an additional host.
 
 The approved operation must include bounded fixed-family TCP/4460 observations
 from the intended host/account to its configured upstreams before activation.
@@ -173,9 +182,9 @@ entrypoints and declared inputs:
    Retain both stability boundary client results, postboot service sample,
    independent clients and postboot RTC verification.
 5. Follow [statistics and monitoring](OPERATIONS.md#statistics-monitoring-and-dashboard)
-   for leap maintenance. For statistics retention, the [producer installer](../scripts/install-maintenance-producers.py)
-   publishes the [logrotate rule](../templates/ntpstats-retention-with-receipt.logrotate) and completion helper. Install the reporting helper and its
-   protected state directory before enabling the [needrestart schedule](../../../homelab-server-configs/Needrestart/ansible/enable-schedule.yaml)
+   for scheduled maintenance and the [fresh-host publication procedure](OPERATIONS.md#install-scheduled-maintenance-on-a-fresh-host).
+   Install the reporting helper and its protected state directory before enabling
+   the [needrestart schedule](../../../homelab-server-configs/Needrestart/ansible/enable-schedule.yaml)
    with `ntp_record_reporting_success: true`. Its fleet reporter handles mail and
    the guarded cron job records successful scans. When replacing an existing reporter,
    check where the old success write lives and preserve exactly one writer across
@@ -185,6 +194,11 @@ entrypoints and declared inputs:
    for a scheduled publication and browser confirmation of both the expected host label and plots.
 6. Complete the [final observation](#final-observation-and-recurring-evidence)
    and record the operator's production decision and monitor resumption in readiness.
+
+The dashboard instance CLI and sustained-observation collector currently accept
+`j2-svntp` and `j2-svntp1`. For a different hostname, the dashboard and
+observation owners must qualify its profile and endpoints before those steps.
+Copying a production host’s profile or observation bundle would test the wrong host.
 
 ## Final observation and recurring evidence
 
@@ -208,6 +222,22 @@ Choose absolute paths for `CHECKOUT`, `CACHE`, `INPUTS`, `WORK` and `JOURNALS`.
 unprivileged builder; `JOURNALS` has protected root-owned ancestors and mode 0700.
 Use new output/journal directories for each operation. Root commands must use the
 same reviewed checkout and hash-bound inputs; never execute build steps as root.
+
+Fetch the two publisher releases and their detached signatures into a new cache
+using the checked-in manifest and public keys. Use the same cache for Clockmaker
+preparation, build preflight and build. For an existing cache, append
+`--verify-only` to check its contents without downloading.
+
+```sh
+/usr/bin/python3 -I -B "$CHECKOUT/ntpsec/scripts/fetch-installation-assets.py" \
+    --manifest "$CHECKOUT/ntpsec/configs/installation-assets.json" --group sources --cache "$CACHE"
+```
+
+Use the reviewed [leapfile](../configs/leap-seconds.list) after checking its
+validity at commissioning time. Create host, pairing, service and recovery
+records for this installation. The foundation controller's
+`operation_evidence_directory` is a new private output directory of your choice.
+The commissioning path can run with the workspace’s `.local-evidence` absent.
 
 Prepare these files; paths within profiles are relative to the containing file:
 
