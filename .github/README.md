@@ -2,6 +2,9 @@
 
 [![Harness Score](https://raw.githubusercontent.com/Racerx323/homelab-ntp/badges/harness-badge.svg)](https://github.com/Racerx323/homelab-ntp/actions/workflows/harness-score.yml)
 
+The badge shows the last published maturity level. Open the linked workflow for
+current run status. The image becomes available after the first successful publication.
+
 This repository covers the Raspberry Pi time servers running NTPsec and GPSD
 and the Windows clients that use them. Start with the [project overview](../README.md).
 
