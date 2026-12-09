@@ -41,3 +41,20 @@ NTPsec 1.2.6 and GPSD 3.28 passed detached-signature verification with the
 existing pinned signing keys. The source recipe, asset manifest and fleet
 recipe reference now bind these versions for the next build. The installed
 applications remain at NTPsec 1.2.5 and GPSD 3.27.5.
+
+## December 9 attended upgrade on j2-svntp1
+
+Aaron confirmed the IPv4 redirect on .50. The operator command installed the
+159-file candidate, restarted timeservice, observed a GPSD fix and PPS, and
+committed after independent IPv4 and IPv6 queries passed for both hosts.
+Post-commit inspection verified the full accepted manifest, active service,
+new executable versions and withdrawal of the armed recovery timer. The
+rollback journal remains on .51 under `/var/lib/ntp-fleet/accepted-1796840933549343630`.
+
+## December 9 attended upgrade on j2-svntp
+
+The .50 native build and guarded cutover passed with the redirect confirmed on
+.51. GPSD receiver and PPS acceptance, both independent client families on both
+hosts, installed release inspection and guard withdrawal passed. Timeservice
+was active with zero automatic restarts. Recovery material is retained on .50
+under `/var/lib/ntp-fleet/accepted-1796841714565210723`.

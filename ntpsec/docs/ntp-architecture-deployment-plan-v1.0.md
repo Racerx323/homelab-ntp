@@ -130,6 +130,11 @@ Record the final antenna-power source and mapping after maintenance.
 
 ### NTPsec and GPSD source builds
 
+Every production NTP host requires the Debian Git package to verify the
+reviewed checkout used for source upgrades. The NTP foundation phase owns
+package installation. Accepted hosts register their release manifest and
+enable the weekly checker. [Source upgrade procedure](OPERATIONS.md#upgrade-a-production-time-server)
+
 Aaron selected this application lifecycle on `2026-10-10`:
 
 - Build **both NTPsec and GPSD from source on each target host**, using reviewed

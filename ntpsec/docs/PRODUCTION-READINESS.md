@@ -28,8 +28,9 @@ success is pending. The one-time native verifier is armed for December 9 at
 Both weekly release checkers are enabled. Their December 9 commissioning timers
 ran the production service, and Aaron received both update alerts for NTPsec
 1.2.6 and GPSD 3.28. The first ordinary Monday runs are due December 14.
-Both predecessor manifests passed full native inspection. The verified
-NTPsec 1.2.6 and GPSD 3.28 source pins are ready for a host-specific build. [Source upgrade work](../../changes/2026-12-09-source-upgrades/WORK.md)
+Both predecessor manifests passed full native inspection. Both hosts completed the attended
+upgrade to NTPsec 1.2.6 and GPSD 3.28 on December 9 and passed independent
+IPv4 and IPv6 client checks. [Source upgrade work](../../changes/2026-12-09-source-upgrades/WORK.md)
 
 ## Phase 8 post-change evidence
 

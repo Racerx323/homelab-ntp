@@ -184,7 +184,8 @@ installed binary. A legacy host with no helper reports that baseline in its
 journal. A changed binary or unavailable publisher makes the check fail.
 Other successfully checked applications can still produce an update alert.
 
-During commissioning, place a clean, reviewed, root-owned checkout at
+During commissioning, verify `git --version` on the target. The NTP foundation
+phase supplies Git. Place a clean, reviewed, root-owned checkout at
 `/opt/homelab-ntp`. Verify its commit against the workstation. Run the
 [installer](../operations/source-upgrade/install-checker.sh) as root with the
 host's accepted Clockmaker release manifest and its independently recorded

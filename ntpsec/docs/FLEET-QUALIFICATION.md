@@ -22,7 +22,7 @@ before adapting the contract; do not substitute pilot hardware observations.
 
 | Prerequisite | Owner and required input |
 | --- | --- |
-| Base OS and tools | `homelab-server-configs`: updated supported OS, completed required reboot, clean package state, declared recipe build packages and versions. Preserve any explicit update exceptions. |
+| Base OS and tools | `homelab-server-configs`: updated supported OS, completed required reboot, clean package state, Git installed for upgrade checkout verification, declared recipe build packages and versions. Preserve any explicit update exceptions. |
 | Accounts and access | Fleet baseline: non-root NTP user/group, root execution access, independently usable console and recovery media. Confirm peer/shared-power continuity. |
 | Hardware | Fleet/platform configuration: working UART/PPS devices before install, then the observed TOFF/PPS SHM mapping after installing GPSD. Receiver provisioning is outside clockmaker. |
 | Network and naming | Owning inventory, network and DNS repositories: unique hostname, fixed IPv4/IPv6, approved clients, upstreams, DNS and firewall policy. |
@@ -173,7 +173,7 @@ Bind these handoffs in the coordinated procedure, using the owners' executable
 entrypoints and declared inputs:
 
 1. Complete the [foundation owner phases](../../../homelab-server-configs/foundation/docs/NTP-COMMISSIONING.md#fresh-host-phase-entrypoint).
-   Retain package admission, authenticated Webmin browser/transport results,
+   Verify `git --version` on the target during package handoff. Retain package admission, authenticated Webmin browser/transport results,
    guarded scan, watchdog and generic Munin acceptance. Check the RTC driver,
    UTC policy, fake-clock hooks and reviewed hwclock assets during preparation.
 2. Verify this host's DNS records, source/MAC permits and fixed-family upstream
