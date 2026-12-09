@@ -1,0 +1,16 @@
+[Unit]
+Description=Check installed GPSD, NTPsec and fleet SHM helper releases
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=ntp-release-check
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=3min
+ExecStart=/usr/bin/python3 -IB /usr/local/libexec/ntp-release-check.py

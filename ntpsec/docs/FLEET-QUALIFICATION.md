@@ -2,6 +2,10 @@
 
 Use this guide to commission an additional host from a reviewed checkout, declared release artifacts and observations from that host. Start with the prerequisites, then follow the [commissioning sequence](#commissioning-lessons-and-owner-handoffs) for the owner commands and the evidence required at each handoff. The [governing plan](ntp-architecture-deployment-plan-v1.0.md) defines acceptance. [Readiness](PRODUCTION-READINESS.md) records production decisions and outstanding qualification.
 
+After accepting the installed release, register its manifest and enable the
+[weekly source release checker](OPERATIONS.md#weekly-source-release-checks).
+Keep the host's accepted manifest available across upgrades.
+
 ## Scope and prerequisites
 
 Identify the commissioning host and the peer that will continue serving time.

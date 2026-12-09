@@ -6,7 +6,7 @@
     "package_metadata_sha256": "5b9a817bb678643f9c402ba223611f8bfbd1ed02a63706d16592d626c71b7bdf",
     "selected_plan_sha256": "c2c3700beb8d1e1f6fa2f766d37f85ee63c06942bb0382821bdeb5ce12cef808",
     "bc_signed_index_sha256": "f97011263173eaccb1a215a28a6ec7ba1f6e5cebd8bb68e8fa0475b1d4021161",
-    "source_recipe_sha256": "4155dc49472a2ad1a41848d9964e5b934775c7b877d207163f3688da467f3811",
+    "source_recipe_sha256": "43126b85f4c855bcb72826b52cfc7efaac777613303b98014294c1d2179f9b1c",
     "foundation_root_records": {
       "build-essential": "ce113bdd28bc89a49dc13dab51de6950c5bb277aa712a7526a4b4dd9e0a68796",
       "pkgconf": "7054b72a275daefd42f8aa206307e2f8df92af3b9d141ef8b4112dde851f5cf1"
@@ -1385,30 +1385,30 @@
       "groups": [
         "sources"
       ],
-      "filename": "gpsd-3.27.5.tar.gz.sig",
-      "url": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.27.5.tar.gz.sig",
+      "filename": "gpsd-3.28.tar.gz.sig",
+      "url": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.28.tar.gz.sig",
       "size": 147,
-      "sha256": "dd788d651d1d014dc5db36ff79ddbe3dc7774a57754990590167e99d4e1c700c"
+      "sha256": "5991d34cb5e982db30bcd9de087a58d2ff04d0d5f0c71dfa6b0876dab1039e8c"
     },
     {
       "id": "signature-ntpsec",
       "groups": [
         "sources"
       ],
-      "filename": "ntpsec-1.2.5.tar.gz.asc",
-      "url": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.5.tar.gz.asc",
+      "filename": "ntpsec-1.2.6.tar.gz.asc",
+      "url": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.6.tar.gz.asc",
       "size": 833,
-      "sha256": "ae1678a098bfba3375c1d3ae05dd2fa2d7bd5ac6016d86546f9668a02b274391"
+      "sha256": "d519253ea90411a7069840f98f4e6e515ff8f809615680ef0b2b317bf804b37a"
     },
     {
       "id": "source-gpsd",
       "groups": [
         "sources"
       ],
-      "filename": "gpsd-3.27.5.tar.gz",
-      "url": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.27.5.tar.gz",
-      "size": 5995999,
-      "sha256": "409873f5048462ef1ac413a51ab35caa8b50b31be62b3347bee1cc2994e7c649",
+      "filename": "gpsd-3.28.tar.gz",
+      "url": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.28.tar.gz",
+      "size": 6268085,
+      "sha256": "72f7937f36d98fb348e9fa044ad1e72955982ec5938609b18e4ee7c9e04f83f2",
       "signature": "signature-gpsd",
       "public_key": "gpsd"
     },
@@ -1417,10 +1417,10 @@
       "groups": [
         "sources"
       ],
-      "filename": "ntpsec-1.2.5.tar.gz",
-      "url": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.5.tar.gz",
-      "size": 2753014,
-      "sha256": "6fb191cddaf607e7754b1f6915a1a61dc4018b3e4eef3d2ffacec961c9682949",
+      "filename": "ntpsec-1.2.6.tar.gz",
+      "url": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.6.tar.gz",
+      "size": 2775983,
+      "sha256": "8023beb9a0c86a93f0bf94d43fd388c71a6fa54d80bcbd747d899915191bb592",
       "signature": "signature-ntpsec",
       "public_key": "ntpsec"
     },

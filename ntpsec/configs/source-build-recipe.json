@@ -22,10 +22,10 @@
   ],
   "sources": {
     "gpsd": {
-      "archive": "gpsd-3.27.5.tar.gz",
+      "archive": "gpsd-3.28.tar.gz",
       "archive_format": "publisher-release",
-      "archive_root": "gpsd-3.27.5",
-      "commit": "1d622f5b2c7bf79fc117185be10048e7d4e73c66",
+      "archive_root": "gpsd-3.28",
+      "commit": "2c4090e5def236ce9437c7972cc5ba8a530b3e28",
       "options": [
         "magic_hat=yes",
         "shm_export=yes",
@@ -68,19 +68,19 @@
         "clientdebug=yes",
         "implicit_link=yes"
       ],
-      "origin": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.27.5.tar.gz",
+      "origin": "https://download.savannah.gnu.org/releases/gpsd/gpsd-3.28.tar.gz",
       "primary_fingerprint": "1256D5A74A01B8145593C41EADA54A78FC147EEE",
-      "release_tag": "release-3.27.5",
-      "sha256": "409873f5048462ef1ac413a51ab35caa8b50b31be62b3347bee1cc2994e7c649",
+      "release_tag": "release-3.28",
+      "sha256": "72f7937f36d98fb348e9fa044ad1e72955982ec5938609b18e4ee7c9e04f83f2",
       "signing_fingerprint": "4294517B6DE2093E930EBAE3AEFDB88FB63FB83B",
-      "tag_object": "3314b31c14f04ab2bd205cdd264fb4a514d69847",
-      "version": "3.27.5"
+      "tag_object": "2e33cd83c3d94efdd99dd7d10a54da5fd8773d11",
+      "version": "3.28"
     },
     "ntpsec": {
-      "archive": "ntpsec-1.2.5.tar.gz",
+      "archive": "ntpsec-1.2.6.tar.gz",
       "archive_format": "publisher-release",
-      "archive_root": "ntpsec-1.2.5",
-      "commit": "42b5703303c8c7e6513f3a119cfab670924dd7be",
+      "archive_root": "ntpsec-1.2.6",
+      "commit": "6e198f2a75c4296e10c637b512a776238635c011",
       "options": [
         "--refclock=shm",
         "--disable-doc",
@@ -88,13 +88,13 @@
         "--enable-pylib=ext",
         "--enable-seccomp"
       ],
-      "origin": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.5.tar.gz",
+      "origin": "https://ftp.ntpsec.org/pub/releases/ntpsec-1.2.6.tar.gz",
       "primary_fingerprint": "E57235D22764129FA4F2F4D17F52608ED0E49D76",
-      "release_tag": "NTPsec_1_2_5",
-      "sha256": "6fb191cddaf607e7754b1f6915a1a61dc4018b3e4eef3d2ffacec961c9682949",
+      "release_tag": "NTPsec_1_2_6",
+      "sha256": "8023beb9a0c86a93f0bf94d43fd388c71a6fa54d80bcbd747d899915191bb592",
       "signing_fingerprint": "E57235D22764129FA4F2F4D17F52608ED0E49D76",
-      "tag_object": "02640b93d44a71da8ad313ff6a8c147e7938dc31",
-      "version": "1.2.5"
+      "tag_object": "6e198f2a75c4296e10c637b512a776238635c011",
+      "version": "1.2.6"
     }
   },
   "gpsd_protocol_policy": "default protocols retained for unchanged upstream checks; UART/PPS runtime configured separately"

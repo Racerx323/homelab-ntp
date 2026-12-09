@@ -39,6 +39,7 @@ class Destinations(unittest.TestCase):
         self.known.chmod(0o600)
         release = json.loads((ROOT / 'configs/accepted-source-release.json').read_bytes())
         # This synthetic release exercises current code; do not change the accepted manifest.
+        release['sources'] = json.loads((ROOT / 'configs/source-build-recipe.json').read_bytes())['sources']
         release['helpers']['clockmaker.py'] = c.sha((ROOT / 'scripts/clockmaker.py').read_bytes())
         inventory = {}
         for line in (ROOT / 'configs/accepted-packages.tsv').read_text().splitlines():

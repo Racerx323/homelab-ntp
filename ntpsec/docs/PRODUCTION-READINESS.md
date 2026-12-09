@@ -1,6 +1,6 @@
 # NTP fleet deployment readiness
 
-Updated December 8, 2026.
+Updated December 9, 2026.
 
 ## Decision and next action
 
@@ -24,6 +24,12 @@ success is pending. The one-time native verifier is armed for December 9 at
 05:42 CST to correlate cron dispatch and the fresh receipt. It writes
 `scheduled-verification.json` in that backup directory.
 [Desired fleet routing](../../../homelab-dns/msmtp/docs/msmtp-secrets-configuration.md#fleet-default-route)
+
+Both weekly release checkers are enabled. Their December 9 commissioning timers
+ran the production service, and Aaron received both update alerts for NTPsec
+1.2.6 and GPSD 3.28. The first ordinary Monday runs are due December 14.
+Both predecessor manifests passed full native inspection. The verified
+NTPsec 1.2.6 and GPSD 3.28 source pins are ready for a host-specific build. [Source upgrade work](../../changes/2026-12-09-source-upgrades/WORK.md)
 
 ## Phase 8 post-change evidence
 

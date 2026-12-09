@@ -52,6 +52,7 @@ if command -v systemd-analyze >/dev/null 2>&1; then
     systemd-analyze verify "$test_dir/../templates/timeservice.service"
 fi
 python3 -I -B "$test_dir/test_clockmaker.py"
+python3 -I -B "$test_dir/test_source_upgrades.py"
 python3 -I -B "$test_dir/test_clockmaker_pair.py"
 python3 -I -B "$test_dir/test_fleet_inputs.py"
 exec python3 -I -B "$test_dir/test_clockmaker_service.py"

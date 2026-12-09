@@ -53,6 +53,10 @@ def write(path, value):
 def host_inputs(path, checksum, output):
     value = policy(path, checksum)
     recipe_raw = bound_file(path.parent, value['recipe'])
+    return observed_build_host(value['hostname'], recipe_raw, output)
+
+
+def observed_build_host(hostname, recipe_raw, output):
     recipe = json.loads(recipe_raw)
     required = sorted(set(recipe['build_roots']) | {'python3', 'libc6', 'binutils', 'gcc', 'g++', 'make'})
     if any(not re.fullmatch(r'[a-z0-9][a-z0-9+.-]*', name) for name in required):
@@ -72,7 +76,7 @@ def host_inputs(path, checksum, output):
     directory = sysconfig.get_path('purelib')
     if not directory.startswith('/usr/local/lib/'):
         raise ValueError('native Python local module directory required')
-    result = {'schema': 1, 'hostname': value['hostname'],
+    result = {'schema': 1, 'hostname': hostname,
               'recipe': {'path': 'recipe.json', 'sha256': c.digest(recipe_raw)},
               'packages': packages, 'python': {'executable': '/usr/bin/python3',
                   'version': list(sys.version_info[:2]), 'module_directory': directory}}

@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Preview, prepare or approve one source-built time-server update."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+import shlex
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+CHECK = runpy.run_path(str(HERE.parents[1] / 'scripts/check-time-client.py'))['client_ntp']
+HOSTS = {'j2-svntp': ('10.1.0.50', 'fd36:5aa8:6971:1::50'),
+         'j2-svntp1': ('10.1.0.51', 'fd36:5aa8:6971:1::51')}
+WORKER = '/opt/homelab-ntp/ntpsec/operations/source-upgrade/native.py'
+
+
+def ssh(host, *args, timeout=120):
+    return subprocess.check_output(['ssh', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+                                    '-o', 'ConnectTimeout=8', host, shlex.join(args)],
+                                   timeout=timeout, text=True)
+
+
+def worker(host, mode, *args, timeout=120):
+    command = ['/usr/bin/python3', '-IB', WORKER, mode, host, *args]
+    if mode != 'prepare':
+        command = ['sudo', '-n', *command]
+    return ssh(host, *command, timeout=timeout)
+
+
+def clients(host):
+    for endpoint in HOSTS[host]:
+        print(endpoint, CHECK(endpoint, administrative=False), flush=True)
+
+
+def receiver(host):
+    # The normal GPSD watch must expose a fix and a PPS report on this boot.
+    output = ssh(host, 'timeout', '25', '/usr/local/bin/gpspipe', '-B', '-w', '-P', '-n', '25', timeout=35)
+    rows = [json.loads(line) for line in output.splitlines() if line.strip()]
+    return (any(row.get('class') == 'PPS' for row in rows)
+            and any(row.get('class') == 'TPV' and row.get('mode', 0) >= 2 for row in rows))
+
+
+def accept(host, peer, minutes):
+    deadline = time.monotonic() + 60 * minutes
+    while time.monotonic() < deadline:
+        try:
+            if receiver(host):
+                clients(host)
+                clients(peer)
+                return
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            print(error, file=sys.stderr, flush=True)
+        time.sleep(10)
+    raise RuntimeError('GPSD/PPS and independent dual-stack acceptance timed out')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('host', choices=HOSTS)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--preview', action='store_true')
+    mode.add_argument('--prepare', action='store_true')
+    args = parser.parse_args()
+    host = args.host
+    peer = next(name for name in HOSTS if name != host)
+    if args.prepare:
+        out = ssh(host, 'mktemp', '-d', '/var/tmp/ntp-build.XXXXXXXX').strip()
+        if not re.fullmatch(r'/var/tmp/ntp-build\.[A-Za-z0-9]{8}', out):
+            raise ValueError('unexpected build directory')
+        result = worker(host, 'prepare', out + '/build', timeout=2700)
+        digest, manifest = result.strip().splitlines()[-1].split()
+        candidate = out + '/build/candidate'
+        if not re.fullmatch('[a-f0-9]{64}', digest) or manifest != candidate + '/release.json':
+            raise ValueError('unexpected native build result')
+        producer = shlex.join(['tar', '--hard-dereference', '-C', candidate, '-cf', '-', 'release.json', 'stage'])
+        consumer = shlex.join(['sudo', '-n', '/usr/bin/python3', '-IB', WORKER, 'stage', host, digest])
+        print(ssh(host, 'bash', '-o', 'pipefail', '-c', producer + ' | ' + consumer, timeout=360))
+        print('Candidate', digest, 'staged. Native build log and cache:', out)
+        return
+    clients(peer)
+    print('Peer passed IPv4 and IPv6:', peer)
+    # The redirect is network-owner state. Require the operator's live readback.
+    if args.preview:
+        print(ssh(host, '/usr/bin/python3', '-IB', '/usr/local/libexec/ntp-release-check.py', '--dry-run'))
+        if ssh(host, 'sh', '-c', 'test -d /var/lib/ntp-fleet/candidate || echo absent').strip() == 'absent':
+            print('No staged candidate. Review upstream pins, then run --prepare.')
+            return
+    op = json.loads(worker(host, 'preview'))
+    revision = subprocess.check_output(['git', '-C', HERE, 'rev-parse', 'HEAD'], text=True).strip()
+    if op['revision'] != revision or op['operator_sha256'] != hashlib.sha256((HERE/'native.py').read_bytes()).hexdigest():
+        raise ValueError('workstation and target upgrade revisions differ')
+    print(json.dumps(op, indent=2))
+    print('Release sources: https://ftp.ntpsec.org/pub/releases/ and https://download.savannah.gnu.org/releases/gpsd/')
+    print('Service interruption: stop and restart timeservice. Recovery: restore', op['previous'])
+    print('Verify the current IPv4 redirect target in UniFi. Handover is a separate network operation.')
+    if args.preview:
+        return
+    approval = hashlib.sha256(json.dumps(op, sort_keys=True).encode()).hexdigest()
+    phrase = f'upgrade {host} {approval[:12]} redirect on {peer}'
+    if not sys.stdin.isatty() or input(f'Type "{phrase}" after verifying the redirect [cancel]: ') != phrase:
+        raise SystemExit('Cancelled')
+    clients(peer)
+    digest = op['candidate']
+    # Until apply acknowledges ownership, recovery belongs to the target guard.
+    print(worker(host, 'apply', approval, timeout=360))
+    try:
+        accept(host, peer, 32)
+        print(worker(host, 'commit', digest))
+    except (Exception, KeyboardInterrupt):
+        print('Reconciling the target transaction; the independent guard also remains available.', file=sys.stderr)
+        print(worker(host, 'recover', digest, timeout=360))
+        accept(host, peer, 32)
+        raise
+
+
+if __name__ == '__main__':
+    main()

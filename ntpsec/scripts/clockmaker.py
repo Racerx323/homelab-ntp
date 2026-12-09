@@ -244,7 +244,7 @@ def link_gpsd_test_dependency(directory, stage, module_directory):
     link.symlink_to(package.resolve(), target_is_directory=True)
 
 
-def build_inputs(profile_path, expected, artifact_cache=None):
+def build_inputs(profile_path, expected, artifact_cache=None, predecessor=None):
     profile = bound_json(profile_path, expected)
     validate_profile(profile)
     target_identity(profile['hostname'])
@@ -266,6 +266,11 @@ def build_inputs(profile_path, expected, artifact_cache=None):
         helper_path = Path(__file__).parent / name
         if name not in ('clockmaker.py', 'pinup.py', 'clockmaker-service.py') and not helper_path.exists():
             helper_path = Path('/usr/local/libexec') / name
+        if predecessor is not None and name != 'shm-access.c':
+            directory = 'bin' if name in ('clockmaker.py', 'pinup.py', 'clockmaker-service.py') else 'libexec'
+            helper_path = Path(PREFIX) / directory / name
+            if predecessor['helpers'].get(name) != expected_hash:
+                raise ValueError('update would replace an accepted startup helper')
         helpers[name] = regular_bytes(helper_path)
         if digest(helpers[name]) != expected_hash:
             raise ValueError('maintained helper hash mismatch: ' + name)
@@ -300,10 +305,10 @@ def compile_shm(stage):
     binary.chmod(0o755)
 
 
-def build(profile_path, expected, output, updating=False, artifact_cache=None):
+def build(profile_path, expected, output, updating=False, artifact_cache=None, predecessor=None):
     if os.geteuid() == 0:
         raise ValueError('build/update must be unprivileged')
-    profile, sources, helpers = build_inputs(profile_path, expected, artifact_cache)
+    profile, sources, helpers = build_inputs(profile_path, expected, artifact_cache, predecessor)
     output.mkdir(mode=0o700)  # Never reuse or clobber a previous candidate.
     stage = output / 'stage'
     stage.mkdir(mode=0o700)

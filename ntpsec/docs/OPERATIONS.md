@@ -174,6 +174,79 @@ unprivileged user, compare manifests and retain the currently installed state.
 Keep host configuration and learned drift separate from the release. Source
 updates do not automatically change PPS settings, regenerate ntp.conf or reboot.
 
+## Weekly source release checks
+
+Each Pi reads the running GPSD version from its local VERSION greeting and the
+NTPsec version from the installed executable, then compares them with the stable
+publisher releases. Hosts with the fleet SHM helper also compare its accepted
+source digest to the source on the NTP repository's main branch and verify the
+installed binary. A legacy host with no helper reports that baseline in its
+journal. A changed binary or unavailable publisher makes the check fail.
+Other successfully checked applications can still produce an update alert.
+
+During commissioning, place a clean, reviewed, root-owned checkout at
+`/opt/homelab-ntp`. Verify its commit against the workstation. Run the
+[installer](../operations/source-upgrade/install-checker.sh) as root with the
+host's accepted Clockmaker release manifest and its independently recorded
+SHA-256. It verifies both installed application binaries and any SHM source and native
+helper before registering the pinned manifest. Upgrade admission separately
+verifies every installed release file. Use the manifest delivered by the installation or last accepted
+upgrade. A mismatch needs reconciliation before enabling the checker.
+
+The timer runs Mondays at 09:00 Chicago time with up to one hour of jitter.
+Use `systemctl list-timers ntp-release-check.timer` and
+`journalctl -u ntp-release-check.service` to verify the next firing and the
+first scheduled result. The checker requires HTTPS access to the two publishers,
+GitHub API and raw source, and access to the fleet Apprise API used by Kuma.
+Run `/usr/bin/python3 -IB /usr/local/libexec/ntp-release-check.py --dry-run`
+for current and available versions. With explicit delivery-test approval,
+substitute `--delivery-test` and confirm receipt at the expected destinations.
+The saved Apprise configuration controls routing. The journal records discovery
+failures, and an unsuccessful delivery remains eligible for retry.
+
+## Upgrade a production time server
+
+Put the repository's [workstation launcher](../operations/source-upgrade/ntp-fleet-upgrade)
+on PATH with a symlink. It uses the host's trusted SSH alias, a non-root native
+builder and sudo access to the reviewed worker. Keep both protocols available
+from the workstation. Set HOST to one production hostname.
+
+1. Run `ntp-fleet-upgrade HOST --preview`. Read the upstream release notes.
+   Review and pin the selected sources, signatures and signers in the
+   installation asset manifest and build recipe. Refresh each affected fleet
+   policy's recipe digest. Review the SHM source on main if it changed.
+   Install the same reviewed checkout revision on the selected node.
+2. Run `ntp-fleet-upgrade HOST --prepare`. The host verifies the source
+   signatures, checks native build inputs, runs upstream tests and builds into
+   a new private directory. The command hands the exact manifest and payload
+   to the protected candidate directory. It preserves the installed service's
+   helper selection and compiles the reviewed SHM source when applicable.
+   Retain the printed build log until the result is accepted. Resolve an
+   existing candidate or active transaction before staging another.
+3. Run the preview again. Compare both application versions, helper hashes,
+   revision, candidate and predecessor digests. Confirm console access,
+   recovery time and the current IPv4 redirect target in UniFi. If the target
+   is the host to be upgraded, complete the network owner's handover first.
+4. Run `ntp-fleet-upgrade HOST`. The default is cancel. The approval names the
+   host, candidate review and serving peer. The command verifies the peer over
+   both address families, arms a host-local 45-minute recovery timer, stops
+   timeservice and uses Clockmaker to preflight, back up, install and inspect.
+   It refreshes the library cache and restarts the existing service. Allow
+   up to 32 minutes for a GPSD fix, PPS and independent synchronized IPv4/IPv6
+   replies. The operator command rechecks the peer before recording acceptance.
+5. Review the protected outcome under `/var/lib/ntp-fleet/accepted-*` or
+   `restored-*`. The accepted manifest changes only on successful commit.
+   Retain the operation journal and backups until maintenance acceptance.
+   Review the other host separately when ready.
+
+If the workstation disconnects during apply, inspect
+`/var/lib/ntp-fleet/active/operation.json` and the host's
+`ntp-source-recovery-*.timer`. The guard restores the predecessor from
+Clockmaker's journal and restarts the service after expiry. A failed recovery
+or unexpected reboot requires console inspection. Verify the restored host's
+GPSD/PPS and both client replies before closing the incident. Configuration,
+network policy, drift and leap maintenance remain under their existing owners.
+
 ## Live installation and rollback
 
 [Fleet qualification](FLEET-QUALIFICATION.md#recovery-and-interruptions) owns
