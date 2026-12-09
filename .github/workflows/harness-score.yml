@@ -30,9 +30,9 @@ jobs:
         run: node --test .github/tests/harness-score-workflow.test.cjs
 
       - name: Measure harness maturity
-        uses: paladini/harness-score@b8c3941ba49edcf69f973e26c1940dae487f7c7a  # v1.8.3
+        uses: paladini/harness-score@0ffe0f4d221a878bd44b8067de0e0f306b05b8ea  # v1.12.3
         with:
-          version: '1.8.3'
+          version: '1.12.3'
           min-level: '0'
           gate: maturity
           include-user-harness: 'false'
@@ -40,6 +40,12 @@ jobs:
           comment: 'false'
           badge: harness-badge.svg
           report: harness-report.md
+
+      - name: Require complete repository artifacts
+        run: |
+          jq -e '.gate == "maturity" and .verdicts.maturity.status == "complete"' harness-report.json
+          test -s harness-report.md
+          test -s harness-badge.svg
 
       - name: Upload complete scan reports and badge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -92,15 +98,22 @@ jobs:
               throw new Error('Badge publication requires a complete repository maturity scan.');
             }
             const badge = fs.readFileSync('harness-score/harness-badge.svg', 'utf8');
-            if (!badge.includes('<svg')) throw new Error('Harness badge is missing its SVG root.');
+            require('node:child_process').execFileSync('python3', [
+              '-c',
+              'import sys, xml.etree.ElementTree as ET\n' +
+              'if ET.parse(sys.stdin.buffer).getroot().tag != "{http://www.w3.org/2000/svg}svg":\n' +
+              '    sys.exit("Expected an SVG root")',
+            ], { input: badge, stdio: ['pipe', 'pipe', 'pipe'] });
 
             let previous;
+            let badgeRef;
             try {
-              const { data: ref } = await github.rest.git.getRef({ ...repo, ref: 'heads/badges' });
-              const { data } = await github.rest.git.getCommit({ ...repo, commit_sha: ref.object.sha });
-              previous = data;
+              ({ data: badgeRef } = await github.rest.git.getRef({ ...repo, ref: 'heads/badges' }));
             } catch (error) {
               if (error.status !== 404) throw error;
+            }
+            if (badgeRef) {
+              ({ data: previous } = await github.rest.git.getCommit({ ...repo, commit_sha: badgeRef.object.sha }));
             }
             const { data: tree } = await github.rest.git.createTree({
               ...repo,

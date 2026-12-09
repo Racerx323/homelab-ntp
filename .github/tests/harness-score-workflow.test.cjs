@@ -8,7 +8,7 @@ const workflow = fs.readFileSync(path.join(__dirname, '../workflows/harness-scor
 const script = workflow.match(/          script: \|\n([\s\S]+)$/)[1].replace(/^ {12}/gm, '');
 
 async function publish({ existing = true, unchanged = false, heads = ['source', 'source'],
-  status = 'complete', gate = 'maturity', badge = '<svg></svg>', apiError, missingBadge = false } = {}) {
+  status = 'complete', gate = 'maturity', badge = '<svg xmlns="http://www.w3.org/2000/svg"/>', commitError, apiError, missingBadge = false } = {}) {
   const calls = [];
   const git = {};
   for (const name of ['getRef', 'getCommit', 'createTree', 'createCommit', 'createRef', 'updateRef']) {
@@ -19,6 +19,7 @@ async function publish({ existing = true, unchanged = false, heads = ['source', 
         if (apiError || !existing) throw Object.assign(new Error('API error'), { status: apiError || 404 });
         return { data: { object: { sha: 'previous' } } };
       }
+      if (name === 'getCommit' && commitError) throw Object.assign(new Error('Commit lookup failed'), { status: commitError });
       if (name === 'getCommit') return { data: { sha: 'previous', tree: { sha: 'old-tree' } } };
       if (name === 'createTree') return { data: { sha: unchanged ? 'old-tree' : 'new-tree' } };
       return { data: { sha: 'new-commit' } };
@@ -29,6 +30,7 @@ async function publish({ existing = true, unchanged = false, heads = ['source', 
     github: { rest: { git } },
     core: { notice() {} },
     require(name) {
+      if (name === 'node:child_process') return require(name);
       assert.equal(name, 'node:fs');
       return { readFileSync(file) {
         if (file.endsWith('.json')) return JSON.stringify({ gate, verdicts: { maturity: { status } } });
@@ -97,10 +99,12 @@ test('incomplete scans and effective gates cannot publish', async () => {
 
 test('missing and malformed badges fail publication', async () => {
   await assert.rejects(publish({ missingBadge: true }), /ENOENT/);
-  await assert.rejects(publish({ badge: 'not an SVG' }), /SVG root/);
+  await assert.rejects(publish({ badge: '<html><svg/></html>' }), /Expected an SVG root/);
+  await assert.rejects(publish({ badge: '<svg' }), /ParseError/);
 });
 
 test('API failures cannot be mistaken for a missing branch', async () => {
   await assert.rejects(publish({ apiError: 403 }), /API error/);
   await assert.rejects(publish({ apiError: 500 }), /API error/);
+  await assert.rejects(publish({ commitError: 404 }), /Commit lookup failed/);
 });

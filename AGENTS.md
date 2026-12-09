@@ -112,3 +112,14 @@
   review requires authorization to share the content; its absence does not block
   local work. PR titles use `[homelab-ntp] <title>` and describe changes, validation,
   live impact and remaining limitations.
+
+## Harness Score
+
+Use `$harness-engineering` for audits and requested remediation. Leave repository
+files unchanged for audit-only requests. After changing the workflow or its
+safeguards, run `node --test .github/tests/harness-score-workflow.test.cjs`.
+
+Keep the read-only scan repository-only, with user and system scopes disabled.
+Retain `min-level: 0` unless a threshold change is approved. Malformed or
+incomplete maturity reports must fail. Confine write access to badge publication
+after successful pushes or manual runs on this repository's `main` branch.
