@@ -42,7 +42,7 @@ read-only collector must not join J2's writable `ntp` group. Follow the [account
 The [November 2026 trial](DEPLOYMENT.md) records the original two-attempt qualification.
 
 Apache configuration belongs to
-[homelab-monitoring-observability/Apache2](../../../homelab-monitoring-observability/Apache2/README.md),
+[homelab-server-configs/Apache2](../../../homelab-server-configs/Apache2/README.md),
 including its candidate ntpviz vhost. Existing Munin configuration, listeners,
 DNS and fleet ingress remain under their current owners. Candidate private ACLs
 and certificate paths require admission checks; configuration presence is not

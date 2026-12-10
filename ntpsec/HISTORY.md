@@ -5850,7 +5850,7 @@ are retained in private evidence; the successful worker bytes remained fixed.
 
 Next: approve the exact sealed Apache bundle, then execute and accept actual
 dual-stack HTML/CSS/PNG. Host networking, DNS and Munin activation remain later
-separate gates. The [runbook](../../homelab-monitoring-observability/Apache2/docs/acl-deployment.md)
+separate gates. The [runbook](../../homelab-server-configs/Apache2/docs/acl-deployment.md)
 and [readiness checklist](docs/PRODUCTION-READINESS.md) preserve recovery limits,
 foreign-drift holds and ongoing observation requirements. No deployment approval
 or live acceptance is inferred from local qualification.
@@ -5874,7 +5874,7 @@ mutation was performed. Normal access logs and graph caches may have been writte
 The receipt is consumed; preserve it and the archive without replay.
 
 Next: qualify configuration testing, controlled graceful reload and restoration
-for the [minimal Apache IPv6 proposal](../../homelab-monitoring-observability/Apache2/docs/munin-ipv6-access-review.md),
+for the [minimal Apache IPv6 proposal](../../homelab-server-configs/Apache2/docs/munin-ipv6-access-review.md),
 then prepare its separate mutation bundle. The four proposed LAN ULA additions
 remain undeployed. Dual-stack HTML/CSS/PNG regression gates must pass before a
 corrected host-network bundle, DNS deployment or Munin activation. Graph freshness
@@ -5891,7 +5891,7 @@ per original literal family. Verified TLS behavior and frozen public trust are
 preserved. Seven offline contracts passed. No new production contact occurred;
 exact-hash execution approval remains pending.
 
-The Apache owner prepared a [repository-only IPv6 access review](../../homelab-monitoring-observability/Apache2/docs/munin-ipv6-access-review.md).
+The Apache owner prepared a [repository-only IPv6 access review](../../homelab-server-configs/Apache2/docs/munin-ipv6-access-review.md).
 The candidate adds the operator's LAN ULA /64 to four existing IP lists; all other
 vhost bytes remain unchanged against the captured baseline. It is not deployed.
 Native configuration testing, reviewed graceful reload and tested restoration
@@ -5947,7 +5947,7 @@ executed archives are preserved. HTTPS trust/reachability, serving-process
 ownership, current host-network state and static-address acceptance remain open.
 
 The operator subsequently identified Apache and moved the supplied configuration
-into the [repository vhost](../../homelab-monitoring-observability/Apache2/configs/001-munin.theama.co-ssl.conf).
+into the [repository vhost](../../homelab-server-configs/Apache2/configs/001-munin.theama.co-ssl.conf).
 Local inspection found the same
 dashboard ServerName and explicit HTTP-to-HTTPS redirect. Selected access rules
 contain RFC1918 IPv4 ranges and `::1`, but no ULA client range. Active-vhost

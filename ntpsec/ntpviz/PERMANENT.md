@@ -348,7 +348,7 @@ cleanup before sealing deployment; no consumed installer or trial replay.
 ### P5 — DNS ownership and ordinary-name access
 
 Use direct private Apache HTTPS on J1-SVMF, using existing listeners and the
-qualified vhost in homelab-monitoring-observability/Apache2. Keep the tested ACL
+qualified vhost in homelab-server-configs/Apache2. Keep the tested ACL
 10.1.0.0/16 and fd36:5aa8:6971:1::/64; this does not prove external/controller
 filtering. No Caddy, public exposure or firewall expansion is proposed.
 
