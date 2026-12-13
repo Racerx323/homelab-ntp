@@ -76,6 +76,19 @@ after a restart. Preserve failure evidence even if service recovers.
 Follow the [recovery procedure](../../changes/2026-12-13-serial-shm-trial/PLAN.md#service-interruption-and-recovery)
 and [post-maintenance checks](#after-maintenance) before acceptance.
 
+### Receiver settings after a restart
+
+On .51 treat battery-backed RAM as temporary. Keep the documented
+[115200-baud UART and read-only GPSD policy](../../changes/2026-12-13-serial-shm-trial/PLAN.md#identity-and-authority).
+If timing fails after power loss, check the startup record and actual
+SHM pairing. Preserve the shared antenna supply. Do not assume a baud
+change, issue SAVE or run the trial worker as a startup repair.
+
+The [W-011 startup proposal](../../changes/2026-12-13-serial-shm-trial/PLAN.md#w-011-startup-proposal)
+would verify and apply volatile rates before GPSD, then validate receiver
+UTC and PPS pairing before ntpd. It is pending review. Revisit this guidance
+if the supervisor or receiver changes. Assess .50 independently.
+
 ## Leapfile maintenance
 
 Use the installed command, selected service/timer templates and native readback.

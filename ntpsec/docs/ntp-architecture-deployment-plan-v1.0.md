@@ -80,8 +80,12 @@ not add Keepalived, VRRP, or another NTP HA layer.
 
 ### Existing hardware and replacement policy
 
-For j2-svntp (.50, PCB rev 6.4), use the [ntp datasheet](Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf), revision 6.3.
-For j2-svntp1 (.51, PCB rev 5.9), the [ntp1 datasheet](Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf), revision 2.2, specifies time pulse on BCM GPIO18,
+Use the `hardware.gnss` records for [j2-svntp](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp.yaml)
+and [j2-svntp1](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp1.yaml)
+for HAT capabilities and revision matching. Keep startup, calibration
+and recovery policy here. Consult the [ntp datasheet](Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf)
+for .50. For .51 the [ntp1 datasheet](Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf)
+specifies time pulse on BCM GPIO18,
 physical header pin 12, and an RV-3028-C7 RTC at I2C address 0x52. Its serial
 example uses 115200 baud. These are vendor wiring inputs for preparation;
 target overlay availability, UART mapping, PPS edge and RTC operation still

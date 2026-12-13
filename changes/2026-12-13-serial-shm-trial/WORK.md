@@ -42,6 +42,12 @@ W-011 to PCB 5.9 storage, save behavior and recovery. An exact part number,
 BOM or vendor confirmation is no longer required. This documentation
 decision leaves the sealed W-006 operation unchanged.
 
+Approval `3c92959d-3497-4d92-b2df-793c5468115d` updates the
+[W-011 direction](PLAN.md#w-011-startup-proposal). Treat .51 BBR as
+temporary. Prefer a host-managed RAM profile if the results warrant it.
+This approval covers documentation only. The sealed plan still governs
+W-006 execution and recovery.
+
 The scope update passed the 41 acquisition tests, retained vector and poll
 checks, local link and Markdown checks, whitespace review and secret scan.
 The parent workspace verifier could not identify a Git repository.
@@ -49,6 +55,15 @@ The parent workspace verifier could not identify a Git repository.
 W-003 has native evidence. Daily coverage remains open. Create RESULT.md at closeout.
 
 ## Tasks and findings
+
+The inventory check for approval `eeb2b40e-1eda-4bce-963b-7db3bb00f7f1`
+confirmed that both existing GNSS records retained all prior values.
+The [schema](../../../homelab-server-configs/inventory/schemas/ntp-gnss.schema.json)
+accepted both hosts and rejected missing confidence and a string baud rate.
+The first broader run hit sandbox restrictions. Changed-file hooks passed
+with the private Ansible wrapper. Local links, lint and secret checks passed.
+The parent workspace verifier could not identify a Git repository.
+Review board evidence again on replacement.
 
 | ID | Task or finding | Acceptance link | State | Closure requirement and disposition |
 | --- | --- | --- | --- | --- |
@@ -62,11 +77,35 @@ W-003 has native evidence. Daily coverage remains open. Create RESULT.md at clos
 | W-008 | Reconcile permanent guidance and result | AC-005 | Open | At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
-| W-011 | Decide persistence separately | AC-005 | Open | After restoration, assess whether results warrant persistence on .51. Verify PCB 5.9 storage and retention, save masks, readback and recovery under the [persistence criteria](PLAN.md#identity-and-authority). Any live test requires separate approval. Close without saving if evidence is insufficient. |
+| W-011 | Decide whether to configure .51 at startup | AC-002–005 | Open | Await both W-006 days and verified restoration. If justified, separately qualify idempotent pre-GPSD configuration, UTC validation, SHM pairing and rollback. Otherwise retain current startup. No flash dependency or receiver save. Evaluate .50 independently. |
 | W-012 | Reconcile the commissioning inspector with a serving node | AC-001, AC-005 | Resolved | The old recipe permits MON-VER alone and assumes idle devices. Preserve it. The new worker separates service recovery from polling. Recovery passed after the first parser failure. The second readback completed all 13 polls. |
 | W-013 | CFG-PRT capture stopped on a second sync sequence | AC-001 | Resolved | Reproduced rejection of the retained 32 bytes. The offline checks below verified split-frame handling, acknowledgement validation and rejection of conflicts. |
 | W-014 | Prepare a distinct second readback | AC-001, AC-005 | Resolved | The first transient unit ended failed. Check the fixed name before submission. The sealed scope binds conditional release of the old failed unit, fresh stage, exact inputs, termination and service checks. |
 | W-015 | Separate periodic NAV-PVT from command replies | AC-001, AC-005 | Resolved | The poll-only worker rejects unsolicited UBX. Separate offline checks distinguish periodic frames, setter ACK and full rate readback. Live integration remains under W-010. |
+| W-016 | Reproduce receiver initialization on a fresh install | AC-001, AC-004, AC-005 | Open | If [W-011](PLAN.md#w-011-startup-proposal) proceeds, update the [fleet installer inputs](../../ntpsec/scripts/prepare-fleet-inputs.py) and [fresh-install procedure](../../ntpsec/docs/FLEET-QUALIFICATION.md). Before adoption, verify a clean .51 rebuild applies the accepted profile before GPSD without manual setup or retained receiver settings. Verify UTC and SHM pairing before ntpd, PPS selection afterward, unchanged .50 defaults and rollback. If W-011 is declined, record that decision and close without installer changes. |
+| W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Open | Follow the [installer assessment](#w-017-installer-assessment) independently of W-016. If a nonzero correction is accepted, verify rebuild, restart and rollback before permanent adoption. Otherwise record the decision under W-008 and close without calibration changes. |
+
+## W-017 installer assessment
+
+The [fleet template](../../ntpsec/templates/ntp-fleet.conf) omits `time1`.
+The [renderer](../../ntpsec/scripts/prepare-fleet-inputs.py) uses observed
+SHM pairing and has no host-specific correction input. A clean rebuild
+would lose a correction made only on the installed host. W-006 measures
+at zero. Retaining zero or finding insufficient evidence requires no
+calibration change. W-016 can proceed independently if UBX is adopted.
+
+If W-006 supports a trial, keep the candidate out of installer defaults.
+Only after a separately approved trial validates the correction should
+the host's NTP inputs carry its signed value in seconds. Bind it to the
+measured receiver, firmware, baud rate and message schedule. Reassess
+before reuse if any of these change.
+
+Render the correction only on the observed serial TOFF unit. Verify the
+effective value after a clean install and restart, including any applicable
+PPS startup checks. Confirm unchanged PPS configuration and selection,
+healthy fallback and unchanged output for other hosts. Verify rollback
+to the previous setting. Reconcile the host mirror, installation guidance
+and evidence under W-008.
 
 ## W-006 offline preparation
 

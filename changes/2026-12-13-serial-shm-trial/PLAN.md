@@ -99,16 +99,11 @@ Any later calibration must qualify its own configuration and recovery path.
 
 ### Identity and authority
 
-[Pinout.xyz](https://pinout.xyz/pinout/uputronics_gps_expansion_board)
-lists a u-blox M8030 at I²C address `0x42` on the USB-C board. Record
-M8030 as probable on both [installed HATs](../../ntpsec/docs/ntp-architecture-deployment-plan-v1.0.md#existing-hardware-and-replacement-policy).
-The listing does not identify either PCB revision explicitly. Evidence
-is weaker for the older .51 board.
-
-| Host | PCB revision | Probable receiver | Storage evidence |
-| --- | --- | --- | --- |
-| j2-svntp (.50) | 6.4 | u-blox M8030 | The [revision 6.3 datasheet](../../ntpsec/docs/Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf) documents flash and BBR. |
-| j2-svntp1 (.51) | 5.9 | u-blox M8030 | The revision 2.2 datasheet documents BBR. Flash remains unverified. |
+Use `hardware.gnss` in the [j2-svntp](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp.yaml)
+and [j2-svntp1](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp1.yaml)
+records for board revisions, chipset confidence, storage and documented
+defaults. Follow the [inventory evidence rules](../../../homelab-server-configs/inventory/README.md#host-facts).
+The probable chipset identification cannot establish storage capability.
 
 The [shield photograph and readback](WORK.md#offline-trial-qualification)
 identify the Uputronics assembly and firmware family on .51. For PCB 5.9 use
@@ -125,14 +120,11 @@ under [OPT-005](../../ntpsec/docs/FUTURE-OPTIMIZATIONS.md#opt-005-uputronics-u-b
 At admission match PCB 5.9 inventory, ROM CORE 3.01 (107888), hardware
 00080000, SPG 3.01, protocol 18.00, UART1 at 115200 and all protected
 blocks and rate vectors against the [second readback](WORK.md#second-readback-results).
-Hold on mismatch. W-011 concerns persistence on PCB 5.9 only. An exact
-chip identifier is optional and cannot establish storage capability.
-After restoration, review the volatile results. If persistence is warranted,
-verify the intended storage medium, retention limits, supported configuration
-and device masks, and how to restore the original saved and active profiles.
-Require separate approval for any save or power-loss test. Verify retained
-settings by readback and confirm service recovery before acceptance.
-If the evidence is insufficient, keep the original settings without saving.
+Hold on mismatch. Assume BBR can lose its contents. The
+[retailer listing](https://thepihut.com/products/raspberry-pi-gps-hat)
+advertises flash on version 6.3. It does not establish what PCB 5.9
+contains. The revision 2.2 datasheet specifies 115200 baud, consistent
+with the readback. Behavior after backup depletion remains untested.
 
 The completed readback ended with the original service restored. It
 required a maintenance window because GPSD owns the UART and runs with
@@ -448,9 +440,38 @@ AC-005. No correction, SAVE, reboot or automatic retry.
    independently. Investigate variable latency or stale samples before proposing
    a correction. Any later trial needs matched UBX baseline and corrected days.
 7. **Restore and review.** Restore the original receiver profile after the
-   observations, including after success. Consider persistence separately only
-   after review of the volatile results, supported save masks, recovery and
-   power-loss readback. Reassess if the adopted schedule differs.
+   observations, including after success. Review the
+   [W-011 startup proposal](#w-011-startup-proposal) separately.
+
+### W-011 startup proposal
+
+After W-006 and verified restoration, compare both qualified days with
+the historical serial results, accounting for their missing validity data.
+Proceed only if the benefit is repeatable and PPS and fallback health
+meet AC-004. Otherwise retain the original startup policy and receiver
+profile. Adoption requires separate review and approval.
+
+For .51 keep the approved UART1 message rates in host configuration.
+Require neither a receiver save nor proof that flash is absent. At each
+service start, before GPSD opens the UART, acquire exclusive access at
+115200 baud. Verify identity, protected blocks and current rates. Leave
+an exact match untouched. From the verified original profile, apply only
+the required volatile changes in the [reviewed order](#proposed-uart1-trial-and-reversal).
+Verify readback, restore terminal settings and release the port.
+Stop on unknown state or silence. Never guess a 9600-baud fallback.
+
+Start GPSD with `-b`. Before starting ntpd require fresh, resolved
+NAV-PVT UTC and a valid fix, matched TOFF/NTP0 and PPS/NTP2 timestamps
+and the existing startup checks. Verify PPS selection and NTS after
+ntpd starts. Qualify retained and lost settings, repeated starts without
+redundant writes, interrupted changes and rollback. Bound waits and hold
+ntpd on failed checks. Restore the original rates and supervisor policy
+from verified state and repeat AC-005. Preserve antenna power.
+
+Evaluate .50 separately using its own measurements and documented flash
+capability. Do not inherit .51's profile. Any save or power-loss test
+requires separate approval, storage and mask verification, readback and
+a recovery plan. Reassess on board, firmware, message or supervisor changes.
 
 ## Acceptance criteria
 
