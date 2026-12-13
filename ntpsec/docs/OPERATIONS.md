@@ -45,6 +45,37 @@ See [first-start commissioning](FLEET-QUALIFICATION.md#first-start-commissioning
 Do not seed drift from another host, delete learned state, change source selection
 or increase the acceptance window merely to obtain a pass.
 
+## Receiver readback on j2-svntp1
+
+The [readback worker](../scripts/receiver-readback.py) is specific to the
+[reviewed .51 poll set](../../changes/2026-12-13-serial-shm-trial/PLAN.md#completed-single-pass-poll-set).
+It interrupts timeservice and sends receiver requests. Use it only under
+the operation's approved maintenance window after checking the serving
+peer, redirect, client reachability, configuration and recovery access.
+Reassess after any receiver, UART, service or firmware change.
+
+Stage the verified worker, run-gpsd-acquisition.py, foundation-install.py
+and inspect-receiver-runtime.py together in a fresh root-owned 0700 directory
+under /var/lib/ntp-fleet named receiver-readback- followed by the operation
+ID. Verify the approved manifest there. From that directory the sole entry
+is `/usr/bin/python3 -I -B ./receiver-readback.py launch`. The transient
+unit runs capture and invokes recovery through ExecStopPost. Never run
+the internal actions separately or resubmit an uncertain launch.
+
+Inspect `systemctl show ntp-receiver-readback.service` for Result,
+ExecMainStatus and ExecStopPost, then read the private worker.log, intents,
+captures, .ubx packets and receipts. Launch success means submission only.
+The [worker](../scripts/receiver-readback.py) retains interleaved bytes in
+each capture and saves only the validated data frame as .ubx. A matching
+positive acknowledgement may accompany the reply. An unfinished frame
+requires more bytes within the same poll budget. Recheck framing if the
+receiver firmware or message schedule changes.
+Require all 13 validated responses and polls-complete.json for readback,
+restoration.json when UART settings were touched, and service-started.json
+after a restart. Preserve failure evidence even if service recovers.
+Follow the [recovery procedure](../../changes/2026-12-13-serial-shm-trial/PLAN.md#service-interruption-and-recovery)
+and [post-maintenance checks](#after-maintenance) before acceptance.
+
 ## Leapfile maintenance
 
 Use the installed command, selected service/timer templates and native readback.

@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -408,6 +409,258 @@ class AcquisitionTests(unittest.TestCase):
                 self.assertEqual(report['files'][str(regular)]['sha256'],a.sha(b'fixture'))
                 missing.symlink_to(regular)
                 with self.assertRaisesRegex(ValueError,'file type'):receiver.runtime_metadata(api,h)
+
+
+
+class ProductionReadbackTests(unittest.TestCase):
+    def setUp(self):
+        self.worker = a.load(ROOT / 'scripts/receiver-readback.py')
+        self.stage = tempfile.TemporaryDirectory()
+        self.addCleanup(self.stage.cleanup)
+        self.root = Path(self.stage.name)
+        self.admission = {'boot_id': 'test', 'identity': {'rdev': 1}}
+        self.worker.files.create = lambda path, data: path.write_bytes(data)
+
+    @staticmethod
+    def packet(header, body):
+        data = header + len(body).to_bytes(2, 'little') + body
+        check = bytes([sum(data) % 256, sum(i * v for i, v in enumerate(data[::-1], 1)) % 256])
+        return b'\xb5\x62' + data + check
+
+    def test_poll_forms_and_response_selectors(self):
+        expected = ['0a04', '0600', '0608', '063100', '063e', '0617', '06010107']
+        expected.extend('0601f0%02x' % x for x in range(6))
+        packets = [bytes.fromhex(x) for x in expected]
+        self.assertEqual(list(self.worker.POLLS.values()), [self.packet(x[:2], x[2:]) for x in packets])
+        for name, request in self.worker.POLLS.items():
+            body = {
+                'MON-VER': (b'ROM CORE 3.01 (107888)'.ljust(30, b'\0') + b'00080000\0\0'
+                            + b'FWVER=SPG 3.01'.ljust(30, b'\0') + b'PROTVER=18.00'.ljust(30, b'\0')),
+                'CFG-PRT': b'\1' + bytes(7) + (115200).to_bytes(4, 'little') + bytes(8),
+                'CFG-RATE': bytes(6), 'CFG-TP5': bytes(32), 'CFG-GNSS': bytes(4), 'CFG-NMEA': bytes(20)
+            }.get(name, request[6:-2] + bytes(6))
+            reply = self.packet(request[2:4], body)
+            self.assertEqual(self.worker.response(name, b'$GNRMC,...' + reply), reply)
+            self.assertIsNone(self.worker.response(name, reply[:-1]))
+        for bad in (reply, reply[:-1] + bytes([reply[-1] ^ 1]), reply + reply):
+            with self.assertRaises(ValueError):
+                self.worker.response('RMC' if bad == reply else 'VTG', bad)
+
+    def test_port_reply_and_fragmented_ack(self):
+        w = self.worker
+        port = bytes.fromhex('0600')
+        reply = self.packet(port, b'\1' + bytes(7) + (115200).to_bytes(4, 'little') + bytes(8))
+        ack = self.packet(b'\x05\x01', port)
+        self.assertIsNone(w.response('CFG-PRT', ack))
+        self.assertEqual(w.response('CFG-PRT', ack + reply), reply)
+        for split in range(1, len(ack)):
+            self.assertIsNone(w.response('CFG-PRT', reply + ack[:split]))
+        for extra in (self.packet(b'\x05\x00', port), self.packet(b'\x05\x01', b'\x06\x08'),
+                      ack[:-1] + bytes([ack[-1] ^ 1]), ack + ack, ack + reply):
+            with self.assertRaises(ValueError):
+                w.response('CFG-PRT', reply + extra)
+
+        for chunks, complete in [([reply], True), ([reply, ack], True),
+                                 ([reply + ack[:4], ack[4:]], True), ([reply + ack[:4]], False)]:
+            with tempfile.TemporaryDirectory() as directory, \
+                    patch.object(w.os, 'write', return_value=len(w.POLLS['CFG-PRT'])) as write, \
+                    patch.object(w.os, 'read', side_effect=chunks), \
+                    patch.object(w.select, 'select', side_effect=[([9], [], [])] * len(chunks) + [([], [], [])]):
+                root = Path(directory)
+                if complete:
+                    w.poll_once(root, 9, 'CFG-PRT', w.time.monotonic() + 3)
+                    self.assertEqual((root / 'CFG-PRT.ubx').read_bytes(), reply)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'time or byte limit'):
+                        w.poll_once(root, 9, 'CFG-PRT', w.time.monotonic() + 3)
+                    self.assertFalse((root / 'CFG-PRT.ubx').exists())
+                write.assert_called_once_with(9, w.POLLS['CFG-PRT'])
+                self.assertEqual((root / 'CFG-PRT.capture').read_bytes(), b''.join(chunks))
+
+    def test_stop_failure_and_uart_cleanup_order(self):
+        w = self.worker
+        (self.root / 'stop.intent').touch()
+        with patch.object(w, 'BOOT') as boot, patch.object(w.acq, 'serial_identity', return_value={'rdev': 1}), \
+                patch.object(w.acq, 'idle'), patch.object(w.acq, 'restore') as restore, \
+                patch.object(w.acq, 'run') as run, patch.object(w, 'state', side_effect=['active', 'inactive', 'inactive', 'active']):
+            boot.read_text.return_value = 'test'
+            w.recover(self.root, self.admission)
+            run.assert_not_called()
+            (self.root / 'serial-before.json').touch()
+            restore.side_effect = ValueError('termios mismatch')
+            with self.assertRaisesRegex(ValueError, 'termios'):
+                w.recover(self.root, self.admission)
+            run.assert_not_called()
+            restore.side_effect = None
+            w.recover(self.root, self.admission)
+            run.assert_called_once_with([w.SYSTEMCTL, 'start', w.SERVICE], timeout=35)
+            self.assertTrue((self.root / 'service-started.json').exists())
+
+    def test_short_write_never_retried_and_cleanup_is_independent(self):
+        w = self.worker
+        with patch.object(w.os, 'write', return_value=1) as write:
+            with self.assertRaisesRegex(ValueError, 'short write'):
+                w.poll_once(self.root, 9, 'CFG-PRT', w.time.monotonic() + 3)
+            write.assert_called_once()
+        unit = w.unit_command(self.root)
+        self.assertIn('--property=RuntimeMaxSec=120', unit)
+        self.assertTrue(any(x.startswith('--property=ExecStopPost=') and x.endswith(' recover') for x in unit))
+
+
+class RateTransitionTests(unittest.TestCase):
+    def setUp(self):
+        self.r = a.load(ROOT / 'scripts/receiver-rates.py')
+        self.packet = ProductionReadbackTests.packet
+        self.ack = self.packet(b'\x05\x01', b'\x06\x01')
+
+    def test_reversal_from_each_interruption(self):
+        r = self.r
+        for stop in range(8):
+            observed = r.profile(0)
+            steps = [*range(stop), *range(stop, -1, -1)]
+            for before, after in zip(steps, steps[1:]):
+                # Direction changes at the last applied setter, even if its ACK was lost.
+                name, request = r.transition(observed, before, after, resolved=True,
+                                             nmea_restored=True)
+                current = observed[name]
+                self.assertEqual(r.reconcile(observed, before, after), before)
+                value = bytes([1 - current[3]])
+                self.assertEqual(request, self.packet(b'\x06\x01', current[:2] + value))
+                observed[name] = current[:3] + value + current[4:]
+                self.assertEqual(r.reconcile(observed, before, after), after)
+            self.assertEqual(observed, r.profile(0))
+
+    def test_hold_on_missing_evidence_or_drift(self):
+        r = self.r
+        for target in (0, 2, 3):
+            with self.assertRaises(ValueError):
+                r.transition(r.profile(1), 1, target)
+        changed = r.profile(3)
+        with self.assertRaises(ValueError):
+            r.reconcile(changed, 1, 2)
+        changed['GGA'] = changed['GGA'][:-1] + b'\x01'
+        with self.assertRaises(ValueError):
+            r.transition(changed, 3, 2)
+
+    def test_mixed_stream_and_distinct_command_and_poll_evidence(self):
+        r = self.r
+        pvt = self.packet(b'\x01\x07', bytes(92))
+        expected = r.profile(1)['NAV-PVT']
+        reply = self.packet(b'\x06\x01', expected)
+        self.assertEqual(r.inspect_capture(pvt + self.ack), [bytes(92)])
+        self.assertEqual(r.inspect_capture(reply + pvt + self.ack, expected), [bytes(92)])
+        for raw in (self.ack, reply + reply, reply + self.ack * 2, reply[:-1],
+                    reply + pvt[:-1], self.packet(b'\x06\x01', r.profile(0)['NAV-PVT']),
+                    reply + self.packet(b'\x05\x00', r.CFG_MSG), reply + pvt[:-1] + b'X'):
+            with self.assertRaises(ValueError):
+                r.inspect_capture(raw, expected)
+        with self.assertRaises(ValueError):
+            r.inspect_capture(reply)
+
+    def test_independent_recovery_after_lost_ack_and_silent_output(self):
+        r = self.r
+        guard = dict.fromkeys(('MON-VER', 'CFG-PRT', 'CFG-RATE', 'CFG-TP5',
+                               'CFG-GNSS', 'CFG-NMEA'), b'protected')
+        guard.update(boot='admitted', device='serial0')
+        io = Mock()
+        io.snapshot.side_effect = [(guard, r.profile(7)), TimeoutError('control unavailable')]
+        io.exchange.side_effect = TimeoutError('lost ACK')
+        with self.assertRaises(TimeoutError):
+            r.recover(io, guard, 6, 7)
+        io.active_nmea.assert_not_called()
+        io.exchange.assert_called_once()
+        io.uncertain.assert_called_once()
+        self.assertEqual(io.snapshot.call_count, 2)
+        before, intended, name, packet = io.intent.call_args.args
+        self.assertEqual((before, intended, name), (7, 6, 'VTG'))
+        self.assertEqual(packet, self.packet(r.CFG_MSG, bytes.fromhex('f00501')))
+
+        # Fresh module and observations. First inverse actually applied despite timeout.
+        fresh = a.load(ROOT / 'scripts/receiver-rates.py')
+        recovery = Mock()
+        recovery.snapshot.side_effect = [(guard, r.profile(i)) for i in range(6, -1, -1)]
+        recovery.exchange.return_value = self.ack
+        recovery.active_nmea.side_effect = [True, True]
+        self.assertEqual(fresh.recover(recovery, guard, before, intended), r.profile(0))
+        self.assertEqual([call.args[2] for call in recovery.intent.call_args_list],
+                         ['RMC', 'GSV', 'GSA', 'GLL', 'GGA', 'NAV-PVT'])
+        self.assertEqual(recovery.exchange.call_count, 6)
+
+        # A lost ACK with working polls permits progress only from the observed inverse.
+        for applied in (True, False):
+            recovery = Mock()
+            recovery.active_nmea.return_value = True
+            recovery.exchange.side_effect = TimeoutError('ACK missing')
+            recovery.snapshot.side_effect = [(guard, r.profile(1)),
+                                             (guard, r.profile(0 if applied else 1))]
+            if applied:
+                self.assertEqual(fresh.recover(recovery, guard, 0, 1), r.profile(0))
+            else:
+                with self.assertRaisesRegex(ValueError, 'without replay'):
+                    fresh.recover(recovery, guard, 0, 1)
+            recovery.exchange.assert_called_once()
+
+    def test_recovery_holds_on_missing_control_drift_or_silent_nmea(self):
+        r = self.r
+        guard = dict.fromkeys(('boot', 'device', 'MON-VER', 'CFG-PRT', 'CFG-RATE',
+                               'CFG-TP5', 'CFG-GNSS', 'CFG-NMEA'), 'original')
+        for changed in ('boot', 'device', 'CFG-PRT', None):
+            io = Mock()
+            io.snapshot.return_value = (guard | ({changed: 'changed'} if changed else {}),
+                                        r.profile(1))
+            io.active_nmea.return_value = False
+            with self.assertRaises(ValueError):
+                r.recover(io, guard, 0, 1)
+            io.exchange.assert_not_called()
+        io.snapshot.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            r.recover(io, guard, 1, 0)
+        io.exchange.assert_not_called()
+        io.snapshot.side_effect = None
+        io.active_nmea.return_value = True
+        io.exchange.return_value = self.ack
+        with self.assertRaisesRegex(ValueError, 'without replay'):
+            r.recover(io, guard, 1, 0)
+        io.exchange.assert_not_called()
+        with self.assertRaisesRegex(ValueError, 'readback mismatch'):
+            r.recover(io, guard, 0, 1)
+        io.exchange.assert_called_once()
+
+    def test_protocol18_epoch_join(self):
+        r = self.r
+        second = 1797120000  # 2026-12-13 00:00:00 UTC
+        stamp = second * r.NS
+        body = bytearray(92)
+        struct.pack_into('<IH6BIiBB', body, 0, 18000, 2026, 12, 13, 0, 0, 0, 7, 24, -12, 3, 1)
+        pvt = dict(device='/dev/serial0', arrival_ns=stamp+45000000,
+                   frame=self.packet(r.SELECTORS[0], body))
+        pvt['class'] = 'NAV-PVT'
+        pulse = {'class': 'PPS', 'device': '/dev/pps0', 'shm': 'NTP2', 'arrival_ns': stamp+100,
+                 'real_sec': second, 'real_nsec': 0, 'clock_sec': second, 'clock_nsec': 0}
+        toff = pulse | {'class': 'TOFF', 'device': '/dev/serial0', 'shm': 'NTP0',
+                        'real_sec': second-1, 'real_nsec': r.NS-12,
+                        'clock_nsec': 44000000, 'arrival_ns': stamp+45000000}
+        rows = [pvt, pulse, toff]
+        options = dict(settled=True, selected=True, previous_itow=17000)
+        result = r.epoch(second, rows, **options)
+        self.assertEqual((result['tAcc_ns'], result['nano'], result['fix']), (24, -12, 3))
+        for field, value in ((11, 6), (11, 5), (11, 3), (20, 0), (21, 0), (10, 1), (10, 60)):
+            invalid = body.copy()
+            invalid[field] = value
+            invalid[22] = 224  # unsupported confirmation bits cannot override invalid evidence
+            with self.assertRaises(ValueError):
+                r.epoch(second, [pvt | {'frame': self.packet(r.SELECTORS[0], invalid)},
+                                 pulse, toff], **options)
+        for records in (rows[::2], rows + [toff], [pvt, pulse, toff | {'shm': 'NTP2'}],
+                        [pvt, pulse | {'device': '/dev/serial0'}, toff],
+                        [pvt, pulse, toff | {'real_sec': second}],
+                        [pvt | {'arrival_ns': stamp+r.NS}, pulse, toff],
+                        [pvt | {'frame': pvt['frame'][:-1]}, pulse, toff]):
+            with self.assertRaises(ValueError):
+                r.epoch(second, records, **options)
+        for change in (dict(selected=None), dict(settled=False), dict(previous_itow=18000)):
+            with self.assertRaises(ValueError):
+                r.epoch(second, rows, **(options | change))
 
 
 if __name__=='__main__':unittest.main()
