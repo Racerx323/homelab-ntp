@@ -99,8 +99,19 @@ Any later calibration must qualify its own configuration and recovery path.
 
 ### Identity and authority
 
+[Pinout.xyz](https://pinout.xyz/pinout/uputronics_gps_expansion_board)
+lists a u-blox M8030 at I²C address `0x42` on the USB-C board. Record
+M8030 as probable on both [installed HATs](../../ntpsec/docs/ntp-architecture-deployment-plan-v1.0.md#existing-hardware-and-replacement-policy).
+The listing does not identify either PCB revision explicitly. Evidence
+is weaker for the older .51 board.
+
+| Host | PCB revision | Probable receiver | Storage evidence |
+| --- | --- | --- | --- |
+| j2-svntp (.50) | 6.4 | u-blox M8030 | The [revision 6.3 datasheet](../../ntpsec/docs/Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf) documents flash and BBR. |
+| j2-svntp1 (.51) | 5.9 | u-blox M8030 | The revision 2.2 datasheet documents BBR. Flash remains unverified. |
+
 The [shield photograph and readback](WORK.md#offline-trial-qualification)
-identify the Uputronics assembly and firmware family. For this PCB use
+identify the Uputronics assembly and firmware family on .51. For PCB 5.9 use
 the [revision 2.2 datasheet](../../ntpsec/docs/Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf),
 pages 1–2. Its pin table identifies HAB-GPSPI+-ASSY. It documents
 supercapacitor backup, battery-backed RAM (BBR)
@@ -114,8 +125,14 @@ under [OPT-005](../../ntpsec/docs/FUTURE-OPTIMIZATIONS.md#opt-005-uputronics-u-b
 At admission match PCB 5.9 inventory, ROM CORE 3.01 (107888), hardware
 00080000, SPG 3.01, protocol 18.00, UART1 at 115200 and all protected
 blocks and rate vectors against the [second readback](WORK.md#second-readback-results).
-Hold on mismatch. W-011 owns exact component and storage identification
-before any persistence proposal.
+Hold on mismatch. W-011 concerns persistence on PCB 5.9 only. An exact
+chip identifier is optional and cannot establish storage capability.
+After restoration, review the volatile results. If persistence is warranted,
+verify the intended storage medium, retention limits, supported configuration
+and device masks, and how to restore the original saved and active profiles.
+Require separate approval for any save or power-loss test. Verify retained
+settings by readback and confirm service recovery before acceptance.
+If the evidence is insufficient, keep the original settings without saving.
 
 The completed readback ended with the original service restored. It
 required a maintenance window because GPSD owns the UART and runs with

@@ -34,9 +34,13 @@ arrived four minutes apart. The second matched .51's copy. See
 `segment.log` and `handoff.log`. The operator owns ongoing attendance
 and the return to this thread for final verification.
 
-Approval `b05a1784-3107-4119-b913-d01688c0a66b` accepts
-[capability-based identification](PLAN.md#identity-and-authority) for .51
-and moves exact part identification to W-011. It authorizes no live action.
+Approval `b05a1784-3107-4119-b913-d01688c0a66b` accepted capability-based
+identification for the .51 RAM trial. Approval
+`63eca861-ae27-48aa-a372-46eaf51f6d99` records the
+[probable M8030 on both boards](PLAN.md#identity-and-authority) and narrows
+W-011 to PCB 5.9 storage, save behavior and recovery. An exact part number,
+BOM or vendor confirmation is no longer required. This documentation
+decision leaves the sealed W-006 operation unchanged.
 
 The scope update passed the 41 acquisition tests, retained vector and poll
 checks, local link and Markdown checks, whitespace review and secret scan.
@@ -56,9 +60,9 @@ W-003 has native evidence. Daily coverage remains open. Create RESULT.md at clos
 | W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | In progress | Capture started under the approval above. Two qualified UBX days at zero, exclusions, repeatability, restoration and the correction decision remain open. The NMEA estimate is retired. |
 | W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | In progress | Short activation and restoration passed. Retain long-run evidence, reverify restoration after W-006 and record untested transitions. |
 | W-008 | Reconcile permanent guidance and result | AC-005 | Open | At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
-| W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The missing component code is deferred to W-011. |
+| W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
-| W-011 | Decide persistence separately | AC-005 | Open | After restoration, assess whether results warrant persistence. Before proposing a save, obtain a revision 5.9 BOM or vendor confirmation of the exact component and verify storage, save masks and recovery. Close without saving if evidence is insufficient. |
+| W-011 | Decide persistence separately | AC-005 | Open | After restoration, assess whether results warrant persistence on .51. Verify PCB 5.9 storage and retention, save masks, readback and recovery under the [persistence criteria](PLAN.md#identity-and-authority). Any live test requires separate approval. Close without saving if evidence is insufficient. |
 | W-012 | Reconcile the commissioning inspector with a serving node | AC-001, AC-005 | Resolved | The old recipe permits MON-VER alone and assumes idle devices. Preserve it. The new worker separates service recovery from polling. Recovery passed after the first parser failure. The second readback completed all 13 polls. |
 | W-013 | CFG-PRT capture stopped on a second sync sequence | AC-001 | Resolved | Reproduced rejection of the retained 32 bytes. The offline checks below verified split-frame handling, acknowledgement validation and rejection of conflicts. |
 | W-014 | Prepare a distinct second readback | AC-001, AC-005 | Resolved | The first transient unit ended failed. Check the fixed name before submission. The sealed scope binds conditional release of the old failed unit, fresh stage, exact inputs, termination and service checks. |
