@@ -37,6 +37,13 @@
 
 ## Authorization and recovery
 
+- Prefer a maintained forward fix for build or staging failures while the
+  accepted installation remains intact. After cutover, verify actual peer
+  health, independence and serving capacity before relying on it. Keep all
+  recovery guards, deadlines and required tests. A forward fix cannot delay
+  required restoration or extend authority. Assess guard simplification
+  separately before proposing any change.
+
 - Repository edits and local tests do not authorize target contact or mutation.
   Obtain explicit authorization for the named targets and operational outcome.
   One approval may cover preflight, bounded diagnostics, mutation, convergence,
