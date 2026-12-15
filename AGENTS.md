@@ -115,7 +115,7 @@
   names with function locals. Keep entrypoints executable in Git and on disk.
 - Run `bash -n`, ShellCheck and shfmt on changed shell files; use explicit files
   and `shfmt -w -i 4 -ci`, never bare `shfmt -w`. Keep CI formatting consistent.
-- Inherit workspace tool guidance rather than duplicating it here. External
+- Read applicable workspace tool guidance if absent from context. External
   review requires authorization to share the content; its absence does not block
   local work. PR titles use `[homelab-ntp] <title>` and describe changes, validation,
   live impact and remaining limitations.
