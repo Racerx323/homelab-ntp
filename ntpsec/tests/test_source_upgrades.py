@@ -94,7 +94,7 @@ class SourceUpgrade(unittest.TestCase):
         program = runpy.run_path(str(BASE / 'ntp-fleet-upgrade'))['main']
         revision = 'b'*40
         op = {'hostname': 'j2-svntp', 'previous': 'c'*64, 'candidate': 'd'*64, 'revision': revision,
-              'operator_sha256': n.sha(BASE/'native.py')}
+              'after': {'ntpsec': '1.2.6', 'gpsd': '3.28'}, 'operator_sha256': n.sha(BASE/'native.py')}
         worker = Mock(return_value=json.dumps(op))
         with patch.dict(program.__globals__, clients=Mock(), worker=worker), patch.object(
                 sys, 'argv', ['ntp-fleet-upgrade', 'j2-svntp']), patch.object(
@@ -102,6 +102,41 @@ class SourceUpgrade(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'Cancelled'):
                 program()
         worker.assert_called_once_with('j2-svntp', 'preview')
+
+    def test_operator_reviews_versions_and_worker_receives_full_identity(self):
+        program = runpy.run_path(str(BASE / 'ntp-fleet-upgrade'))['main']
+        host, peer = 'j2-svntp', 'j2-svntp1'
+        op = {'hostname': host, 'previous': 'c'*64, 'candidate': 'd'*64, 'revision': 'b'*40,
+              'after': {'ntpsec': '1.2.6', 'gpsd': '3.28'}, 'operator_sha256': n.sha(BASE/'native.py')}
+        phrase = f'upgrade {host} ntpsec 1.2.6 gpsd 3.28 redirect on {peer}'
+        for reply, failure in ((phrase.replace(peer, host), False), (phrase.replace('3.28', '3.27'), False),
+                               (phrase, True), (phrase, False)):
+            worker = Mock(side_effect=[json.dumps(op), 'applied', 'terminal'])
+            clients = Mock()
+            accept = Mock(side_effect=[RuntimeError('failed acceptance'), None] if failure else [None])
+            with self.subTest(reply=reply, failure=failure), patch.dict(program.__globals__, worker=worker, clients=clients,
+                    accept=accept), patch.object(sys, 'argv', ['ntp-fleet-upgrade', host]), patch.object(
+                    n.subprocess, 'check_output', return_value=op['revision']), patch.object(
+                    sys.stdin, 'isatty', return_value=True), patch('builtins.input', return_value=reply) as prompt:
+                if reply != phrase:
+                    with self.assertRaisesRegex(SystemExit, 'Cancelled'):
+                        program()
+                    worker.assert_called_once_with(host, 'preview')
+                    continue
+                if failure:
+                    with self.assertRaisesRegex(RuntimeError, 'failed acceptance'):
+                        program()
+                    worker.assert_called_with(host, 'recover', op['candidate'], timeout=360)
+                    self.assertEqual(accept.call_count, 2)
+                else:
+                    program()
+                    worker.assert_called_with(host, 'commit', op['candidate'])
+                    accept.assert_called_once_with(host, peer, 32)
+                prompt.assert_called_once()
+                self.assertIn(phrase, prompt.call_args.args[0])
+                self.assertNotIn(n.token(op)[:12], prompt.call_args.args[0])
+                self.assertEqual(clients.call_count, 2)
+                worker.assert_any_call(host, 'apply', n.token(op), timeout=360)
 
     def test_wrong_approval_before_stop(self):
         with patch.object(n, 'facts', return_value={}), patch.object(n, 'run') as run:

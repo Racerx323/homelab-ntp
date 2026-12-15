@@ -100,7 +100,11 @@ def main():
     if args.preview:
         return
     approval = hashlib.sha256(json.dumps(op, sort_keys=True).encode()).hexdigest()
-    phrase = f'upgrade {host} {approval[:12]} redirect on {peer}'
+    versions = op['after']
+    if op['hostname'] != host or any(not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}', versions[name])
+                                     for name in ('ntpsec', 'gpsd')):
+        raise ValueError('unexpected preview host or release')
+    phrase = f"upgrade {host} ntpsec {versions['ntpsec']} gpsd {versions['gpsd']} redirect on {peer}"
     if not sys.stdin.isatty() or input(f'Type "{phrase}" after verifying the redirect [cancel]: ') != phrase:
         raise SystemExit('Cancelled')
     clients(peer)

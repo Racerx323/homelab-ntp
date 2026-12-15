@@ -273,7 +273,12 @@ from the workstation. Set HOST to one production hostname.
    recovery time and the current IPv4 redirect target in UniFi. If the target
    is the host to be upgraded, complete the network owner's handover first.
 4. Run `ntp-fleet-upgrade HOST`. The default is cancel. The approval names the
-   host, candidate review and serving peer. The command verifies the peer over
+   host, NTPsec and GPSD versions and serving peer. Review the full preview,
+   including helper-only changes even when versions match. Verify the redirect
+   before typing the displayed phrase once. Never reuse a saved response.
+   The launcher sends the full preview digest automatically. The worker
+   recomputes it before applying changes. On drift, stop and review a fresh
+   preview. The command verifies the peer over
    both address families, arms a host-local 45-minute recovery timer, stops
    timeservice and uses Clockmaker to preflight, back up, install and inspect.
    It refreshes the library cache and restarts the existing service. Allow

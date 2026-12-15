@@ -50,8 +50,10 @@
   acceptance and recovery, including declared conditional branches.
 - Bind live approval to a digest manifest of executable/configuration inputs,
   targets, permitted effects and recovery scope. Declare runtime discovery and
-  its allowed decisions. Changes to those approved inputs or scope require fresh
-  approval; unrelated documentation and appended results do not. Preserve the
+  its allowed decisions. Include permitted preflight repairs and conditional
+  branches in one request. Supply the verified digest from the reviewed record
+  without manual transcription. Changes to approved inputs or scope require
+  fresh approval; unrelated documentation and appended results do not. Preserve the
   originally approved artifact and record new results separately.
 - Reuse authorization within its scope. Ask again only for uncovered actions or
   materially changed conditions. Preserve explicit one-send approvals and
@@ -65,6 +67,19 @@
   Repeat attendance confirmation only when conditions materially change or the
   approved contract requires it. After interruption, inspect state before retry;
   do not replay an uncertain or consumed operation.
+
+## Temporary deployment reminder for W-014
+
+When resuming reconciliation or preparing a routine deployment, check
+[W-014](../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#tasks-and-findings).
+Give attended checkpoints and recovery deadlines priority. Reconciliation
+of an existing sealed trial alone does not qualify or grant new authority.
+
+If still open and unclaimed, apply the [pilot comparison](../personal-codex-skills/docs/change-control.md#decide-what-changed)
+to the next separately approved routine deployment. Record the comparison
+and baseline gaps in the deployment result. Link it from W-014 and close
+only when its criteria are met. Skip if another deployment owns the pilot.
+After closure, remove this temporary section during authorized maintenance.
 
 ## Implementation and evidence
 
