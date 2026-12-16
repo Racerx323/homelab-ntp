@@ -32,6 +32,10 @@ class Observation(unittest.TestCase):
         self.root = Path(self.tmp.name)
         shutil.copy2(ROOT/'scripts/run-production-inspection.py', self.root/'helper.py')
 
+    def inputs(self, path=None):
+        path = path or self.root
+        return r.CheckedBundle(path, {p.name: p.read_bytes() for p in path.glob('*.py')})
+
     def rows(self):
         return [{'due_monotonic': k*300, 'streams': {s: {'recorded': True,
                  'start_monotonic': k*300, 'complete': True} for s in r.STREAMS}}
@@ -45,10 +49,10 @@ class Observation(unittest.TestCase):
             spec = {'node': {'hostname': 'j2-svntp'}, 'boundary_commands': [
                 {'kind': 'html', 'argv': ['/usr/bin/cat', str(response)]}]}
             if host == 'j2-svntp':
-                r.boundary_commands(self.root, spec, self.root, host)
+                r.boundary_commands(self.inputs(), spec, self.root, host)
             else:
                 with self.assertRaisesRegex(ValueError, 'host HTML/type'):
-                    r.boundary_commands(self.root, spec, self.root, host)
+                    r.boundary_commands(self.inputs(), spec, self.root, host)
 
     def test_hosted_gateway_closed_samples_and_real_cli_rejection(self):
         self.assertTrue(hosted.sample('entry'))
@@ -156,7 +160,7 @@ class Observation(unittest.TestCase):
         observer = types.SimpleNamespace(write_new=r.write_new, execute=execute, digest=r.digest)
         argv = ['hosted', 'run', '--bundle', str(bundle), '--sha256', 'seal']
         with patch.object(sys, 'argv', argv), patch.object(hosted.os, 'geteuid', return_value=0), \
-             patch.object(hosted, 'load', return_value=(observer, spec)), patch.object(hosted, 'admission'), \
+             patch.object(hosted, 'load', return_value=(observer, spec, self.inputs(bundle))), patch.object(hosted, 'admission'), \
              patch.object(hosted, 'trusted'), patch('signal.signal'):
             hosted.main()
             with self.assertRaises(FileExistsError): hosted.main()
@@ -174,7 +178,7 @@ class Observation(unittest.TestCase):
         observer = types.SimpleNamespace(write_new=r.write_new, execute=execute)
         argv = ['hosted', 'run', '--bundle', str(bundle), '--sha256', 'seal']
         with patch.object(sys, 'argv', argv), patch.object(hosted.os, 'geteuid', return_value=0), \
-             patch.object(hosted, 'load', return_value=(observer, spec)), patch.object(hosted, 'admission'), \
+             patch.object(hosted, 'load', return_value=(observer, spec, self.inputs(bundle))), patch.object(hosted, 'admission'), \
              patch.object(hosted, 'trusted'), patch('signal.signal'):
             with self.assertRaisesRegex(ValueError, 'actual entry failed'): hosted.main()
         self.assertFalse(identity.exists())
@@ -192,7 +196,7 @@ class Observation(unittest.TestCase):
         observer = types.SimpleNamespace(write_new=r.write_new, remote=lambda *args: None)
         argv = ['hosted', 'node-root', '--bundle', str(bundle), '--sha256', 'seal', '--sample', 'entry']
         with patch.object(sys, 'argv', argv), patch.object(hosted.os, 'geteuid', return_value=0), \
-             patch.object(hosted, 'load', return_value=(observer, spec)), patch.object(hosted, 'admission'):
+             patch.object(hosted, 'load', return_value=(observer, spec, self.inputs(bundle))), patch.object(hosted, 'admission'):
             hosted.main()
             with self.assertRaises(FileExistsError): hosted.main()
         self.assertEqual(json.loads((requests/'entry.json').read_text())['label'], 'entry')
@@ -236,16 +240,16 @@ class Observation(unittest.TestCase):
                 'node': {'target': 'ama@10.1.0.51', 'host_key_alias': '10.1.0.137'}}
         result = {'returncode': 0, 'stdout': '{"key":"complete","data":true}\n', 'error': None}
         with patch.object(r, 'stream_record', return_value=result) as stream:
-            r.capture(self.root, spec, self.root, 'entry', 'node', True, 0)
+            r.capture(self.inputs(), spec, self.root, 'entry', 'node', True, 0)
             args = stream.call_args.args
             self.assertIsNone(args[4])
             self.assertEqual(args[3][-1], 'entry')
             self.assertIn('-n', args[3]); self.assertIn('10.1.3.83', args[3])
-            r.capture(self.root, spec, self.root, 'entry', 'master', True, 0)
+            r.capture(self.inputs(), spec, self.root, 'entry', 'master', True, 0)
             self.assertEqual(stream.call_args.args[3], ['/usr/bin/python3', '-I', '-B', '-'])
 
     def test_controller_readiness_scope_cannot_observe(self):
-        with patch.object(r, 'check', return_value={'purpose': 'controller-readiness'}), \
+        with patch.object(r, 'check', return_value=({'purpose': 'controller-readiness'}, self.inputs())), \
              patch.object(r, 'fingerprint', side_effect=AssertionError('no authentication')):
             for phase in ('entry', 'observe', 'inspect-master'):
                 with self.assertRaisesRegex(ValueError, 'outside sealed scope'):
@@ -253,7 +257,7 @@ class Observation(unittest.TestCase):
 
     def test_actual_readiness_payload_imports_before_wrong_host_rejection(self):
         shutil.copy2(ROOT/'scripts/inspect-observer-readiness.py', self.root/'controller-readiness.py')
-        program = r.readiness_payload(self.root, 'master', 'deliberately-wrong-host.invalid')
+        program = r.readiness_payload(self.inputs(), 'master', 'deliberately-wrong-host.invalid')
         result = subprocess.run([sys.executable, '-I', '-B', '-'], input=program,
                                 text=True, capture_output=True, timeout=5)
         self.assertNotEqual(result.returncode, 0)
@@ -273,7 +277,7 @@ class Observation(unittest.TestCase):
                 'node': {'hostname': 'j2-svntp1', 'endpoints': list(readiness.DESTINATIONS)}}
         result = {'stdout': json.dumps({'key': 'complete', 'data': True})+'\n',
                   'returncode': 0, 'error': None}
-        with patch.object(r, 'check', return_value=spec), patch.object(r, 'fingerprint'), \
+        with patch.object(r, 'check', return_value=(spec, self.inputs())), patch.object(r, 'fingerprint'), \
              patch.object(r, 'target_argv', return_value=['approved-read']), \
              patch.object(r, 'stream_record', return_value=result) as stream:
             r.execute(self.root, output, 'approved', 'inspect-controller', None)
@@ -435,7 +439,7 @@ class Observation(unittest.TestCase):
         self.assertEqual(r.parse_remote(output.getvalue()), {'passive_commands.capacity': 'local output\n'})
 
     def test_partial_subprocess_failure_is_preserved(self):
-        value = r.stream_record(self.root,self.root,'failed',
+        value = r.stream_record(self.inputs(),self.root,'failed',
               [sys.executable,'-c','import sys;print("before failure",flush=True);sys.stderr.write("reason");sys.exit(7)'],None,2,1024)
         self.assertEqual(value['returncode'],7)
         self.assertIn('before failure',(self.root/'failed.stdout').read_text())
@@ -443,13 +447,13 @@ class Observation(unittest.TestCase):
         self.assertTrue((self.root/'failed.result.json').is_file())
 
     def test_timeout_retains_partial_output(self):
-        value = r.stream_record(self.root,self.root,'timeout',
+        value = r.stream_record(self.inputs(),self.root,'timeout',
               [sys.executable,'-c','import time;print("partial",flush=True);time.sleep(30)'],None,.15,1024)
         self.assertIn('deadline',value['error'])
         self.assertIn('partial',(self.root/'timeout.stdout').read_text())
 
     def test_output_limit_preserves_bounded_prefix(self):
-        value = r.stream_record(self.root,self.root,'limit',[sys.executable,'-c','print("x"*8192)'],None,2,100)
+        value = r.stream_record(self.inputs(),self.root,'limit',[sys.executable,'-c','print("x"*8192)'],None,2,100)
         self.assertIn('bound',value['error'])
         self.assertEqual((self.root/'limit.stdout').stat().st_size,100)
 
@@ -457,7 +461,7 @@ class Observation(unittest.TestCase):
         r.write_new(self.root/'already.launch.json',{})
         with patch.object(h.subprocess,'Popen',side_effect=AssertionError('must not launch')):
             with self.assertRaises(FileExistsError):
-                r.stream_record(self.root,self.root,'already',[sys.executable,'-c','pass'],None,2,100)
+                r.stream_record(self.inputs(),self.root,'already',[sys.executable,'-c','pass'],None,2,100)
 
     def test_sink_interruption_preserves_and_kills(self):
         seen=[]
@@ -488,6 +492,31 @@ class Observation(unittest.TestCase):
             c.client_ntp('192.0.2.5',administrative=False)
         self.assertEqual(len(sock.sent),1)
 
+    def test_checked_sources_survive_replacement_and_recheck_rejects_drift(self):
+        spec = dict(duration_seconds=r.DURATION, cadence_seconds=r.CADENCE,
+                    purpose='controller-readiness', node={'hostname': 'j2-svntp1'},
+                    master={'hostname': 'J1-SVMF'})
+        (self.root/'spec.json').write_bytes(r.encoded(spec))
+        (self.root/'controller-readiness.py').write_text('# approved')
+        shutil.copy2(ROOT/'scripts/observe-service-window.py', self.root/'observer.py')
+        members = {p.name: dict(bytes=p.stat().st_size, sha256=r.digest(p.read_bytes()))
+                   for p in self.root.iterdir()}
+        raw = r.encoded(dict(execution_ready=True, files=members))
+        (self.root/'manifest.json').write_bytes(raw)
+        expected = r.digest(raw)
+        observer, _, checked = hosted.load(self.root, expected, workstation=True)
+        original = observer.readiness_payload(checked, 'master', 'fixture')
+        (self.root/'helper.py').write_text('raise AssertionError("unchecked")')
+        self.assertEqual(observer.readiness_payload(checked, 'master', 'fixture'), original)
+        (self.root/'client.py').write_text('raise AssertionError("unlisted")')
+        with self.assertRaisesRegex(ValueError, 'unlisted sealed input'):
+            observer.boundary_windows(checked, spec, self.root, 'entry')
+        with self.assertRaisesRegex(ValueError, 'sealed input drift'):
+            observer.check(self.root, expected)
+        (self.root/'observer.py').write_text('raise AssertionError("unchecked")')
+        with self.assertRaisesRegex(ValueError, 'sealed member drift'):
+            hosted.load(self.root, expected, workstation=True)
+
     def test_manifest_tamper_rejected(self):
         (self.root/'manifest.json').write_text('{}')
         with self.assertRaisesRegex(ValueError,'manifest approval'):
@@ -508,14 +537,14 @@ class Observation(unittest.TestCase):
         r.write_new(grant,{'manifest_sha256':'approved','entry_sha256':r.digest(raw),'checks':{}})
         spec={'not_after_epoch':now+100,'controller_hostname':r.socket.gethostname(),
               'windows':{'executable':sys.executable},'boundary_commands':[]}
-        with patch.object(r,'check',return_value=spec),patch.object(r,'fingerprint'), \
+        with patch.object(r,'check',return_value=(spec, self.inputs())),patch.object(r,'fingerprint'), \
              patch.object(r,'parallel_capture',side_effect=AssertionError('no contact')):
             with self.assertRaisesRegex(ValueError,'unresolved entry'):
                 r.execute(self.root,self.root,'approved','observe',grant)
         self.assertFalse((self.root/'start.json').exists())
 
     def test_master_inspection_cannot_start_observation(self):
-        with patch.object(r, 'check', return_value={'purpose':'master-selection'}), \
+        with patch.object(r, 'check', return_value=({'purpose':'master-selection'}, self.inputs())), \
              patch.object(r, 'fingerprint', side_effect=AssertionError('scope first')):
             for phase in ('entry','observe'):
                 with self.assertRaisesRegex(ValueError, 'outside sealed scope'):
@@ -527,7 +556,7 @@ class Observation(unittest.TestCase):
         spec = {'purpose':'master-selection', 'not_after_epoch':time.time()+100,
                 'controller_hostname':r.socket.gethostname(),'boundary_commands':[]}
         row = {'complete':True,'data':{'config':{'selected':{}}}}
-        with patch.object(r,'check',return_value=spec), patch.object(r,'fingerprint'), \
+        with patch.object(r,'check',return_value=(spec, self.inputs())), patch.object(r,'fingerprint'), \
              patch.object(r,'capture',return_value=row) as capture, \
              patch.object(r,'boundary',side_effect=AssertionError('no boundary probes')):
             r.execute(self.root,output,'approved','inspect-master',None)
@@ -657,7 +686,8 @@ class RetainedCaptures(unittest.TestCase):
             result['stdout'] = (self.capture_dir/(name+'.stdout')).read_text(errors='replace')
             return result
         with patch.object(r, 'stream_record', side_effect=retained):
-            r.boundary(self.bundle, self.spec, self.capture_dir, 'entry')
+            r.boundary(r.CheckedBundle(self.bundle, {p.name: p.read_bytes() for p in self.bundle.iterdir()
+                                                if p.suffix in ('.py', '.ps1')}), self.spec, self.capture_dir, 'entry')
 
 
 if __name__ == '__main__': unittest.main()

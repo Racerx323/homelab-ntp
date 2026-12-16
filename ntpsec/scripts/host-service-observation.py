@@ -8,7 +8,7 @@ import argparse
 import base64
 import fcntl
 import hashlib
-import importlib.util
+import types
 import json
 import os
 from pathlib import Path
@@ -35,24 +35,34 @@ def trusted(path, directory=False):
     require(path.is_dir() if directory else path.is_file(), 'wrong path type')
 
 
-def load(bundle, expected):
-    trusted(bundle, True)
+def load(bundle, expected, *, workstation=False):
+    if not workstation:
+        trusted(bundle, True)
     raw = (bundle/'manifest.json').read_bytes()
     require(hashlib.sha256(raw).hexdigest() == expected, 'manifest approval mismatch')
     manifest = json.loads(raw)
     require(manifest['execution_ready'] is True, 'not executable')
+    inputs = {}
     for name, record in manifest['files'].items():
         require(re.fullmatch(r'[A-Za-z0-9_.-]+', name), 'unsafe member')
-        trusted(bundle/name)
+        if workstation:
+            require((bundle/name).is_file() and not (bundle/name).is_symlink(), 'regular sealed input required')
+        else:
+            trusted(bundle/name)
         data = (bundle/name).read_bytes()
         require(len(data) == record['bytes'] and hashlib.sha256(data).hexdigest() == record['sha256'],
                 'sealed member drift: '+name)
-    loader = importlib.util.spec_from_file_location('observer', bundle/'observer.py')
-    observer = importlib.util.module_from_spec(loader); loader.loader.exec_module(observer)
-    spec = observer.check(bundle, expected)
+        inputs[name] = data
+    require('observer.py' in inputs, 'unlisted observer')
+    observer = types.ModuleType('observer')
+    observer.__file__ = str(bundle/'observer.py')
+    exec(compile(inputs['observer.py'], observer.__file__, 'exec'), observer.__dict__)
+    spec, checked = observer.check(bundle, expected)
+    if workstation:
+        return observer, spec, checked
     require(spec.get('hosting') == 'master', 'master-hosted scope required')
     require(bundle == Path(spec['deployment_root'])/'inputs', 'closed deployment path')
-    return observer, spec
+    return observer, spec, checked
 
 
 def sample(label):
@@ -200,11 +210,9 @@ def main():
                  '/usr/bin/python3', '-I', '-B', str(Path(__file__).absolute()), 'node-root',
                  '--bundle', str(a.bundle), '--sha256', a.sha256, '--sample', label])
     if a.phase in ('boundary', 'finish'):
-        loader = importlib.util.spec_from_file_location('observer', a.bundle/'observer.py')
-        observer = importlib.util.module_from_spec(loader); loader.loader.exec_module(observer)
-        spec = observer.check(a.bundle, a.sha256)
+        observer, spec, checked = load(a.bundle, a.sha256, workstation=True)
         require(socket.gethostname() == spec['workstation_hostname'], 'wrong boundary workstation')
-        boundary_record(observer, a.bundle, spec, a.output, a.sha256)
+        boundary_record(observer, checked, spec, a.output, a.sha256)
         if a.phase == 'finish':
             start = json.loads(a.start.read_text())
             require(start['manifest_sha256'] == a.sha256, 'wrong observation start')
@@ -215,7 +223,7 @@ def main():
                                'phase3_accepted': False, 'webmin_confirmation_required': True})
         return
     require(os.geteuid() == 0, 'root required')
-    observer, spec = load(a.bundle, a.sha256)
+    observer, spec, checked = load(a.bundle, a.sha256)
     root = a.bundle.parent
     role = 'node' if a.phase in ('node-root', 'authorize', 'revoke') else (a.role or 'master')
     require(socket.gethostname() == spec[role]['hostname'], 'wrong host')
@@ -238,7 +246,7 @@ def main():
         rich = sample(a.sample)
         requests = root/'requests'
         observer.write_new(requests/(a.sample+'.json'), {'epoch': time.time(), 'label': a.sample})
-        sources = {n: (a.bundle/n).read_text() for n in ('helper.py', 'passive.py', 'measure.py', 'checks.py', 'munin.py')}
+        sources = {n: checked.text(n) for n in ('helper.py', 'passive.py', 'measure.py', 'checks.py', 'munin.py')}
         observer.remote('node', rich, spec, sources, time.time()-600)
     elif a.phase == 'key':
         identity = Path(spec['identity_file'])

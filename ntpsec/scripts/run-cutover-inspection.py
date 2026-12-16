@@ -17,6 +17,7 @@ import socket
 import stat
 import subprocess
 import sys
+import types
 import tarfile
 import time
 
@@ -44,19 +45,45 @@ def journal_boot_id(value):
     return value.replace('-','')
 
 
-def load(path):
+def load(path, raw=None):
+    if raw is not None:
+        module=types.ModuleType(path.stem)
+        module.__file__=str(path)
+        exec(compile(raw,str(path),'exec'),module.__dict__)
+        return module
     spec=importlib.util.spec_from_file_location('diagnostic_'+path.stem.replace('-','_'),path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
 
-def launcher(stage):
-    return ('#!/bin/bash\nset -Eeuo pipefail\ncd /\nexec /usr/bin/python3 -I -B '+stage+'/stage.py worker\n').encode()
+def launcher():
+    return b'#!/bin/bash\nset -Eeuo pipefail\ncd /\nexec /usr/bin/python3 -I -B -\n'
 
 
-def validate(spec,files):
+def verify_members(spec,files):
+    for name,digest in spec['members'].items():
+        if name not in files or sha(files[name])!=digest:
+            raise ValueError('sealed diagnostic input drift: '+name)
+
+
+def worker_payload(spec,files):
+    # Carry the controller's approved specification across the process boundary.
+    # Disk is checked against this snapshot, never used to re-establish trust.
+    verify_members(spec,files)
+    members={name:files[name] for name in spec['members']}
+    return ('files='+repr(members)+'\nspec='+repr(spec)+'\n'
+            'ns={"__name__":"sealed_worker","__file__":spec["stage"]+"/stage.py"}\n'
+            'exec(compile(files["stage.py"],ns["__file__"],"exec"),ns)\n'
+            'ns["worker"](spec,files)\n').encode()
+
+
+def worker(spec,files):
+    capture(protected(spec,files),spec,files)
+
+
+def validate(spec,files,*,historical=False):
     journal_boot_id(spec['boot_id'])
     if spec.get('purpose')=='recovery-inspection':
-        validate_held(spec,files);return
+        validate_held(spec,files,historical=historical);return
     old=json.loads(files['source-spec.json']);cleanup=json.loads(files['source-cleanup.json']);receipt=json.loads(files['source-receipt.json'])
     state=cleanup['result'];prior=dict(state);prior.pop('transient_cleanup',None)
     if any(type(spec[k]) is not int or spec[k]<=0 for k in ('journal_since','journal_until','prepared_epoch','expires_epoch')):
@@ -74,12 +101,17 @@ def validate(spec,files):
             or spec['journal_since']!=state['apply_epoch'] or spec['journal_until']!=state['recovered_epoch']+1
             or not 0<spec['journal_until']-spec['journal_since']<=3600
             or not 0<spec['expires_epoch']-spec['prepared_epoch']<=86400
-            or files['launch.sh']!=launcher(spec['stage'])
+            or files['launch.sh']!=launcher()
             or spec['members']!={n:sha(files[n]) for n in set(PATHS)|EXTRA}):
         raise ValueError('closed diagnostic/recovered target/input binding required')
 
 
-def validate_held(spec,files):
+def validate_held(spec,files,*,historical=False):
+    allowed={launcher()}
+    if historical:
+        # Restoration checks a prior receipt. Never admit this path for execution.
+        allowed.add(('#!/bin/bash\nset -Eeuo pipefail\ncd /\nexec /usr/bin/python3 -I -B '+
+                     spec['stage']+'/stage.py worker\n').encode())
     old=json.loads(files['source-spec.json']);proof=json.loads(files['source-proof.json'])
     state=proof['responses'][0]['result']
     extras = HELD_EXTRA | ({'source-observer.sha256'} if spec['schema'] == 2 else set())
@@ -104,7 +136,7 @@ def validate_held(spec,files):
             or spec['journal_since']!=state['apply_epoch']
             or spec['journal_until']!=state['apply_epoch']+3600
             or not 0<spec['expires_epoch']-spec['prepared_epoch']<=86400
-            or files['launch.sh']!=launcher(spec['stage'])
+            or files['launch.sh'] not in allowed
             or spec['members']!={n:sha(files[n]) for n in set(PATHS)|extras}):
         raise ValueError('closed held-operation inspection binding required')
 
@@ -150,11 +182,11 @@ def metadata(path):
     return result
 
 
-def command(h,root,name,argv):
+def command(h,root,name,argv,*,payload=None):
     def bound():resource.setrlimit(resource.RLIMIT_FSIZE,(2*1024**2,2*1024**2))
     with (root/(name+'.stdout')).open('xb') as out,(root/(name+'.stderr')).open('xb') as err:
         try:
-            p=subprocess.run(argv,stdout=out,stderr=err,env=ENV,cwd='/',timeout=20,check=False,preexec_fn=bound)
+            p=subprocess.run(argv,input=payload,stdout=out,stderr=err,env=ENV,cwd='/',timeout=20,check=False,preexec_fn=bound)
             status=p.returncode
         except subprocess.TimeoutExpired:status='timeout'
     h.create(root/(name+'.json'),encoded({'argv':argv,'status':status}))
@@ -266,7 +298,7 @@ def collect_held(h,spec,files):
         expected_observer = files['source-observer.sha256'].decode() if spec['schema']==2 else sha(files['observation.py'])
         if sha(h.read(source/'runtime-check'/'inspect-source-destinations.py',limit=FILE_LIMIT))!=expected_observer:
             raise ValueError('original observer data drift')
-        observer=load(root/'observation.py');calls=[]
+        observer=load(root/'observation.py',files['observation.py']);calls=[]
         expected=[['/usr/bin/dpkg-query','-W','-f=${binary:Package}\t${Version}\t${db:Status-Abbrev}\n'],
                   ['/usr/bin/dpkg','--audit'],
                   ['/usr/bin/systemctl','show','--no-pager','--property=Id,LoadState,ActiveState,SubState,MainPID,NRestarts,FragmentPath,DropInPaths',
@@ -313,8 +345,9 @@ def protected(spec,files):
     root=Path(spec['stage'])
     if os.geteuid()!=0 or socket.gethostname()!=spec['hostname'] or os.uname().release!=spec['kernel'] or Path('/proc/sys/kernel/random/boot_id').read_text().strip()!=spec['boot_id']:
         raise ValueError('approved target/kernel/boot identity required')
+    verify_members(spec,files)
+    if 'helper.py' not in spec['members']:raise ValueError('unbound helper')
     ns={'__name__':'sealed_helper'};exec(compile(files['helper.py'],'sealed-helper','exec'),ns)
-    import types
     h=types.SimpleNamespace(**ns);h.ancestors(root)
     if stat.S_IMODE(root.stat().st_mode)!=0o700 or h.read(root/'spec.json')!=encoded(spec):raise ValueError('protected diagnostic stage mismatch')
     for name,digest in spec['members'].items():
@@ -338,8 +371,12 @@ def entry(spec,files,mode,proofs=None):
     if mode=='start':
         # One bounded local worker process group; no system service changes or live observation.
         with (root/'worker.stdout').open('xb') as out,(root/'worker.stderr').open('xb') as err:
-            p=subprocess.Popen(['/bin/bash',str(root/'launch.sh')],cwd='/',env=ENV,stdout=out,stderr=err,start_new_session=True)
-            try:status=p.wait(timeout=90)
+            payload=worker_payload(spec,files)
+            p=subprocess.Popen(['/bin/bash','-c',files['launch.sh'].decode()],cwd='/',env=ENV,
+                               stdin=subprocess.PIPE,stdout=out,stderr=err,start_new_session=True)
+            try:
+                p.communicate(payload,timeout=90)
+                status=p.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(p.pid,signal.SIGKILL);p.wait(timeout=5);status='timeout'
         h.create(root/'worker-status.json',encoded({'status':status}))
@@ -370,6 +407,7 @@ def prepare(bundle,checksum):
     if any(files[n]!=(ROOT/p).read_bytes() for n,p in code.items()) or t.private_file(bundle.parent/'known_hosts',4096)!=files['known_hosts']:
         raise ValueError('reviewed controller/input drift; reseal required')
     for mode in ('start','readback','cleanup'):compile(c.payload(spec,files,mode),'sealed-diagnostic-payload','exec')
+    compile(worker_payload(spec,files),'sealed-worker','exec')
     return spec,files
 
 
@@ -410,7 +448,7 @@ No packet capture, network probe, controller access or service restart is covere
 Missing historical records remain gaps; this capture alone does not establish the
 UDP packet path, loss location, calibration or steady-state PPS accuracy.
 
-The staged /bin/bash launcher has a 90-second process-group lifetime; commands
+The verified in-memory /bin/bash launcher has a 90-second process-group lifetime; commands
 have 20-second and 2-MiB output bounds. One start only; do not repeat after transport
 loss. Up to three numbered conditional readbacks through both pinned-key management
 endpoints establish matching terminal evidence. Capture acceptance means diagnostic
@@ -501,7 +539,7 @@ def seal(args):
     files={n:(ROOT/p).read_bytes() for n,p in PATHS.items()}
     operation_stage='/var/lib/ntp-inspect-'+args.operation_id
     files.update({'helper.py':(ROOT/'scripts/foundation-install.py').read_bytes(),'source-spec.json':source['spec.json'],
-                  'known_hosts':source['known_hosts'],'launch.sh':launcher(operation_stage)})
+                  'known_hosts':source['known_hosts'],'launch.sh':launcher()})
     if held:
         files.update({'source-proof.json':encoded({'bundle_sha256':args.source_sha256,'attempt':attempt,'responses':responses}),
                       'source-baseline.json':runtime['baseline.json'],
@@ -566,9 +604,6 @@ def execute(args):
 
 
 def main():
-    if sys.argv[1:]==['worker']:
-        root=Path(__file__).resolve().parent;spec=json.loads((root/'spec.json').read_bytes())
-        files={n:(root/n).read_bytes() for n in spec['members']};h=protected(spec,files);capture(h,spec,files);return
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='action',required=True)
     p=sub.add_parser('seal');p.add_argument('--source-dir',type=Path,required=True);p.add_argument('--source-sha256',required=True)
     p.add_argument('--recovery-held',action='store_true');p.add_argument('--source-attempt',type=int,choices=range(1,61),default=1)

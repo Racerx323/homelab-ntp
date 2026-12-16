@@ -90,10 +90,12 @@ def fixture():
     inspected.update({'helper.py':b'# helper fixture','source-spec.json':source['spec.json'],
                       'source-proof.json':m.encoded({'responses':[response,response],'attempt':1,'bundle_sha256':m.sha(rawsource)}),
                       'source-baseline.json':m.encoded({'observation':baseline}),'observation.py':b'# observer fixture',
-                      'known_hosts':source['known_hosts'],'launch.sh':ins.launcher(ispec['stage'])})
+                      'known_hosts':source['known_hosts'],'launch.sh':(
+                          '#!/bin/bash\nset -Eeuo pipefail\ncd /\nexec /usr/bin/python3 -I -B '+
+                          ispec['stage']+'/stage.py worker\n').encode()})
     ispec['members']={n:m.sha(v) for n,v in inspected.items()}
     inspected.update({'spec.json':m.encoded(ispec),'review.md':ins.review(ispec).encode()})
-    rawinspection=archive(inspected);inspected=c.unpack(rawinspection);ispec=json.loads(inspected['spec.json']);ins.validate(ispec,inspected)
+    rawinspection=archive(inspected);inspected=c.unpack(rawinspection);ispec=json.loads(inspected['spec.json']);ins.validate(ispec,inspected,historical=True)
     evidence={n:record(b'fixture') for n in ins.HELD_CAPTURE_FILES}
     evidence['continuity.json']=record(m.encoded({'baseline':baseline,'current':observation(True)}))
     report={'phase':'captured','source_preserved':True,'evidence':evidence}

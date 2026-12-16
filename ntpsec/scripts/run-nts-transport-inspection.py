@@ -34,6 +34,14 @@ def module(raw,name):
     exec(compile(raw,name,'exec'),ns);return types.SimpleNamespace(**ns)
 
 
+def network_payload(files,rows=None):
+    # Run each bounded subprocess with the verified program and recipe.
+    call='resolve(recipe)' if rows is None else 'probes(recipe,'+repr(rows)+',sys.argv[2])'
+    return (b'__name__="sealed_network"\n'+files['network.py']+
+            ('\nrecipe=json.loads('+repr(files['recipe.json'])+')\nvalidate_recipe(recipe)\n'
+             'print(json.dumps('+call+',sort_keys=True))\n').encode())
+
+
 def collect(h,spec,files,d):
     root=Path(spec['stage']);source=Path(spec['source_stage']);r=json.loads(files['recipe.json'])
     n=module(files['network.py'],'network.py');n.validate_recipe(r)
@@ -52,7 +60,7 @@ def collect(h,spec,files,d):
                                              'timeservice.service','systemd-timesyncd.service'])
         first=services.decode().split('\n\n')[0]
         if 'Id=timeservice.service' not in first or 'ActiveState=inactive' not in first:raise ValueError('inactive trial service required')
-        raw=d.command(h,root,'resolve',['/usr/bin/python3','-I','-B',str(root/'network.py'),'resolve',str(root/'recipe.json')])
+        raw=d.command(h,root,'resolve',['/usr/bin/python3','-I','-B','-','resolve'],payload=network_payload(files))
         rows=json.loads(raw);routes=[]
         for index,row in enumerate(rows):
             if 'address' not in row:continue
@@ -66,7 +74,7 @@ def collect(h,spec,files,d):
             routes.append({'endpoint':row,'route':json.loads(output)})
         h.create(root/'routes.json',encoded(routes))
         for context in ('root','ntp'):
-            d.command(h,root,context+'-probes',['/usr/bin/python3','-I','-B',str(root/'network.py'),'probe',str(root/'recipe.json'),context,str(root/'resolve.stdout')])
+            d.command(h,root,context+'-probes',['/usr/bin/python3','-I','-B','-','probe',context],payload=network_payload(files,rows))
         if h.read(source/'state.json')!=saved:raise ValueError('original recovered state changed')
         return {'connections_maximum':r['maximum_connections'],'contexts':['root','ntp'],
                 'service_sandbox_reproduced':False,'nts_authentication_tested':False,'udp_probed':False}
@@ -122,8 +130,13 @@ Hold on incomplete evidence and obtain a new review for any changed scope.
 '''
 
 
-def base(files=None):
-    raw=files['base.py'] if files else (ROOT/'scripts/run-cutover-inspection.py').read_bytes()
+def base(files=None,spec=None):
+    if files is None:
+        raw=(ROOT/'scripts/run-cutover-inspection.py').read_bytes()
+    else:
+        raw=files['base.py']
+        if sha(raw)!=spec['members'].get('base.py'):
+            raise ValueError('sealed diagnostic base drift')
     # Use a real module namespace so function-global overrides are effective.
     d=types.ModuleType('nts_diagnostic_base');d.__file__=str(ROOT/'scripts/run-cutover-inspection.py')
     exec(compile(raw,d.__file__,'exec'),d.__dict__)
@@ -136,7 +149,11 @@ def base(files=None):
     return d
 
 
-def entry(spec,files,mode,proofs=None):return base(files).entry(spec,files,mode,proofs)
+def entry(spec,files,mode,proofs=None):return base(files,spec).entry(spec,files,mode,proofs)
+
+
+def worker(spec,files):
+    base(files,spec).worker(spec,files)
 
 
 def execute(args):
@@ -166,9 +183,6 @@ def execute(args):
 
 
 def main():
-    if sys.argv[1:]==['worker']:
-        root=Path(__file__).resolve().parent;spec=json.loads((root/'spec.json').read_bytes())
-        files={n:(root/n).read_bytes() for n in spec['members']};d=base(files);h=d.protected(spec,files);d.capture(h,spec,files);return
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='action',required=True)
     s=sub.add_parser('seal');s.add_argument('--source-dir',type=Path,required=True);s.add_argument('--source-sha256',required=True)
     s.add_argument('--operation-id',required=True);s.add_argument('--output',type=Path,required=True)

@@ -44,6 +44,28 @@ def addresses():
 
 
 class BindingTests(unittest.TestCase):
+    def test_worker_checks_base_before_import_and_network_before_launch(self):
+        spec,files=fixture()
+        d=m.base(files,spec)
+        with self.assertRaisesRegex(ValueError,'base drift'):
+            m.worker(spec,{**files,'base.py':b'raise AssertionError("unverified base")'})
+        with self.assertRaisesRegex(ValueError,'input drift'):
+            d.worker_payload(spec,{**files,'network.py':b'changed'})
+        result=subprocess.run(['/bin/bash','-c',files['launch.sh'].decode()],env=d.ENV,
+                              input=d.worker_payload(spec,files),capture_output=True,timeout=5)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn(b'approved target/kernel/boot identity required',result.stderr)
+        for rows in (None,addresses()):
+            payload=m.network_payload(files,rows)
+            self.assertIn(files['network.py'],payload)
+            compile(payload,'network-worker','exec')
+            invalid=m.network_payload({**files,'recipe.json':b'{}'},rows)
+            result=subprocess.run(['/usr/bin/python3','-I','-B','-','probe','root'],input=invalid,
+                                  env=d.ENV,capture_output=True,timeout=5)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn(b'reviewed closed transport recipe required',result.stderr)
+
+
     def test_fixture_needs_no_sibling_checkout(self):
         read=Path.read_bytes
         def local_only(path):
@@ -218,7 +240,8 @@ class NodeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'stage';source=Path(tmp)/'source';root.mkdir();source.mkdir()
             (source/'state.json').write_bytes(b'{"phase":"recovered"}\n');spec.update(stage=str(root),source_stage=str(source))
-            def command(h,r,name,argv):
+            def command(h,r,name,argv,*,payload=None):
+                if payload:compile(payload,name,"exec")
                 calls.append(argv)
                 raw=b'[]'
                 if name=='services':raw=b'Id=timeservice.service\nActiveState=inactive\n\nId=systemd-timesyncd.service\nActiveState=active\n'

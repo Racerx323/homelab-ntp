@@ -145,7 +145,7 @@ class Join:
                 raise
         else:
             record.update(joined)
-            self.previous = joined['itow']
+            self.previous = joined
             self.misses = 0
             if label != 'convergence':
                 self.good[(sec-self.start)//3600] += 1

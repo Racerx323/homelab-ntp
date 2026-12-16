@@ -65,6 +65,8 @@ class Trial(unittest.TestCase):
         def local(argv, timeout=20):
             if argv[0] == w.rb.SYSTEMCTL:
                 self.assertEqual(argv[2], w.rb.SERVICE)
+                if argv[1:] == ['show', w.rb.SERVICE, '-p', 'InvocationID', '--value']:
+                    return 'service'
                 self.state = {'stop': 'inactive', 'start': 'active'}[argv[1]]
                 return ''
             self.assertEqual(argv[:3], w.rb.STTY)
@@ -91,16 +93,20 @@ class Trial(unittest.TestCase):
             stamp[0] = second * 10**9 + 90000000
             utc = datetime.fromtimestamp(second, timezone.utc)
             body = bytearray(92)
-            struct.pack_into('<IH6BIiBB', body, 0, (18+i)*1000, 2026, 12, 13, 0,
-                             utc.minute, utc.second, 7, 24, 0, 3, 1)
+            # Reproduce the signed fractions and relative iTOW steps from segment 0007.
+            nano = {19: -499852, 20: -500050, 21: -500248, 22: 499552}.get(i, 0)
+            tow = (18+i)*1000 - int(i in (20, 21))
+            struct.pack_into('<IH6BIiBB', body, 0, tow, 2026, 12, 13, 0,
+                             utc.minute, utc.second, 7, 24, nano, 3, 1)
             packet = w.rates.frame(b'\x01\x07', body)
             sender.sendall((traffic() if i == 0 else b'') + packet)
             for kind, device, unit in [('TOFF', '/dev/serial0', 'NTP0'), ('PPS', '/dev/pps0', 'NTP2')]:
+                real, frac = divmod(second*10**9 + (nano if kind == 'TOFF' else 0), 10**9)
                 row = dict(device=device, shm=unit, clock_sec=second, clock_nsec=0,
-                           real_sec=second, real_nsec=0)
+                           real_sec=real, real_nsec=frac)
                 row['class'] = kind
                 clock.sendall(w.acq.encoded(row))
-                samples.sendall(f'sample {unit} 0 {second} {second} 0 -20\n'.encode())
+                samples.sendall(f'sample {unit} 0 {second} {real}.{frac:09d} 0 -20\n'.encode())
             return original(inputs, *args)
 
         with patch.object(w.select, 'select', ready), patch.object(w.time, 'time_ns', lambda: stamp[0]):
@@ -169,12 +175,48 @@ leap=00, stratum=1, refid=PPS"""
                 op.t.put(self.root, phase + '.client', dict(receipt, phase=phase, utc=time.time()))
             with patch.object(op, 'inputs'), patch.object(op, 'sample', return_value='service'), \
                     patch.object(op.time, 'sleep', deliver):
-                self.assertTrue(op.checkpoint(phase, policy, self.host, 'peer'))
+                verified = None
+                if phase == 'restored':
+                    verified = dict(service='service', window=dict(deadline=time.monotonic()+90))
+                self.assertTrue(op.checkpoint(phase, policy, self.host, 'peer', verified))
         for delta in (dict(utc=time.time()-46), dict(phase='mixed-before'),
                       dict(target='rebooted'), dict(clients={})):
             with self.assertRaises(ValueError):
                 op.verify_receipt(dict(receipt, phase='admit', utc=time.time()) | delta,
                                   'admit', self.host['boot'], policy)
+
+    def test_independent_recovery(self):
+        op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))
+        op.t = self.worker
+        for mode in ('healthy', 'expired', 'drift', 'missing'):
+            with self.subTest(mode=mode):
+                op.HERE = self.root / mode
+                op.HERE.mkdir(mode=0o700)
+                directory = op.t.stage(op.HERE, 'cleanup')
+                for key in ('receiver-restored.json', 'service-started.json'):
+                    if mode != 'missing':
+                        op.t.put(directory, key, self.host)
+                window = dict(start=10, deadline=1930, service='service')
+                op.t.put(directory, 'restart.json', window)
+                with patch.object(op, 'inputs'), patch.object(op.time, 'monotonic', return_value=20) as clock, \
+                        patch.object(op, 'sample') as sample:
+                    def result(*args):
+                        if mode == 'expired':
+                            clock.return_value = 1930
+                        if mode == 'drift':
+                            raise ValueError('invocation drift')
+                        return 'service'
+                    sample.side_effect = result
+                    if mode == 'healthy':
+                        op.verify_recovery({}, self.host)
+                        sample.assert_called_once_with(self.host, 'local-recovery', True, window)
+                        self.assertEqual(op.t.get(directory, 'local-health.json')['service'], 'service')
+                    else:
+                        with self.assertRaises((TimeoutError, ValueError, FileNotFoundError)):
+                            op.verify_recovery({}, self.host)
+                        self.assertFalse((directory/'local-health.json').exists())
+                        self.assertTrue((directory/'verification-failed.json').exists())
+                    self.assertFalse((op.HERE/'restored.ok').exists())
 
     def test_baseline_limits(self):
         b = self.worker.acq.load(SCRIPT.with_name('receiver-baseline.py'))
@@ -293,6 +335,12 @@ leap=00, stratum=1, refid=PPS"""
             self.assertEqual(sent, changes + changes[::-1])
             self.assertEqual(w.get(self.root/'cleanup', 'service-started.json'), self.host)
             self.assertEqual(initial, w.acq.run(w.rb.STTY + ['-g']))
+            fresh.HERE = self.root
+            fresh.put(self.root, 'sampler.json', dict(stage='reviewed'))
+            with patch.object(fresh.acq, 'run') as launch:
+                fresh.launch_verification()
+                launch.assert_called_once()
+                self.assertEqual(launch.call_args.args[0][-2:], ['verify-recovery', 'reviewed'])
             with self.assertRaises(FileExistsError):
                 fresh.cleanup(self.root, self.host, digest)
         finally:

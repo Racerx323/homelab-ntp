@@ -72,8 +72,10 @@ def inputs(policy, backup=False):
             raise ValueError('installed executable drift')
 
 
-def sample(host, phase, wait):
+def sample(host, phase, wait, restart=None):
     limit = time.monotonic() + (1920 if wait else 45)
+    if restart:
+        limit = min(limit, restart['deadline'])
     invocation = None
     while True:
         if t.identity() != host:
@@ -87,6 +89,9 @@ def sample(host, phase, wait):
             raise ValueError('unexpected time service state')
         invocation = service['InvocationID']
         started = int(service['ExecMainStartTimestampMonotonic'])
+        if restart and (invocation != restart['service']
+                        or not restart['start'] <= started / 1e6 <= time.monotonic()):
+            raise ValueError('service predates recovery or clock drift')
         if wait:
             limit = min(limit, started / 1e6 + 1920)
         try:
@@ -133,13 +138,51 @@ def verify_receipt(receipt, phase, boot, policy):
             raise ValueError('unexpected independent client')
 
 
-def checkpoint(phase, policy, host, peer):
+def recovery_window(host):
+    directory = HERE / 'cleanup'
+    for key in ('receiver-restored.json', 'service-started.json'):
+        if t.get(directory, key) != host:
+            raise ValueError('restoration receipt mismatch')
+    window = t.get(directory, 'restart.json')
+    if not (0 < window['start'] <= time.monotonic()
+            and window['deadline'] == window['start'] + 1920):
+        raise ValueError('invalid recovery window')
+    t.remaining(window['deadline'])
+    return window
+
+
+def verify_recovery(policy, host):
+    directory = HERE / 'cleanup'
+    t.put(directory, 'verification.intent', host)
+    try:
+        window = recovery_window(host)
+        inputs(policy)
+        service = sample(host, 'local-recovery', True, window)
+        if service != window['service']:
+            raise ValueError('recovery invocation mismatch')
+        t.remaining(window['deadline'])
+        t.put(directory, 'local-health.json', dict(host=host, service=service,
+                                                 window=window, checked=time.monotonic()))
+    except Exception as error:
+        t.put(directory, 'verification-failed.json',
+              dict(reason=type(error).__name__, observed=time.monotonic()))
+        raise
+
+
+def checkpoint(phase, policy, host, peer, verified=None):
+    if phase == 'restored' and not verified:
+        raise ValueError('local verification required')
     inputs(policy)
-    invocation = sample(host, phase, phase.endswith('-before') or phase == 'restored')
+    invocation = sample(host, phase, phase.endswith('-before'))
+    if verified and invocation != verified['service']:
+        raise ValueError('service changed after local recovery')
     if phase.endswith('-after') and invocation != t.get(HERE, phase[:-5] + 'before.ready')['service']:
         raise ValueError('service changed during observation')
     t.put(HERE, phase + '.ready', dict(service=invocation, utc=time.time()))
     end = time.monotonic() + 90
+    if verified:
+        end = min(end, verified['window']['deadline'])
+        t.remaining(end)
     while not (HERE / (phase + '.client')).exists():
         time.sleep(min(1, t.remaining(end)))
     receipt = t.get(HERE, phase + '.client')
@@ -148,6 +191,8 @@ def checkpoint(phase, policy, host, peer):
         raise ValueError('production peer rebooted')
     if sample(host, phase, False) != invocation:
         raise ValueError('service changed during checkpoint')
+    if verified:
+        t.remaining(verified['window']['deadline'])
     t.put(HERE, phase + '.ok', receipt)
     return True
 
@@ -203,7 +248,7 @@ def main(mode, digest):
             raise ValueError('consumed stage')
         if os.statvfs(HERE).f_bavail * os.statvfs(HERE).f_frsize < 128 * 1024 * 1024:
             raise ValueError('insufficient space for bounded private evidence')
-        for unit in (UNIT, 'ntp-receiver-baseline.service', 'ntp-receiver-readback.service'):
+        for unit in (UNIT, 'ntp-receiver-verification.service', 'ntp-receiver-baseline.service', 'ntp-receiver-readback.service'):
             observed = health.command([t.rb.SYSTEMCTL, 'show', unit, '-p', 'LoadState', '--value'],
                                       allowed=(0, 4)).strip()
             if observed != 'not-found':
@@ -239,6 +284,7 @@ def main(mode, digest):
 
         if baseline:
             baseline.arm_activation(policy['start_utc'])
+        t.put(HERE, 'sampler.json', dict(stage=digest))
         t.activate(HERE, host, policy['blocks'], check)
         if baseline:
             baseline.capture(sys.modules[__name__], policy, host)
@@ -258,11 +304,17 @@ def main(mode, digest):
             raise ValueError('checkpoint not ready')
         verify_receipt(row, label, host['boot'], policy)
         t.put(HERE, label + '.client', row)
+    elif mode == 'verify-recovery':
+        verify_recovery(policy, host)
     elif mode == 'final':
-        for key in ('receiver-restored.json', 'service-started.json'):
-            if t.get(HERE / 'cleanup', key) != host:
-                raise ValueError('restoration receipt mismatch')
-        checkpoint('restored', policy, host, initial['peer'])
+        window = recovery_window(host)
+        verified = t.get(HERE / 'cleanup', 'local-health.json')
+        if (verified['host'] != host or verified['window'] != window
+                or verified['service'] != window['service']
+                or not window['start'] <= verified['checked'] <= time.monotonic()
+                or (HERE / 'cleanup/verification-failed.json').exists()):
+            raise ValueError('unverified local recovery')
+        checkpoint('restored', policy, host, initial['peer'], verified)
     else:
         raise ValueError('unsupported action')
 

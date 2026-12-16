@@ -62,9 +62,22 @@ is required in the first schedule.
 
 For offline qualification, group one complete checksum-verified NAV-PVT
 frame, one NTP0 TOFF and one NTP2 PPS report by nominal UTC second and
-device. Require a valid GNSS fix and consecutive 1000 ms iTOW steps modulo
-the GPS week. Preserve signed nano and tAcc. Treat a leap second or an
-ambiguous half-second boundary as excluded. The proposed freshness check
+device. Require a valid GNSS fix and consecutive UTC seconds. Preserve
+signed nano and tAcc. Exclude leap seconds and ambiguous half seconds.
+
+For the 1 Hz trial, compare the forward iTOW step modulo 604,800,000 ms
+with 1,000 ms plus the change in signed nano rounded independently at
+each epoch to the nearest millisecond. Require agreement and a step of
+999, 1,000 or 1,001 ms. Reject exact half-millisecond ties. Report both
+epochs and the expected and observed steps on a mismatch. Restart the
+comparison after an excluded gap. Keep the existing abort rules.
+
+The M8 receiver specification R28 §§9.2–9.3 describes clock corrections
+and limits on iTOW use. The rounding check is a conservative trial rule
+based on [retained observations](WORK.md#offline-continuity-qualification).
+It checks relative consistency. The manual gives no tie rule.
+
+The proposed freshness check
 requires all arrivals in the second beginning at the local PPS timestamp,
 with GPSD timestamps preceding or equal to receipt. Validate these bounds
 against real delivery before accepting data. A gap breaks continuity.
@@ -298,7 +311,8 @@ Keep .50 read-only, .51 on DC PASS and time1 zero.
    on uncertainty. Local cleanup runs independently of SSH on worker exit.
 5. Inspect the journal, worker and cleanup outcomes separately. Require
    both passed.json records for trial success. After cleanup, require
-   receiver-restored.json and service-started.json before invoking final
+   receiver-restored.json, service-started.json and the new independent
+   local-health.json for the original restart before invoking final
    in place of launch once. While final runs, complete the restored
    checkpoint through a second session. Require restored.ok, the original
    vectors and terminal settings, active NMEA, paired SHM, full PPS reach,
@@ -390,6 +404,8 @@ with a 360-second stop timeout. Reboot or loss of power requires operator
 reconciliation. Follow steps 5–6 above for evidence and final verification
 on the new stage. Allow 32 minutes from each restart for reacquisition.
 Require separate worker, cleanup, restored service and client outcomes.
+For future stages follow the [host verification procedure](../../ntpsec/docs/OPERATIONS.md#receiver-trial-recovery).
+Keep the current trial blocked pending independent protection and supervision.
 
 After recovery verify the private archive by digest. Read .51 daily
 `/var/log/ntpstats/{peerstats,loopstats,clockstats}.YYYYMMDD` for

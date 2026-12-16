@@ -86,19 +86,32 @@ def private(path):
     require(st.st_uid == os.getuid() and not st.st_mode & 0o077, 'private owner directory required')
 
 
+class CheckedBundle:
+    def __init__(self, path, inputs):
+        self.path = path
+        self.inputs = types.MappingProxyType(inputs)
+
+    def text(self, name):
+        require(name in self.inputs, 'unlisted sealed input: '+name)
+        return self.inputs[name].decode('utf-8')
+
+
 def check(bundle, expected):
     private(bundle)
     raw = (bundle/'manifest.json').read_bytes()
     require(digest(raw) == expected, 'manifest approval mismatch')
     manifest = json.loads(raw)
     require(manifest['execution_ready'] is True, 'not executable')
+    inputs = {}
     for name, record in manifest['files'].items():
         require(re.fullmatch(r'[A-Za-z0-9_.-]+', name), 'unsafe sealed name')
         p = bundle/name
         require(p.is_file() and not p.is_symlink(), 'regular sealed input required')
         raw = p.read_bytes()
         require(len(raw) == record['bytes'] and digest(raw) == record['sha256'], 'sealed input drift: '+name)
-    spec = json.loads((bundle/'spec.json').read_text())
+        inputs[name] = raw
+    checked = CheckedBundle(bundle, inputs)
+    spec = json.loads(checked.text('spec.json'))
     require(spec['duration_seconds'] == DURATION and spec['cadence_seconds'] == CADENCE, 'closed schedule')
     hosts = {'j2-svntp': ['10.1.0.50', 'fd36:5aa8:6971:1::50'],
              'j2-svntp1': ['10.1.0.51', 'fd36:5aa8:6971:1::51']}
@@ -107,7 +120,7 @@ def check(bundle, expected):
     if spec.get('purpose') in ('controller-readiness', 'master-selection'):
         spec['node'].setdefault('endpoints', hosts[host])
     require(spec['node'].get('endpoints') == hosts[host], 'wrong node endpoints')
-    return spec
+    return spec, checked
 
 
 def emit(key, data):
@@ -255,7 +268,7 @@ def parse_remote(raw):
 
 def stream_record(bundle, output, name, argv, payload, timeout, limit):
     """Spool each pipe from launch; helper also retains bounded return/error evidence."""
-    h = module('helper', (bundle/'helper.py').read_text())
+    h = module('helper', bundle.text('helper.py'))
     write_new(output/(name+'.launch.json'), {'argv': argv, 'epoch': time.time(), 'monotonic': time.monotonic()})
     handles = {k: open(output/(name+'.'+k), 'xb', buffering=0) for k in ('stdout', 'stderr')}
     for f in handles.values(): os.fchmod(f.fileno(), 0o600)
@@ -277,7 +290,7 @@ def target_argv(bundle, spec, role):
     t = spec[role]
     return ['/usr/bin/ssh', '-F', '/dev/null', '-T', '-i', spec['identity_file'],
             *sum((['-o', x] for x in spec['ssh_options']), []),
-            '-o', 'UserKnownHostsFile='+str(bundle/'known_hosts'),
+            '-o', 'UserKnownHostsFile='+str(bundle.path/'known_hosts'),
             '-o', 'HostKeyAlias='+t['host_key_alias'], t['target'],
             'cd / && sudo -n -- /usr/bin/timeout --kill-after=2s 130s /usr/bin/python3 -I -B -']
 
@@ -285,8 +298,8 @@ def target_argv(bundle, spec, role):
 def capture(bundle, spec, output, label, role, rich, since):
     start = time.time(); mono = time.monotonic()
     if role in ('node', 'master'):
-        sources = {n: (bundle/n).read_text() for n in ('helper.py', 'passive.py', 'measure.py', 'checks.py', 'munin.py')}
-        program = ('import types\nm=types.ModuleType("observer")\nexec('+repr((bundle/'observer.py').read_text())+',m.__dict__)\n'
+        sources = {n: bundle.text(n) for n in ('helper.py', 'passive.py', 'measure.py', 'checks.py', 'munin.py')}
+        program = ('import types\nm=types.ModuleType("observer")\nexec('+repr(bundle.text('observer.py'))+',m.__dict__)\n'
                    'm.remote('+repr(role)+','+repr(rich)+','+repr(spec)+','+repr(sources)+','+repr(since)+')\n')
         if spec.get('hosting') == 'master':
             if role == 'master':
@@ -295,7 +308,7 @@ def capture(bundle, spec, output, label, role, rich, since):
                 argv = ['/usr/bin/ssh', '-F', '/dev/null', '-T', '-n',
                         '-b', spec['probe_sources']['client4'], '-i', spec['identity_file'],
                         *sum((['-o', x] for x in spec['ssh_options']), []),
-                        '-o', 'UserKnownHostsFile='+str(bundle/'known_hosts'),
+                        '-o', 'UserKnownHostsFile='+str(bundle.path/'known_hosts'),
                         '-o', 'HostKeyAlias='+spec['node']['host_key_alias'],
                         spec['node']['target'], label]
                 payload = None
@@ -307,7 +320,7 @@ def capture(bundle, spec, output, label, role, rich, since):
     else:
         endpoint = spec['node']['endpoints'][0 if role == 'client4' else 1]
         # Reuse nonce/protocol checks. Boundary denial probes are explicit; regular slots are NTP only.
-        program = ('import types,json\nm=types.ModuleType("client")\nexec('+repr((bundle/'client.py').read_text())+',m.__dict__)\n'
+        program = ('import types,json\nm=types.ModuleType("client")\nexec('+repr(bundle.text('client.py'))+',m.__dict__)\n'
                    'print(json.dumps(m.client_ntp('+repr(endpoint)+',administrative='+repr(rich)+
                    ',source='+repr(spec.get('probe_sources', {}).get(role))+')))\n')
         r = stream_record(bundle, output, label+'-'+role, ['/usr/bin/python3', '-I', '-B', '-'], program.encode(), 20, 65536)
@@ -334,12 +347,12 @@ def boundary(bundle, spec, output, label):
 
 
 def boundary_windows(bundle, spec, output, label):
-    c = module('client', (bundle/'client.py').read_text())
-    compare = module('compare', (bundle/'compare.py').read_text())
+    c = module('client', bundle.text('client.py'))
+    compare = module('compare', bundle.text('compare.py'))
     mdns = spec['windows']
     queries = compare.queries(mdns, c.__dict__)
     value = base64.b64encode(encoded(dict(source_ipv4=mdns['source_ipv4'], queries=queries))).decode()
-    script = (bundle/'windows.ps1').read_text()+'\nInvoke-MdnsCapture -SpecBase64 "'+value+'"\n'
+    script = bundle.text('windows.ps1')+'\nInvoke-MdnsCapture -SpecBase64 "'+value+'"\n'
     args = [mdns['executable'], '-NoProfile', '-NonInteractive', '-EncodedCommand',
             base64.b64encode(script.encode('utf-16-le')).decode()]
     r = stream_record(bundle, output, label+'-windows', args, None, 25, 1048576)
@@ -376,7 +389,7 @@ class MuninPageTitle(HTMLParser):
 def boundary_commands(bundle, spec, output, label):
     deadline = time.monotonic()+60
     for i, item in enumerate(spec['boundary_commands']):
-        argv = [x.replace('{bundle}', str(bundle)) for x in item['argv']]
+        argv = [x.replace('{bundle}', str(bundle.path)) for x in item['argv']]
         remaining = deadline-time.monotonic()
         require(remaining > 0, 'boundary deadline')
         name = label+'-check'+str(i)
@@ -498,18 +511,18 @@ def summarize(rows):
 
 def readiness_payload(bundle, role, hostname, endpoints=None):
     return ('import types\n' +
-            'h=types.ModuleType("helper");h.__file__="/sealed/helper.py";exec('+repr((bundle/'helper.py').read_text())+',h.__dict__)\n' +
-            'r=types.ModuleType("readiness");r.__file__="/sealed/controller-readiness.py";exec('+repr((bundle/'controller-readiness.py').read_text())+',r.__dict__)\n' +
+            'h=types.ModuleType("helper");h.__file__="/sealed/helper.py";exec('+repr(bundle.text('helper.py'))+',h.__dict__)\n' +
+            'r=types.ModuleType("readiness");r.__file__="/sealed/controller-readiness.py";exec('+repr(bundle.text('controller-readiness.py'))+',r.__dict__)\n' +
             'r.collect('+repr(role)+','+repr(hostname)+',h,'+repr(endpoints)+')\n')
 
 
 def execute(bundle, output, expected, phase, grant):
-    spec = check(bundle, expected); private(output)
+    spec, bundle = check(bundle, expected); private(output)
     require(spec.get('purpose', 'observation') ==
             ({'inspect-master': 'master-selection', 'inspect-controller': 'controller-readiness'}.get(phase, 'observation')), 'phase outside sealed scope')
     hosted = spec.get('hosting') == 'master'
     if hosted:
-        runtime = json.loads((bundle.parent/'key.json').read_text())
+        runtime = json.loads((bundle.path.parent/'key.json').read_text())
         spec['identity_fingerprint'] = runtime['fingerprint']
     fingerprint(spec)
     require(time.time() <= spec['not_after_epoch'], 'execution scope expired')
@@ -565,7 +578,7 @@ def execute(bundle, output, expected, phase, grant):
     reference = {role: entry['streams'][role]['data'] for role in STREAMS}
     try:
         for k in range(SLOTS):
-            check(bundle, expected)
+            check(bundle.path, expected)
             require(time.time()-receipt['epoch'] < 176400, 'overall scope deadline')
             require(abs((time.time()-start['epoch'])-(time.monotonic()-start['monotonic'])) <= 2,
                     'controller wall clock stepped; stop for assessment')

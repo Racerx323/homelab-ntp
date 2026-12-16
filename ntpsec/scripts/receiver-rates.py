@@ -133,14 +133,31 @@ def recover(io, admission, before, intended):
 NS = 1_000_000_000
 
 
-def epoch(second, records, *, settled, selected, previous_itow=None):
+def check_continuity(second, tow, nano, previous):
+    """Check relative phase against the preceding validated NAV-PVT epoch."""
+    week_ms = 604_800_000
+    if not 0 <= tow < week_ms or nano % 1_000_000 == 500_000:
+        raise ValueError(f'invalid iTOW or ambiguous rounding: utc={second} itow={tow} nano={nano}')
+    if previous is None:
+        return
+    # Round each signed fraction independently, never the difference.
+    expected = 1000 + (nano + 500_000) // 1_000_000 - (previous['nano'] + 500_000) // 1_000_000
+    observed = (tow - previous['itow']) % week_ms
+    if second != previous['utc'] + 1 or observed != expected or not 999 <= observed <= 1001:
+        raise ValueError(
+            f"iTOW discontinuity: previous utc={previous['utc']} itow={previous['itow']} "
+            f"nano={previous['nano']} current utc={second} itow={tow} nano={nano} "
+            f"expected_ms={expected} observed_ms={observed}")
+
+
+def epoch(second, records, *, settled, selected, previous=None):
     """Evaluate one complete UTC bucket. Records carry local arrival timestamps in ns."""
     if type(second) is not int or settled is not True or selected is not True:
         raise ValueError('startup, transition or unverified PPS selection')
-    return join_epoch(second, records, previous_itow)
+    return join_epoch(second, records, previous)
 
 
-def join_epoch(second, records, previous_itow=None):
+def join_epoch(second, records, previous=None):
     """Receiver evidence only. This cannot establish convergence or PPS selection."""
     sources = {'NAV-PVT': ('/dev/serial0', None), 'TOFF': ('/dev/serial0', 'NTP0'),
                'PPS': ('/dev/pps0', 'NTP2')}
@@ -165,9 +182,7 @@ def join_epoch(second, records, previous_itow=None):
     utc = datetime(year, month, day, hour, minute, sec, tzinfo=timezone.utc)
     if int(utc.timestamp()) != second or abs(nano) >= NS // 2:
         raise ValueError('UTC mismatch or ambiguous fractional second')
-    if tow >= 604800000 or (previous_itow is not None and
-                            tow != (previous_itow + 1000) % 604800000):
-        raise ValueError('iTOW discontinuity')
+    check_continuity(second, tow, nano, previous)
     for kind in ('PPS', 'TOFF'):
         row = rows[kind]
         for key in ('real_sec', 'real_nsec', 'clock_sec', 'clock_nsec'):

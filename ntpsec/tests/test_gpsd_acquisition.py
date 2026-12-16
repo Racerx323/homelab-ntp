@@ -626,6 +626,20 @@ class RateTransitionTests(unittest.TestCase):
             r.recover(io, guard, 0, 1)
         io.exchange.assert_called_once()
 
+    def test_fractional_continuity(self):
+        check = self.r.check_continuity
+        prior = dict(utc=10, itow=604799001, nano=-499852)
+        check(11, 0, -500050, prior)
+        check(12, 1001, 499552, dict(utc=11, itow=0, nano=-500050))
+        with self.assertRaisesRegex(ValueError, 'nano=-499852.*nano=-500050.*expected_ms=999 observed_ms=1000'):
+            check(11, 1, -500050, prior)
+        for utc, tow, nano in ((11, 0, 0), (11, 2, 0), (12, 1, 0), (10, 1, 0),
+                               (11, 3, 2000000), (11, 1, -500000), (11, 2, 500000)):
+            with self.subTest(utc=utc, tow=tow, nano=nano), self.assertRaises(ValueError):
+                check(utc, tow, nano, prior)
+        with self.assertRaises(ValueError):
+            check(10, 604800000, 0, None)
+
     def test_protocol18_epoch_join(self):
         r = self.r
         second = 1797120000  # 2026-12-13 00:00:00 UTC
@@ -641,7 +655,7 @@ class RateTransitionTests(unittest.TestCase):
                         'real_sec': second-1, 'real_nsec': r.NS-12,
                         'clock_nsec': 44000000, 'arrival_ns': stamp+45000000}
         rows = [pvt, pulse, toff]
-        options = dict(settled=True, selected=True, previous_itow=17000)
+        options = dict(settled=True, selected=True, previous=dict(utc=second-1, itow=17000, nano=0))
         result = r.epoch(second, rows, **options)
         self.assertEqual((result['tAcc_ns'], result['nano'], result['fix']), (24, -12, 3))
         for field, value in ((11, 6), (11, 5), (11, 3), (20, 0), (21, 0), (10, 1), (10, 60)):
@@ -658,7 +672,7 @@ class RateTransitionTests(unittest.TestCase):
                         [pvt | {'frame': pvt['frame'][:-1]}, pulse, toff]):
             with self.assertRaises(ValueError):
                 r.epoch(second, records, **options)
-        for change in (dict(selected=None), dict(settled=False), dict(previous_itow=18000)):
+        for change in (dict(selected=None), dict(settled=False), dict(previous=options['previous'] | {'itow': 18000})):
             with self.assertRaises(ValueError):
                 r.epoch(second, rows, **(options | change))
 

@@ -86,7 +86,7 @@ def inputs(files):
     c=frozen(files['controller.py']);source=c.unpack(files['source.tar']);old=json.loads(source['spec.json'])
     inspected=c.unpack(files['inspection.tar']);ins=frozen(files['inspector.py']);ispec=json.loads(inspected['spec.json'])
     proof=json.loads(files['inspection-proof.json']);responses=proof['responses']
-    ins.validate(ispec,inspected)
+    ins.validate(ispec,inspected,historical=True)
     if (len(responses)!=2 or responses[0]!=responses[1]
             or any(r['spec_sha256']!=sha(inspected['spec.json']) for r in responses)
             or inspected['source-spec.json']!=source['spec.json'] or ispec['source_bundle_sha256']!=sha(files['source.tar'])

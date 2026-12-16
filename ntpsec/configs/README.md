@@ -33,6 +33,24 @@ public keys named by the manifest. Verify [leap-seconds.list](leap-seconds.list)
 against the approved source and check its expiry at use. The [RTC manifest](rtc-installation-assets.json)
 pins the reviewed hwclock package for RTC commissioning.
 
+To reproduce the pinned foundation cache, run these commands from the
+repository root. Set `CACHE` to a new private directory path outside Git.
+The fetcher creates it and refuses to merge an earlier attempt.
+
+```bash
+/usr/bin/python3 -I -B ntpsec/scripts/fetch-installation-assets.py --group foundation --cache "$CACHE"
+/usr/bin/python3 -I -B ntpsec/scripts/fetch-installation-assets.py --group foundation --cache "$CACHE" --verify-only
+```
+
+The October 15, 2026 Debian snapshot supplies the exact ARM64
+`libexpat1-dev` and `zlib1g-dev` archives removed from the rolling mirror.
+Keep the pinned sizes and digests. For a new installation, repeat
+[foundation preflight](../scripts/run-foundation-preflight.py) against the
+current manifest and fresh signed package metadata. If the dependency plan,
+runtime versions or archive hashes disagree, stop and review the pins
+together. Do not add the snapshot to host APT sources, force a downgrade
+or reuse a resolution bound to an older manifest.
+
 For the reviewed mail or Munin cache, run [the asset fetcher](../scripts/fetch-installation-assets.py)
 with `--selection mail` or `--selection munin` and an explicit `--cache` path.
 Use `--verify-only` to check an existing cache. These selections fix the order

@@ -38,7 +38,7 @@ def fixture():
                 source_stage=old['stage'],source_bundle_sha256=checksum,prepared_epoch=200,expires_epoch=86600,journal_since=100,journal_until=151)
     files.update({'helper.py':b'# fixture helper\n','source-spec.json':source,
                   'source-cleanup.json':m.encoded({'spec_sha256':m.sha(source),'result':state}),
-                  'source-receipt.json':m.encoded(receipt),'known_hosts':b'fixture key\n','launch.sh':m.launcher(spec['stage'])})
+                  'source-receipt.json':m.encoded(receipt),'known_hosts':b'fixture key\n','launch.sh':m.launcher()})
     bind(spec,files);return spec,files
 
 
@@ -74,6 +74,43 @@ class LocalFiles:
 
 
 class BindingTests(unittest.TestCase):
+    def test_worker_keeps_controller_inputs_and_rejects_rebound_stage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            spec,files=fixture()
+            spec.update(stage=directory,hostname=m.socket.gethostname(),kernel=os.uname().release,
+                        boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+            files['helper.py']=b'def ancestors(path): pass\ndef read(path, **kwargs): return path.read_bytes()\n'
+            bind(spec,files)
+            for name in spec['members']:
+                (root/name).write_bytes(files[name])
+            (root/'spec.json').write_bytes(m.encoded(spec))
+            with patch.object(m.os,'geteuid',return_value=0):
+                m.protected(spec,files)
+                changed=b'raise AssertionError("unverified helper")'
+                with self.assertRaisesRegex(ValueError,'input drift'):
+                    m.protected(spec,{**files,'helper.py':changed})
+                (root/'helper.py').write_bytes(changed)
+                with self.assertRaisesRegex(ValueError,'input drift'):
+                    m.protected(spec,files)
+                rebound={**spec,'members':{**spec['members'],'helper.py':m.sha(changed)}}
+                (root/'spec.json').write_bytes(m.encoded(rebound))
+                with self.assertRaisesRegex(ValueError,'stage mismatch'):
+                    m.protected(spec,files)
+
+    def test_worker_launch_uses_approved_stage_bytes(self):
+        spec,files=fixture()
+        files['stage.py']=b'def worker(spec,files): print(spec["operation_id"])'
+        bind(spec,files)
+        payload=m.worker_payload(spec,files)
+        result=subprocess.run(['/bin/bash','-c',files['launch.sh'].decode()],input=payload,
+                              env=m.ENV,capture_output=True,timeout=5,check=True)
+        self.assertEqual(result.stdout.strip(),spec['operation_id'].encode())
+        for name in ('stage.py','launch.sh','helper.py'):
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'input drift'):
+                m.worker_payload(spec,{**files,name:b'changed'})
+
+
     def test_boot_filter_is_compact_without_changing_target_identity(self):
         spec,files=fixture();original=spec['boot_id']
         self.assertEqual(m.journal_boot_id(original),'12345678123456789abc123456789abc')
@@ -153,6 +190,16 @@ class BindingTests(unittest.TestCase):
 
 
 class HeldInspectionTests(unittest.TestCase):
+    def test_historical_launcher_is_evidence_only(self):
+        spec,files=held_fixture()
+        files['launch.sh']=(b'#!/bin/bash\nset -Eeuo pipefail\ncd /\nexec /usr/bin/python3 -I -B '+
+                            spec['stage'].encode()+b'/stage.py worker\n')
+        spec['members']['launch.sh']=m.sha(files['launch.sh'])
+        m.validate(spec,files,historical=True)
+        with self.assertRaisesRegex(ValueError,'held-operation'):
+            m.validate(spec,files)
+
+
     def test_current_schema_binds_historical_observer_as_data(self):
         spec,files=held_fixture();spec['schema']=2
         files['source-observer.sha256']=m.sha(b'historical observer').encode()

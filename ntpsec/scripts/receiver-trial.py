@@ -312,7 +312,7 @@ def gps_window(root, raw, timing, shm_fd, deadline, mixed):
         required = set()
         for second in range(start, start + 60):
             rows = buckets.get(second, [])
-            epochs.append(rates.join_epoch(second, rows, epochs[-1]['itow'] if epochs else None))
+            epochs.append(rates.join_epoch(second, rows, epochs[-1] if epochs else None))
             for row in rows:
                 if row['class'] != 'NAV-PVT':
                     required.add((row['shm'], row['clock_sec'] * rates.NS + row['clock_nsec'],
@@ -440,9 +440,14 @@ def cleanup(root, host, digest):
         raise ValueError('unsafe recovery state')
     put(directory, 'receiver-restored.json', host)
     put(directory, 'start.intent', host)
+    restart = time.monotonic()
     acq.run([rb.SYSTEMCTL, 'start', rb.SERVICE], timeout=35)
     if rb.state() != 'active' or identity() != host:
         raise ValueError('service recovery failed')
+    service = acq.run([rb.SYSTEMCTL, 'show', rb.SERVICE, '-p', 'InvocationID', '--value']).strip()
+    if not service:
+        raise ValueError('unknown service invocation')
+    put(directory, 'restart.json', dict(start=restart, deadline=restart + 1920, service=service))
     put(directory, 'service-started.json', host)
 
 
@@ -471,8 +476,22 @@ def recover_unit(root):
     cleanup(root, record['host'], record['digest'])
 
 
+def launch_verification():
+    # Never delay or replace reversal. The sampler outlives the stop hook.
+    if (HERE / 'cleanup/service-started.json').exists():
+        digest = get(HERE, 'sampler.json')['stage']
+        acq.run(['/usr/bin/systemd-run', '--quiet', '--unit=ntp-receiver-verification.service',
+                 '--property=Type=exec', '--property=Restart=no', '--property=UMask=0077',
+                 '--property=RuntimeMaxSec=1920', '--property=LimitFSIZE=8388608',
+                 f'--property=WorkingDirectory={HERE}',
+                 f'--property=StandardOutput=append:{HERE}/verification.log',
+                 '--property=StandardError=inherit', '/usr/bin/python3', '-I', '-B',
+                 str(HERE / 'receiver-operation.py'), 'verify-recovery', digest])
+
+
 if __name__ == '__main__':
     import sys
     if sys.argv[1:] != ['recover']:
         raise SystemExit('only the independent cleanup entry is defined')
     recover_unit(Path.cwd())
+    launch_verification()

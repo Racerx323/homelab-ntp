@@ -10,6 +10,15 @@ acquisition, cutover, diagnostic and maintenance attempts. Its commands and pend
 states are not prerequisites for a fresh installation. No procedure here authorizes
 target contact, mutation, reboot, failure injection or notification.
 
+For a new cutover inspection, NTS transport inspection or service observation,
+build a fresh bundle from the maintained scripts and obtain approval for its
+exact identity. The inspection workers receive verified code and inputs over
+stdin. Observation captures use the source bytes verified against the approved
+manifest. Keep the protected files in place for subsequent checks. On drift,
+hold the operation, preserve evidence and follow the operation’s recovery
+requirements. Never patch a sealed bundle or replay a consumed attempt.
+These diagnostic bundles add no installation prerequisite.
+
 ## After maintenance
 
 1. On an affected time server, check `systemctl is-active timeservice.service` and the installed `ntpq -pn` and `ntpq -c rv`. Confirm selected PPS, rising or full reach, leap 0 and stratum 1. Compare offset and jitter after convergence with the host’s accepted range. Verify an independent client receives a matching reply over each configured address family.
@@ -416,3 +425,29 @@ For repository changes, run focused checks first and the required release checks
 when applicable: `ntpsec/tests/run.sh`, `pre-commit run --all-files`,
 `git diff --check` and the repository secret scan. Local fixtures, lint and source
 provenance checks do not establish new native or production acceptance.
+
+## Receiver trial recovery
+
+For a future .51 serial trial only, keep .50 serving and verify that
+clients remain protected if .51 cannot recover. Confirm the redirect and
+account separately for direct and IPv6 clients. Defer if isolation or
+fallback cannot be established. No automatic traffic change is authorized.
+
+The [stop hook](../scripts/receiver-trial.py) retains its 360-second
+reversal limit. After restart it launches a separate transient
+`ntp-receiver-verification.service` for the sealed operation. Inspect
+the protected verification log and cleanup records. The
+[host sampler](../scripts/receiver-operation.py) checks the admitted
+identity, installed inputs, original restart invocation, pairing, PPS,
+NTS alternatives, daemon processes and journal. The 32-minute clock
+starts just before the service start command. Verifier startup, sampling
+and attended checks share that deadline.
+
+Require a matching `cleanup/local-health.json` and successful verifier
+exit. Missing or conflicting evidence, expiry or failure means hold.
+Keep .50 serving, protect the existing redirect, preserve the failed
+operation and escalate. Never retry an uncertain recovery automatically.
+Local health alone cannot release the hold. Complete the attended final
+exchange with fresh dual-stack client evidence inside the same deadline.
+Reassess on supervisor, unit, service or routing changes. This trial
+procedure does not change normal fresh-host provisioning.

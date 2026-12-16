@@ -2,21 +2,31 @@
 
 ## Current position
 
-December 13, 2026. **[W-006](PLAN.md#w-006-two-day-operation) is running.**
-All four activation checkpoints passed. NAV-PVT-only capture began at
-18:51:54 UTC on .51 with time1 zero. Exclude convergence through midnight.
-Measure December 14 and 15 UTC. Keep .50 serving and .51 on DC PASS.
-Both readbacks, the restored short trial and this launch are consumed.
-Never resubmit.
+December 16, 2026. **W-006 failed during convergence. Automatic
+restoration completed on December 13.** Both nodes were serving at the December 15 check with
+selected PPS and zero serial correction. Neither UTC day contains
+qualifying UBX data. The attended final checkpoint was missed.
+No midnight action remains. Keep the failed unit and receipts intact.
+Do not relaunch or invoke the expired final check.
 
-Keep 10.1.3.141 awake and connected. Monitor the user service
-`receiver-trial-51-baseline-20261214-v1-monitor.service` with invocation
-`729d08b9f11f4a8598ace6993a362e86`. Retain `monitor.jsonl`,
-`monitor.stderr` and terminal status. If either unit exits early, check
-both admitted boots, reconcile the journal and verify cleanup immediately.
-Rejoin before December 16 00:00 UTC (December 15 18:00 CST) for automatic
-restoration and the attended final checkpoint. Follow the sealed plan.
-Check worker and recovery separately. No acceptance until verified.
+[Offline reassessment](#reassessment-before-another-operation) complete.
+[Timestamp continuity](#offline-continuity-qualification) passed offline.
+
+## Next action
+
+W-021. Review [direct client protection](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-direct-client-protection).
+Identify .51-only clients, verify the .50 path under separate authority
+and review dual-stack isolation before exposure. Keep the hold until the
+host verifier, independent coverage and attended acceptance are qualified.
+Keep W-006 blocked. The
+[engineering methodology workstream](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/PLAN.md#ac-014-long-running-operation-supervision)
+owns shared supervision under AC-014. Follow
+[W-020 through W-023](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#tasks-and-findings)
+for delivery and observer qualification. NTP owns the pilot targets below,
+recovery and final acceptance. Keep the original profile. No successor
+until supervision is qualified. A new trial requires separate approval.
+
+## December 13 launch and handoff
 
 At 18:30:24 UTC the operator's approval was recorded for the W-006 seal below.
 Approval `b7b170e1-2951-4621-9d5a-006d3cecf04f` includes automatic restoration.
@@ -72,8 +82,8 @@ Review board evidence again on replacement.
 | W-003 | Identify a timestamped validity signal and qualify interval matching | AC-002 | Resolved | TPV and NMEA lacked explicit UTC resolution. Both native NAV-PVT windows below supplied 60 consecutive resolved epochs with matched TOFF, PPS and SHM. W-006 must independently establish daily coverage and exclusions. |
 | W-004 | Exact startup policy rejects an isolated line edit | AC-001 | In progress | The initial assumption applied only to the optional helper. December 13 inspection established direct ntpd startup after pairing on .51. Only if W-006 finds residual bias, qualify a new single-directive delta, effective readback, restart and restoration. Otherwise close with the zero-setting decision. Preserve .50 and default output. |
 | W-005 | Prepare and review bounded operation | AC-001–005 | Resolved | Short trial packaged and checked offline. See the review below. W-007 owns any live approval, consumption, recovery and acceptance. Record authority before contact. W-006 requires a separate measurement operation. |
-| W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | In progress | Capture started under the approval above. Two qualified UBX days at zero, exclusions, repeatability, restoration and the correction decision remain open. The NMEA estimate is retired. |
-| W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | In progress | Short activation and restoration passed. Retain long-run evidence, reverify restoration after W-006 and record untested transitions. |
+| W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | Blocked | Zero eligible UBX seconds on both days. Reassess before another operation. No candidate. |
+| W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | In progress | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
 | W-008 | Reconcile permanent guidance and result | AC-005 | Open | At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
@@ -84,6 +94,161 @@ Review board evidence again on replacement.
 | W-015 | Separate periodic NAV-PVT from command replies | AC-001, AC-005 | Resolved | The poll-only worker rejects unsolicited UBX. Separate offline checks distinguish periodic frames, setter ACK and full rate readback. Live integration remains under W-010. |
 | W-016 | Reproduce receiver initialization on a fresh install | AC-001, AC-004, AC-005 | Open | If [W-011](PLAN.md#w-011-startup-proposal) proceeds, update the [fleet installer inputs](../../ntpsec/scripts/prepare-fleet-inputs.py) and [fresh-install procedure](../../ntpsec/docs/FLEET-QUALIFICATION.md). Before adoption, verify a clean .51 rebuild applies the accepted profile before GPSD without manual setup or retained receiver settings. Verify UTC and SHM pairing before ntpd, PPS selection afterward, unchanged .50 defaults and rollback. If W-011 is declined, record that decision and close without installer changes. |
 | W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Open | Follow the [installer assessment](#w-017-installer-assessment) independently of W-016. If a nonzero correction is accepted, verify rebuild, restart and rollback before permanent adoption. Otherwise record the decision under W-008 and close without calibration changes. |
+
+## W-006 early exit
+
+On December 13 UTC, 2,063 seconds joined during convergence from
+18:51:57 through 19:26:19. At 19:26:20 the receiver reported iTOW
+69,997,999 ms after 69,997,000 ms. The next two values were 69,998,999
+and 70,000,000 ms. Raw NAV-PVT UTC advanced by whole seconds with
+resolved time and valid 3D fixes. Fractional UTC crossed −500,000 ns.
+The exact 1,000 ms predicate in receiver-rates.py rejected the 999 ms
+step. The frames alone do not establish fix loss or a missing pulse.
+
+| Event | December 13 UTC | Evidence |
+| --- | --- | --- |
+| Worker exited 1 | 19:26:23 | Matching system journal invocation, worker traceback and segment 0007 |
+| Automatic reversal and restart | 19:26:37 | Both cleanup receipts, original 13 readbacks, terminal restoration and service journal |
+| Workstation monitor exited 1 | 19:28:13 | Nine receipts, then serial reach 3 and PPS reach 1 during reacquisition. The user journal identifies the original invocation. |
+| Reacquisition deadline | 19:58:37 | No attended final checkpoint or restored.ok. A later check cannot fill this gap. |
+
+At 23:08 UTC December 15 both admitted boots still matched. Current
+checks confirmed active NMEA, paired NTP0 and NTP2, selected PPS at
+reach 377, leap zero, stratum one, authenticated alternatives and
+independent IPv4 and IPv6 replies on both hosts. All five .51 backup
+comparisons passed. The failed trial unit remains distinct from the
+active time service. No new receiver request, restart or write was needed.
+
+Retain monitor.jsonl and monitor.stderr under the private W-006 run.
+The rejoin-20261215-2307 directory holds their checksums, the user journal,
+terminal and recovery records, current client observations and the
+partial archive. All 608 files matched target digests. Exclude the entire
+capture. Neither daily statistics nor graphs can replace the missing
+receiver epochs. AC-002 and AC-003 remain unmet. Current health cannot
+establish continuous AC-004 or timed AC-005 acceptance.
+
+### Reassessment before another operation
+
+**Disposition on December 15.** Hold W-006. The first readback assumed
+a single reply. The parser correction handled interleaved traffic. The
+long run assumed integer milliseconds advance exactly once per second.
+Short checks missed both boundary conditions. Service recovery worked.
+The separate attendance failure allowed the operator to wait two days
+for a run that had already stopped.
+
+**Measurement.** Offline replay verified all 608 archive members and
+reproduced the rejection after 2,063 joins. With just the previous-iTOW
+comparison isolated for diagnosis, 2,066 consecutive seconds through
+19:26:22 had valid frames, fresh arrivals, TOFF equal to UTC plus signed
+nano, PPS on the corresponding second and both SHM timestamp pairs.
+The 999, 1,000 and 1,001 ms steps coincide with fractional rounding.
+This does not certify the partial capture or establish absolute UTC.
+
+For each of those seconds the following diagnostic was constant.
+Use integer arithmetic. The result is relative to the chosen epoch.
+Never hardcode the observed constant as a receiver setting.
+
+```text
+(iTOW_ms - 1000 * UTC_epoch_second - floor((nano_ns + 500000) / 1000000)) mod 604800000
+```
+
+**Measurement repair reviewed before replay.** In the shared receiver-rates.py join,
+require consecutive UTC and compare iTOW progression with the difference
+of rounded fractional timestamps across the GPS week boundary. Keep
+the independent validity, arrival, source, PPS and SHM checks. Reject
+unexplained changes. Do not accept a blanket one-millisecond tolerance.
+Record both epochs, fractions and expected and observed steps before
+aborting. Verify rounding ties, week rollover and ambiguous time against
+the pinned protocol before implementation approval. Preserve the gap and
+convergence rules. Do not bridge missing epochs.
+
+To distinguish genuine gaps from rounding, offline mutations of retained
+rows exercised missing, duplicate, stale, wrong-unit and conflicting SHM
+cases. Existing checks rejected all five. A checksum-correct synthetic
+exact 1,000 ms increment inconsistent with the fraction passed the old
+comparison and failed the diagnostic. These checks support the proposal.
+They do not qualify a replacement implementation.
+
+**Offline test scope.** The existing socket test uses whole seconds.
+Exercise the observed fractional transition there and check the shared
+comparison at ties, gaps and week rollover. Stop after the retained
+capture passes through the long join and contradictory steps still fail.
+These checks cannot establish native delivery or operator attendance.
+
+#### Offline continuity qualification
+
+December 15, 2026. The maintained short and long collectors now pass the
+previous validated epoch to the shared join. The M8 R28 manual §§9.2–9.6
+supports checking UTC separately from iTOW. The observed relationship
+above is a trial hypothesis. Exact half-millisecond ties remain unobserved
+and stop the join. A future tie or different phase warrants review.
+
+| Offline evidence | Result |
+| --- | --- |
+| W-006 target archive, all 608 member digests verified | The sealed comparison failed again at 19:26:20 UTC on December 13. Maintained code joined all 2,066 seconds from 18:51:57 through 19:26:22 across eight segments. |
+| Short GPSD capture replay with recorded arrivals | Mixed and binary each matched all 60 archived epochs. A checksum-valid one-millisecond change in each stream failed. |
+| Segment 0007 with a checksum-valid change in memory | Forcing 1,000 ms when the fractions predicted 999 ms failed. The exclusion retained both epochs and step values. |
+| Local checks | 42 acquisition and 7 trial tests passed. Coverage includes signed ties, week rollover, UTC gaps, inconsistent steps and the recorded fractional sequence over sockets. |
+
+Private logs are under `continuity-offline-20261215.BUs6Htqx` alongside
+the W-006 run. The workspace verifier could not identify a Git repository
+at the parent. The initial private log umask also applied to a public
+directory test, making its fixture private. All repository pre-commit
+checks passed under the normal 0022 umask with logs kept private.
+The working tree secret scan and whitespace checks passed.
+
+Replay used recorded inputs and simulated reads for short
+windows. It cannot establish sustained live delivery, midnight coverage,
+PPS selection or absolute UTC. Both measurement days remain excluded.
+No sealed inputs, receiver profile, startup policy or installer changed.
+
+#### Attendance and supervision
+
+**Attendance.** The target checks receipt freshness every health cycle
+with a 420-second expiry. This protects the receiver if the workstation
+disappears. The four-minute client loop checks serving health before
+submitting a receipt. It exited 110 seconds after the worker during
+normal reach buildup. It neither reported the worker result to the
+operator nor followed cleanup. It also exits a minute before scheduled
+completion. A successful service reply cannot establish capture progress.
+
+#### Proposed minimum controls for attended long runs
+
+1. Keep the target timeout and independent reversal. Never delay recovery
+   for alert delivery. Keep the client checks and receipt expiry unchanged.
+2. Use a separate observer outside both failure domains. Evaluate the
+   [existing monitoring service](../../../homelab-monitoring-observability/uptime-kuma/docs/OPERATIONS.md)
+   and its independent heartbeat route. Use a dedicated trial check.
+   Do not reuse host availability or the monitoring service's own heartbeat.
+   Every minute verify the admitted boots and invocations, live worker and
+   monitor, latest accepted receipt and advancing committed segments.
+   Allow for the five-minute segment cadence. Flag no progress after seven
+   minutes. Report a failed unit immediately on detection. A missing observer
+   heartbeat must alert independently within three minutes. These are
+   proposed targets. No new integration or message has been authorized.
+3. Arm before mutation. Prove an operator can receive and acknowledge a
+   test alert, including when the workstation goes silent. For sole-operator coverage, verify independent automatic recovery
+   to a safe state without Aaron, the workstation, observer or Apprise.
+   If human recovery is needed, require staffed backup or defer. Escalate after five minutes
+   without acknowledgement. If coverage is unavailable, defer launch.
+   Report UTC, phase, last progress, failure, recovery state, deadline
+   and next action. Keep raw evidence and secrets private.
+4. Keep observing through early exit and scheduled completion. Notify on
+   start, entry into each UTC day, failure, cleanup outcome and final
+   disposition. Page before scheduled restoration. An abort stays failed
+   after service recovery. On restart track the original 32-minute deadline,
+   alert immediately on missing cleanup receipts or identity drift and
+   escalate unresolved recovery by minute 20. Require the attended final
+   check and fresh client receipt within the existing limits. Never replay
+   an uncertain action or substitute a late check for timely acceptance.
+
+**Before sealing.** Demonstrate retained replay and negative cases through
+both acquisition paths, midnight accounting, abrupt worker exit, monitor
+loss, loss of the observer, alert delivery and acknowledgement, failed
+cleanup, normal completion and the final receipt exchange. Use offline
+checks first. Live delivery and native tests require appropriate authority.
+Keep receipt evidence separate from operator acknowledgement. These are
+trial controls only. No production startup or fresh-install changes follow.
 
 ## W-017 installer assessment
 
