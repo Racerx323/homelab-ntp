@@ -521,3 +521,25 @@ writes, observation, stop conditions and restoration to the reviewed inputs
 and live approval before execution. Persistent adoption, calibration,
 .50 changes and forced outages remain separate decisions.
 Track preparation and authority in [WORK.md](WORK.md).
+
+## W-021 client observations
+
+For future authorized checkpoints, retain both host observations and
+all four client outcomes even when readiness fails. Check one rejected
+round, a client timeout and the existing success path offline. Require
+the same strict receipt and recovery window. See the
+[recovery procedure](../../ntpsec/docs/OPERATIONS.md#receiver-trial-recovery).
+
+## W-021 native reporting
+
+For a future baseline, bind both unit identities before activation and
+report only completed segment progress. Use existing local tests to
+check identity drift, expiry and incomplete evidence. Keep the receiver
+and service recovery guards and the original attended deadline.
+
+## W-021 decision and verifier records
+
+Restrict the future baseline receiver to one protected decision for
+the admitted identities and incident. Retain the verifier manager
+result before unload. Require the matching successful exit for final
+acceptance, within the original restart window. Qualify offline only.

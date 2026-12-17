@@ -477,6 +477,22 @@ class Observation(unittest.TestCase):
         link=self.root/'link';link.symlink_to(self.root,target_is_directory=True)
         with self.assertRaises(ValueError): r.private(link)
 
+    def test_rejected_ntp_sample_retains_wire_status(self):
+        evidence = {}
+        raw = bytearray(48)
+        raw[0], raw[1] = 0xe4, 16
+        raw[24:32] = b'12345678'
+        with patch.object(c.socket, 'socket') as socket_factory, \
+                patch.object(c.secrets, 'token_bytes', return_value=b'12345678'):
+            sock = socket_factory.return_value.__enter__.return_value
+            sock.getsockname.return_value = ('192.0.2.3', 45000)
+            sock.recv.return_value = bytes(raw)
+            with self.assertRaises(ValueError):
+                c.client_ntp('192.0.2.5', administrative=False, evidence=evidence)
+        self.assertTrue(evidence['matched'])
+        self.assertEqual((evidence['stratum'], evidence['leap']), (16, 3))
+        self.assertEqual(sock.send.call_count, 1)
+
     def test_regular_client_probe_does_not_send_admin_request(self):
         class Socket:
             sent=[]

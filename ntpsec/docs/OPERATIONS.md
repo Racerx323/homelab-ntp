@@ -430,8 +430,29 @@ provenance checks do not establish new native or production acceptance.
 
 For a future .51 serial trial only, keep .50 serving and verify that
 clients remain protected if .51 cannot recover. Confirm the redirect and
-account separately for direct and IPv6 clients. Defer if isolation or
-fallback cannot be established. No automatic traffic change is authorized.
+account separately for direct and IPv6 clients. Correlate native source
+selection, reach, leap, stratum and offsets with independently timed client
+replies. A verifier error blocks acceptance but cannot establish bad time.
+Preserve healthy service and correct the measurement when appropriate.
+Defer if client protection is unproven. Honor the approved containment
+trigger if service is unsafe or uncertainty persists to its limit. Require
+evidence of a remaining gap before adding isolation. No automatic traffic
+change is authorized.
+
+For a new reviewed candidate, authorize both host reads and all four
+client probes together. Each [client round](../scripts/receiver-client.py)
+starts those reads concurrently, even if one fails. Keep stderr private
+and separate from stdout. The diagnostic JSON includes local UTC epoch
+intervals for each read and packet times where available. Match rounds
+to the service invocation and restart records. Mark the phase unknown
+if clock uncertainty or a transition prevents attribution. A matched
+reply shows what that client saw. Transmit time minus local arrival
+includes path delay and client clock error. It cannot verify accuracy.
+
+A failed round emits no acceptance receipt. Preserve rejected replies,
+timeouts and any missing reads separately. The monitor still stops on
+failure. Independent supervision must continue through recovery and the
+attended final check. Never replay a checkpoint to fill a missing sample.
 
 The [stop hook](../scripts/receiver-trial.py) retains its 360-second
 reversal limit. After restart it launches a separate transient
@@ -451,3 +472,72 @@ Local health alone cannot release the hold. Complete the attended final
 exchange with fresh dual-stack client evidence inside the same deadline.
 Reassess on supervisor, unit, service or routing changes. This trial
 procedure does not change normal fresh-host provisioning.
+
+### Baseline supervision
+
+For a new .51 baseline only, follow the [native reporting boundary](../../../homelab-monitoring-observability/supervision/README.md#native-reporting-boundary).
+Start the workstation monitor in its own user unit before the worker.
+Use a private bundle and matching stage. The monitor writes
+`monitor-ready.json` once and waits without contacting the hosts.
+The worker validates its recovery unit and publishes `worker-ready.json`.
+Have the independent admission owner bind both current boot and unit
+identities and deposit the protected timer decision before activation.
+A missing, expired or mismatched decision blocks receiver changes.
+Use the [timer owner's publication contract](../../../homelab-monitoring-observability/supervision/README.md#admission-publication-and-evidence).
+Count the original 45 seconds from the start of the workstation round.
+Preserve the worker and verifier unit results before transient metadata
+disappears. A successful command submission cannot establish either exit.
+If the handoff cannot fit, defer the operation. Never alter a consumed
+stage, restart the unit or extend the receipt to obtain a pass.
+
+Only after a matching `baseline/started.json` and verified worker
+admission may the authorized owner atomically publish
+`capture-start.json` in the workstation bundle. Its contents must
+match the admitted monitor readiness record. The monitor must begin
+before the existing convergence cutoff. The 420-second client lease
+still starts from the accepted binary checkpoint. Keep independent
+supervision through cleanup and attended acceptance.
+
+The protected `baseline/progress.json` advances only after a completed
+segment is persisted. Preserve partial segments as evidence. Verify
+the service restart, monotonic deadline, local health and final
+exchange separately. Do not treat an observer report as authority to
+restore, release the hold or accept service. These trial changes do
+not change replacement-host provisioning or accepted defaults.
+
+### Decision receiver and verifier exit
+
+For a future sealed baseline, the admission owner must first stage the
+independently checked incident and workstation identity in protected
+`monitor-admission.json` after launch and before publication. Bind
+`incident`, `monitor` and `monitor_boot` to the active operation.
+Never derive those values from the incoming decision.
+
+Restrict a dedicated issuer key to a fixed forced command invoking the
+reviewed `receiver-operation.py receive-supervision` entry with the
+independently approved stage digest. Use absolute paths, isolated Python,
+a bounded timeout, pinned host identity and no shell, PTY, forwarding
+or user-controlled arguments. The only accepted original command is
+`publish-supervision`. The server's key restriction authenticates the
+issuer. The command string alone provides no authentication. Keep the
+read-only collector key separate. Do not enable this path without review
+of the actual account, privileged boundary and immutable command binding.
+
+The [issuer](../../../homelab-monitoring-observability/supervision/README.md#admission-publication-and-evidence)
+supplies at most 4,096 canonical JSON bytes on stdin, then EOF. The
+receiver checks the current worker, host, operation, monitor, stage,
+incident and deadlines before one exclusive write. Match the private
+acknowledgement against the expected operation, incident and payload
+digest. On ambiguity inspect retained state under authority. Never
+reissue. Receipt confirms publication only.
+
+The verifier's own stop hook writes `cleanup/verifier-exit.json` before
+unit unload. It records the main process result, execution code, status,
+boot and device, unit invocation, restart window and monotonic end.
+Require the same verifier invocation in the intent and local health
+record, a successful normal zero exit and completion before expiry.
+Missing or conflicting evidence blocks final acceptance. Keep the unit
+journal for the stop hook's own outcome. The receiver reversal hook,
+attended final check and original deadline remain in force. Include
+both revised receiver scripts in any future reviewed stage. Normal
+fresh-host provisioning is unchanged.

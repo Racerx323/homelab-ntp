@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Workstation observations for an attended, sealed .51 trial. No service control."""
+from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -22,7 +24,7 @@ def ssh(index, command):
             'ama@'+OP['ENDPOINTS'][index*2], command]
 
 
-def observe(index, policy):
+def observe(index, policy, evidence):
     name = ('j2-svntp', 'j2-svntp1')[index]
     command = """set -e
 hostname
@@ -32,25 +34,77 @@ sudo -n sha256sum /etc/ntp.conf /etc/ntpsec-timeservice.json /usr/local/libexec/
 /usr/local/bin/ntpq -pn -c associations -c 'rv 0 leap,stratum,refid,offset,sys_jitter'
 cat /proc/sys/kernel/random/boot_id"""
     args = ssh(index, command)
-    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, timeout=20)
-    print(name, result.returncode, result.stdout, file=sys.stderr, flush=True)
-    result.check_returncode()
+    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+    if result.stderr:
+        evidence['stderr'] = result.stderr[:1024]
+    evidence.update(status=result.returncode, native=result.stdout[:8192], truncated=len(result.stdout)>8192)
     rows = result.stdout.splitlines()
+    if len(rows) >= 3:
+        evidence['service'] = rows[2][:64]
+    result.check_returncode()
     expected = policy['files' if index else 'peer_files']
-    if (rows[0] != name or rows[1] != rows[-1] or rows[2] != 'active'
-            or {p: h for h,p in (line.split() for line in rows[3:7])} != expected
-            or not OP['ready'](result.stdout)):
-        raise ValueError(name + ' health or hash mismatch')
+    if (len(rows) < 8 or rows[0] != name or rows[1] != rows[-1] or rows[2] != 'active'
+            or {p: h for h,p in (line.split() for line in rows[3:7])} != expected):
+        raise ValueError(name + ' identity, service or hash mismatch')
+    evidence['ready'] = OP['ready'](result.stdout)
+    if not evidence['ready']:
+        raise ValueError(name + ' readiness failed')
     return str(uuid.UUID(rows[1]))
 
 
+def measured(label, function, *args, **kwargs):
+    evidence = dict(start=time.time())
+    try:
+        value = function(*args, evidence=evidence, **kwargs)
+    except Exception as exc:
+        evidence['error'] = type(exc).__name__
+        if isinstance(exc, ValueError):
+            evidence['reason'] = str(exc)[:200]
+        if isinstance(exc, subprocess.TimeoutExpired) and exc.stdout:
+            evidence['partial'] = exc.stdout[:8192].decode(errors='replace')
+        return None, evidence, exc
+    else:
+        return value, evidence, None
+    finally:
+        evidence.update(end=time.time(), label=label)
+
+
 def observe_all(phase, policy):
+    # Each authorized read finishes independently. Only a complete round
+    # can produce a receipt. Never put diagnostic data on the receipt stream.
     receipt = dict(phase=phase, operation=policy['operation'], utc=time.time())
-    receipt['peer'] = observe(0, policy)
-    receipt['target'] = observe(1, policy)
-    receipt['clients'] = {ip: CHECK(ip, administrative=False) for ip in OP['ENDPOINTS']}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        reads = [pool.submit(measured, label, observe, index, policy)
+                 for index, label in enumerate(('peer', 'target'))]
+        reads.extend(pool.submit(measured, ip, CHECK, ip, administrative=False)
+                     for ip in OP['ENDPOINTS'])
+        results = [future.result() for future in reads]
+    print(json.dumps(dict(receipt, observations=[row[1] for row in results],
+                          finished=time.time())), file=sys.stderr, flush=True)
+    for _, _, error in results:
+        if error is not None:
+            raise error
+    receipt['peer'], receipt['target'] = results[0][0], results[1][0]
+    receipt['clients'] = {row[1]['label']:row[0] for row in results[2:]}
     OP['verify_receipt'](receipt, phase, receipt['target'], policy)
     return receipt
+
+
+def await_capture(operation, digest, start):
+    # Start the workstation unit before activation, without probing the hosts.
+    invocation = uuid.UUID(os.environ['INVOCATION_ID']).hex
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    ready = dict(operation=operation, stage=digest, boot=boot, invocation=invocation)
+    with (BASE / 'monitor-ready.json').open('x') as stream:
+        json.dump(ready, stream)
+    release = BASE / 'capture-start.json'
+    while time.time() < start - 14400:
+        if release.exists():
+            if json.loads(release.read_bytes()) != ready:
+                raise ValueError('wrong monitor release')
+            return
+        time.sleep(1)
+    raise TimeoutError('capture did not start before convergence deadline')
 
 
 def main(phase):
@@ -65,6 +119,7 @@ def main(phase):
     if not start - 21600 <= time.time() < stop - 60:
         raise ValueError('outside monitoring window')
     digest = OP['t'].acq.sha((BASE/'stage.sha256').read_bytes())
+    await_capture(policy['operation'], digest, start)
     command = ("sudo -n sh -c 'cd /var/lib/ntp-fleet/" + policy['operation'] +
                " && /usr/bin/python3 -I -B ./receiver-operation.py monitor " + digest + "'")
     for _ in range(830):

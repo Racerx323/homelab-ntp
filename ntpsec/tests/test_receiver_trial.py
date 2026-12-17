@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Local-only qualification using a pseudo-terminal and socket pairs."""
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+import io
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
@@ -185,9 +186,47 @@ leap=00, stratum=1, refid=PPS"""
                 op.verify_receipt(dict(receipt, phase='admit', utc=time.time()) | delta,
                                   'admit', self.host['boot'], policy)
 
+    def test_failed_readiness_keeps_independent_replies(self):
+        client = self.worker.acq.load(SCRIPT.with_name('receiver-client.py'))
+        policy = dict(operation='offline', client_ipv4='192.0.2.1')
+        endpoints = client.OP['ENDPOINTS']
+        boot = self.host['boot']
+        def native(index, policy, evidence):
+            evidence['ready'] = not index
+            if index:
+                raise ValueError('reacquiring')
+            return boot
+
+        def reply(ip, administrative, evidence):
+            self.assertFalse(administrative)
+            if ip == endpoints[0]:
+                raise TimeoutError()
+            evidence.update(leap=0, stratum=1, received=time.time())
+            return dict(leap=0, stratum=1, refid='PPS', local_address='192.0.2.1')
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with patch.object(client, 'observe', native), patch.object(client, 'CHECK', reply), \
+                redirect_stdout(stdout), redirect_stderr(stderr):
+            with self.assertRaisesRegex(ValueError, 'reacquiring'):
+                client.observe_all('monitor', policy)
+        self.assertEqual(stdout.getvalue(), '')
+        observed = {row['label']:row for row in json.loads(stderr.getvalue())['observations']}
+        self.assertFalse(observed['target']['ready'])
+        self.assertEqual(observed[endpoints[0]]['error'], 'TimeoutError')
+        for ip in endpoints[2:]:
+            self.assertEqual(observed[ip]['stratum'], 1)
+            self.assertLessEqual(observed[ip]['received'], observed[ip]['end'])
+        with patch.object(client, 'observe', return_value=boot), \
+                patch.object(client, 'CHECK', return_value=dict(
+                    leap=0, stratum=1, refid='PPS', local_address='192.0.2.1')), redirect_stderr(stderr):
+            receipt = client.observe_all('monitor', policy)
+        self.assertEqual(set(receipt['clients']), set(endpoints))
+        self.assertNotIn('observations', receipt)
+
     def test_independent_recovery(self):
         op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))
         op.t = self.worker
+        self.stack.enter_context(patch.dict(os.environ, INVOCATION_ID='a'*32))
         for mode in ('healthy', 'expired', 'drift', 'missing'):
             with self.subTest(mode=mode):
                 op.HERE = self.root / mode
@@ -210,13 +249,67 @@ leap=00, stratum=1, refid=PPS"""
                     if mode == 'healthy':
                         op.verify_recovery({}, self.host)
                         sample.assert_called_once_with(self.host, 'local-recovery', True, window)
-                        self.assertEqual(op.t.get(directory, 'local-health.json')['service'], 'service')
+                        proof = op.t.get(directory, 'local-health.json')
+                        with self.assertRaises(FileNotFoundError):
+                            op.require_exit(directory, self.host, window, proof)
+                        op.t.put(op.HERE, 'host.json', self.host)
+                        with patch.dict(os.environ, SERVICE_RESULT='success', EXIT_CODE='exited', EXIT_STATUS='0'):
+                            op.t.retain_exit(op.HERE)
+                        op.require_exit(directory, self.host, window, proof)
+                        with self.assertRaises(ValueError):
+                            op.require_exit(directory, self.host, window, proof | dict(verifier='b'*32))
                     else:
                         with self.assertRaises((TimeoutError, ValueError, FileNotFoundError)):
                             op.verify_recovery({}, self.host)
                         self.assertFalse((directory/'local-health.json').exists())
                         self.assertTrue((directory/'verification-failed.json').exists())
                     self.assertFalse((op.HERE/'restored.ok').exists())
+
+    def test_supervision_binding(self):
+        op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))
+        ids = dict(worker_boot='target', worker='a'*32, monitor='b'*32,
+                   monitor_boot='12345678-1234-1234-1234-123456789abc')
+        row = dict(operation='pilot', incident='one', stage='reviewed', identities=ids,
+                   phase='preparing', tick=10, observed=15)
+        args = ('pilot', 'target', ids['worker'], 'reviewed', 20)
+        op.check_binding(row, *args)
+        for delta in (dict(tick=-20), dict(observed=21), dict(stage='other'),
+                      dict(identities=ids | dict(worker='c'*32)),
+                      dict(identities=ids | dict(monitor=''))):
+            with self.assertRaises(ValueError):
+                op.check_binding(row | delta, *args)
+
+    def test_decision_receiver(self):
+        op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))
+        op.HERE, op.t = self.root, self.worker
+        ids = dict(worker_boot=self.host['boot'], worker='a'*32, monitor='b'*32,
+                   monitor_boot='12345678-1234-1234-1234-123456789abc')
+        row = dict(operation='pilot', incident='one', stage='reviewed', identities=ids,
+                   phase='preparing', tick=10, observed=15, receipt_utc=5, expires=40)
+        op.t.put(self.root, 'worker-ready.json', dict(operation='pilot', boot=ids['worker_boot'],
+                                                     invocation=ids['worker'], stage='reviewed'))
+        op.t.put(self.root, 'monitor-admission.json', dict(incident='one', monitor=ids['monitor'],
+                                                          monitor_boot=ids['monitor_boot']))
+        policy = dict(operation='pilot', stop_utc=500, client_ipv4='192.0.2.1')
+        initial = dict(operation='pilot', phase='admit', utc=5, target=self.host['boot'],
+                       clients={addr: dict(stratum=1, leap=0, refid='PPS', local_address='192.0.2.1')
+                                for addr in op.ENDPOINTS})
+        def send(data):
+            payload = json.dumps(data, sort_keys=True, separators=(',', ':')).encode()
+            return op.receive_decision(policy, self.host, 'reviewed', initial, io.BytesIO(payload))
+        props = f"InvocationID={ids['worker']}\nActiveState=active\nWorkingDirectory={self.root}"
+        with patch.object(op.health, 'command', return_value=props), patch.object(op.time, 'time', return_value=20):
+            with patch.dict(os.environ, SSH_ORIGINAL_COMMAND='other'), self.assertRaises(ValueError):
+                send(row)
+            with patch.dict(os.environ, SSH_ORIGINAL_COMMAND='publish-supervision'):
+                for delta in (dict(incident='other'), dict(expires=20), dict(expires=41),
+                              dict(identities=ids | dict(monitor='c'*32)), dict(receipt_utc=6)):
+                    with self.assertRaises(ValueError):
+                        send(row | delta)
+                self.assertEqual(send(row)['incident'], 'one')
+                self.assertEqual(op.t.get(self.root, 'supervision.json'), row)
+                with self.assertRaises(FileExistsError):
+                    send(row)
 
     def test_baseline_limits(self):
         b = self.worker.acq.load(SCRIPT.with_name('receiver-baseline.py'))

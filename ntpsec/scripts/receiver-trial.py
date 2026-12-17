@@ -476,6 +476,19 @@ def recover_unit(root):
     cleanup(root, record['host'], record['digest'])
 
 
+def retain_exit(root):
+    """Record the verifier main process result inside its own ExecStopPost."""
+    check_stage(root)
+    directory = root / 'cleanup'
+    host = get(root, 'host.json')
+    if host['boot'] != rb.BOOT.read_text().strip():
+        raise ValueError('verifier boot drift')
+    put(directory, 'verifier-exit.json',
+        dict(host=host, window=get(directory, 'restart.json'), ended=time.monotonic(),
+             verifier=os.environ['INVOCATION_ID'], result=os.environ['SERVICE_RESULT'],
+             code=os.getenv('EXIT_CODE'), status=os.getenv('EXIT_STATUS')))
+
+
 def launch_verification():
     # Never delay or replace reversal. The sampler outlives the stop hook.
     if (HERE / 'cleanup/service-started.json').exists():
@@ -484,6 +497,7 @@ def launch_verification():
                  '--property=Type=exec', '--property=Restart=no', '--property=UMask=0077',
                  '--property=RuntimeMaxSec=1920', '--property=LimitFSIZE=8388608',
                  f'--property=WorkingDirectory={HERE}',
+                 f'--property=ExecStopPost=/usr/bin/python3 -I -B {HERE}/receiver-trial.py retain-exit',
                  f'--property=StandardOutput=append:{HERE}/verification.log',
                  '--property=StandardError=inherit', '/usr/bin/python3', '-I', '-B',
                  str(HERE / 'receiver-operation.py'), 'verify-recovery', digest])
@@ -491,6 +505,9 @@ def launch_verification():
 
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['retain-exit']:
+        retain_exit(Path.cwd())
+        raise SystemExit(0)
     if sys.argv[1:] != ['recover']:
         raise SystemExit('only the independent cleanup entry is defined')
     recover_unit(Path.cwd())

@@ -237,6 +237,9 @@ def collect(op, path, policy, host, streams, monitor, service, pool):
                     join.finish(epochs)
         finally:
             persist(op.t, path, sequence, chunks, arrivals, epochs, checks)
+        # persist() also runs on interruption. Only normal completion advances progress.
+        op.t.files.replace(path / 'progress.json', op.t.acq.encoded(
+            dict(segment=sequence, committed=int(time.time()))), 0o600)
         sequence += 1
         disk = os.statvfs(path)
         if disk.f_bavail * disk.f_frsize < 1024**3 or sequence > 662:

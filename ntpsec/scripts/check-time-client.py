@@ -26,7 +26,7 @@ def ntp_response(raw, nonce, structural=False):
     return {'stratum':raw[1],'leap':raw[0]>>6,'refid':'PPS'}
 
 
-def client_ntp(endpoint, structural=False, administrative=True, source=None):
+def client_ntp(endpoint, structural=False, administrative=True, source=None, evidence=None):
     family=socket.AF_INET6 if ':' in endpoint else socket.AF_INET
     with socket.socket(family,socket.SOCK_DGRAM) as sock:
         sock.settimeout(3)
@@ -38,7 +38,22 @@ def client_ntp(endpoint, structural=False, administrative=True, source=None):
         if source is not None and ipaddress.ip_address(sock.getsockname()[0]) != ipaddress.ip_address(source):
             raise ValueError('bound client source mismatch')
         nonce=secrets.token_bytes(8);packet=bytearray(48);packet[0]=0x23;packet[40:48]=nonce
-        sock.send(packet);result=ntp_response(sock.recv(512),nonce,structural)
+        if evidence is not None:
+            evidence.update(local_address=sock.getsockname()[0], sent=time.time())
+        sock.send(packet)
+        raw=sock.recv(512)
+        if evidence is not None:
+            received=time.time()
+            evidence.update(received=received, size=len(raw))
+            if len(raw)==48 and raw[24:32]==nonce and raw[0]&7==4 and (raw[0]>>3)&7 in (3,4):
+                evidence.update(matched=True, leap=raw[0]>>6, stratum=raw[1],
+                                refid_hex=raw[12:16].hex())
+                if any(raw[40:48]):
+                    seconds,fraction=struct.unpack('!II',raw[40:48])
+                    evidence['transmit_minus_arrival_s']=seconds-2208988800+fraction/2**32-received
+            else:
+                evidence['matched']=False
+        result=ntp_response(raw,nonce,structural)
         result['local_address']=sock.getsockname()[0]
         if not administrative:
             return result

@@ -8,16 +8,28 @@ selected PPS and zero serial correction. Neither UTC day contains
 qualifying UBX data. The attended final checkpoint was missed.
 No midnight action remains. Keep the failed unit and receipts intact.
 Do not relaunch or invoke the expired final check.
+W-021 found no paired recovery sample. The workstation collector now
+retains diagnostics for rejected rounds. Monitoring now holds on observer loss in offline tests.
+The historical restart second agrees with the journal. Independent
+timing, autonomous health and live coverage remain unproven.
+The accepted notification risk leaves these requirements in force.
+Future baseline identity and reporting checks passed locally only.
+W-021 added offline alert consumption, worker failure reporting and early warnings.
+Clock qualification and recovery development remain suspended.
+Future operations can explicitly authorize bounded critical Apprise alerts.
+W-006 journals identify both exits. Timely receipt and independent safe
+recovery remain unqualified. Monitoring staged the timers without activation.
+Supervision development is frozen.
 
 [Offline reassessment](#reassessment-before-another-operation) complete.
 [Timestamp continuity](#offline-continuity-qualification) passed offline.
 
 ## Next action
 
-W-021. Review [direct client protection](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-direct-client-protection).
-Identify .51-only clients, verify the .50 path under separate authority
-and review dual-stack isolation before exposure. Keep the hold until the
-host verifier, independent coverage and attended acceptance are qualified.
+W-021. Preserve the [activation hold](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-and-w-022-route-and-reply-decision) pending independent coverage.
+Keep the solo pilot on hold. Use existing journals or conservative bounds.
+Preserve the original restart deadline, publisher records and attended final check.
+No live checks, provisioning, faults, retries, sends or deletions.
 Keep W-006 blocked. The
 [engineering methodology workstream](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/PLAN.md#ac-014-long-running-operation-supervision)
 owns shared supervision under AC-014. Follow
@@ -223,7 +235,10 @@ completion. A successful service reply cannot establish capture progress.
    Every minute verify the admitted boots and invocations, live worker and
    monitor, latest accepted receipt and advancing committed segments.
    Allow for the five-minute segment cadence. Flag no progress after seven
-   minutes. Report a failed unit immediately on detection. A missing observer
+   minutes. Report a failed unit immediately on detection.
+   Aaron approved 180 seconds from actual worker or workstation monitor
+   exit to confirmed operator receipt, including detection and delivery.
+   Preserve the original exit time through reversal. A missing observer
    heartbeat must alert independently within three minutes. These are
    proposed targets. No new integration or message has been authorized.
 3. Arm before mutation. Prove an operator can receive and acknowledge a

@@ -153,7 +153,10 @@ def recovery_window(host):
 
 def verify_recovery(policy, host):
     directory = HERE / 'cleanup'
-    t.put(directory, 'verification.intent', host)
+    verifier = os.environ['INVOCATION_ID']
+    if not re.fullmatch('[0-9a-f]{32}', verifier):
+        raise ValueError('missing verifier invocation')
+    t.put(directory, 'verification.intent', dict(host=host, verifier=verifier))
     try:
         window = recovery_window(host)
         inputs(policy)
@@ -162,7 +165,7 @@ def verify_recovery(policy, host):
             raise ValueError('recovery invocation mismatch')
         t.remaining(window['deadline'])
         t.put(directory, 'local-health.json', dict(host=host, service=service,
-                                                 window=window, checked=time.monotonic()))
+                                                 window=window, verifier=verifier, checked=time.monotonic()))
     except Exception as error:
         t.put(directory, 'verification-failed.json',
               dict(reason=type(error).__name__, observed=time.monotonic()))
@@ -228,6 +231,93 @@ def verify_stage(digest):
     return policy, names
 
 
+def check_binding(row, operation, boot, invocation, digest, now):
+    ids = row['identities']
+    if (row['operation'] != operation or row['stage'] != digest
+            or not row['incident'] or row['phase'] != 'preparing'
+            or ids['worker_boot'] != boot or ids['worker'] != invocation
+            or not all(isinstance(ids[key], str) and re.fullmatch('[0-9a-f]{32}', ids[key])
+                       for key in ('worker', 'monitor'))
+            or not re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', ids['monitor_boot'])
+            or any(type(row[key]) is not int or not 0 <= now - row[key] <= 30
+                   for key in ('tick', 'observed'))
+            or row['tick'] > row['observed']):
+        raise ValueError('missing or mismatched independent supervision')
+
+
+def validate_decision(row, policy, ready, initial, now):
+    # The monitor invocation exists only after the reviewed bundle is sealed.
+    expected = t.get(HERE, 'monitor-admission.json')
+    if (set(row) != {'operation', 'phase', 'identities', 'incident', 'stage',
+                     'tick', 'observed', 'receipt_utc', 'expires'}
+            or set(row['identities']) != {'worker', 'worker_boot', 'monitor', 'monitor_boot'}
+            or row['incident'] != expected['incident']
+            or row['identities']['monitor'] != expected['monitor']
+            or row['identities']['monitor_boot'] != expected['monitor_boot']
+            or row['receipt_utc'] != initial['utc']
+            or type(row['expires']) not in (int, float)
+            or not initial['utc'] <= row['observed'] <= now < row['expires']
+            or row['expires'] > min(initial['utc'] + 45, row['tick'] + 30, policy['stop_utc'])):
+        raise ValueError('unapproved decision or expired transfer')
+    check_binding(row, policy['operation'], ready['boot'], ready['invocation'], ready['stage'], now)
+
+
+def receive_decision(policy, host, digest, initial, stream):
+    # Only the operation-specific forced SSH command may call this entry.
+    if os.environ.get('SSH_ORIGINAL_COMMAND') != 'publish-supervision':
+        raise ValueError('wrong publication entry')
+    data = stream.read(4097)
+    if not data or len(data) > 4096:
+        raise ValueError('invalid publication size')
+    row = json.loads(data)
+    if data != json.dumps(row, sort_keys=True, separators=(',', ':'), allow_nan=False).encode():
+        raise ValueError('noncanonical decision')
+    ready = t.get(HERE, 'worker-ready.json')
+    if (ready['operation'] != policy['operation'] or ready['stage'] != digest
+            or ready['boot'] != host['boot'] or (HERE / 'cleanup').exists()
+            or (HERE / 'admission.json').exists()):
+        raise ValueError('wrong or consumed worker')
+    status = health.command([t.rb.SYSTEMCTL, 'show', 'ntp-receiver-baseline.service',
+                             '-p', 'InvocationID,ActiveState,WorkingDirectory'], timeout=3)
+    props = dict(line.split('=', 1) for line in status.splitlines())
+    if props != dict(InvocationID=ready['invocation'], ActiveState='active', WorkingDirectory=str(HERE)):
+        raise ValueError('worker no longer waiting')
+    verify_receipt(initial, 'admit', host['boot'], policy)
+    validate_decision(row, policy, ready, initial, time.time())
+    t.put(HERE, 'supervision.json', row)
+    if t.get(HERE, 'supervision.json') != row:
+        raise ValueError('decision readback mismatch')
+    return dict(operation=policy['operation'], incident=row['incident'], decision=t.acq.sha(data))
+
+
+def require_exit(directory, host, window, proof):
+    intent = t.get(directory, 'verification.intent')
+    result = t.get(directory, 'verifier-exit.json')
+    if (not re.fullmatch('[0-9a-f]{32}', proof['verifier'])
+            or intent != dict(host=host, verifier=proof['verifier'])
+            or result['host'] != host or result['window'] != window
+            or result['verifier'] != proof['verifier']
+            or (result['result'], result['code'], result['status']) != ('success', 'exited', '0')
+            or not window['start'] <= proof['checked'] <= result['ended'] <= time.monotonic()
+            or result['ended'] >= window['deadline']):
+        raise ValueError('verifier exit not established')
+
+
+def await_binding(policy, host, digest, initial):
+    invocation = os.environ['INVOCATION_ID']
+    t.put(HERE, 'worker-ready.json', dict(operation=policy['operation'], stage=digest,
+                                         boot=host['boot'], invocation=invocation))
+    # A separately trusted admission owner deposits this protected decision.
+    limit = time.monotonic() + 45
+    while not (HERE / 'supervision.json').exists():
+        verify_receipt(initial, 'admit', host['boot'], policy)
+        time.sleep(min(0.25, t.remaining(limit)))
+    t.remaining(limit)
+    validate_decision(t.get(HERE, 'supervision.json'), policy,
+                      dict(boot=host['boot'], invocation=invocation, stage=digest), initial, time.time())
+    verify_receipt(initial, 'admit', host['boot'], policy)
+
+
 def main(mode, digest):
     policy, names = verify_stage(digest)
     baseline = None
@@ -267,6 +357,9 @@ def main(mode, digest):
     initial = t.get(HERE, 'launch.json')
     if initial['target'] != host['boot'] or t.get(HERE, 'host.json') != host:
         raise ValueError('reboot after admission')
+    if mode == 'receive-supervision' and baseline:
+        print(json.dumps(receive_decision(policy, host, digest, initial, sys.stdin.buffer)))
+        return
     if mode == 'worker':
         fields = 'InvocationID,MainPID,KillMode,Restart,WorkingDirectory,RuntimeMaxUSec,TimeoutStopUSec,ExecStopPost'
         text = health.command([t.rb.SYSTEMCTL, 'show', unit_name, '--property=' + fields], HERE)
@@ -283,6 +376,7 @@ def main(mode, digest):
             return checkpoint(label, policy, host, initial['peer'])
 
         if baseline:
+            await_binding(policy, host, digest, initial)
             baseline.arm_activation(policy['start_utc'])
         t.put(HERE, 'sampler.json', dict(stage=digest))
         t.activate(HERE, host, policy['blocks'], check)
@@ -309,6 +403,7 @@ def main(mode, digest):
     elif mode == 'final':
         window = recovery_window(host)
         verified = t.get(HERE / 'cleanup', 'local-health.json')
+        require_exit(HERE / 'cleanup', host, window, verified)
         if (verified['host'] != host or verified['window'] != window
                 or verified['service'] != window['service']
                 or not window['start'] <= verified['checked'] <= time.monotonic()
