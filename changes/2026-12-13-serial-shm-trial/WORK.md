@@ -2,6 +2,8 @@
 
 ## Current position
 
+December 19, 2026 CST. W-023 awaits supervision and delivery evidence.
+
 December 16, 2026. **W-006 failed during convergence. Automatic
 restoration completed on December 13.** Both nodes were serving at the December 15 check with
 selected PPS and zero serial correction. Neither UTC day contains
@@ -26,17 +28,20 @@ Supervision development is frozen.
 
 ## Next action
 
-W-021. Preserve the [activation hold](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/RESULT.md#w-021-and-w-022-route-and-reply-decision) pending independent coverage.
-Keep the solo pilot on hold. Use existing journals or conservative bounds.
-Preserve the original restart deadline, publisher records and attended final check.
-No live checks, provisioning, faults, retries, sends or deletions.
-Keep W-006 blocked. The
-[engineering methodology workstream](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/PLAN.md#ac-014-long-running-operation-supervision)
-owns shared supervision under AC-014. Follow
-[W-020 through W-023](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#tasks-and-findings)
-for delivery and observer qualification. NTP owns the pilot targets below,
-recovery and final acceptance. Keep the original profile. No successor
-until supervision is qualified. A new trial requires separate approval.
+W-023. NTP to review returned [W-021 detection](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/WORK.md) and
+[W-022 delivery](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) evidence before considering a successor.
+Blocked pending both and independent recovery. No live action authorized.
+
+## W-023 pilot acceptance
+
+December 19, 2026 CST. Blocked. [AC-014 origin](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs).
+W-006 remains failed. No replay, expired final check or new trial.
+Timestamp continuity and joint timing rehearsal passed offline only.
+Require independent automatic protection without the operator, workstation,
+observer or notification service. Preserve the original restart deadline,
+publisher records, attended final check and separate trial approval.
+Return observed recovery and final disposition to AC-014, preserving
+failed measurements. General fleet migration does not block this decision.
 
 ## December 13 launch and handoff
 
@@ -765,3 +770,26 @@ Trial state **not approved**. No execution bundle, attempt or trial receipts.
 Keep raw evidence outside Git under a new private operation directory in
 `/home/aaron/code/.local-evidence/homelab-ntp/current/`. Record the exact
 path, input hashes, approval reference and consumption state here at execution.
+
+## Standing limits
+
+Preserve the plan’s acceptance and recovery requirements. No operational
+authority carries forward from a dated record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "serial-shm-trial",
+  "owner": "homelab-ntp",
+  "status": "blocked",
+  "last_reconciled": "2026-12-19",
+  "next_action": "W-023",
+  "blocked_by": [
+    "W-023 awaits W-021, W-022 and independent recovery. W-006 retry held."
+  ],
+  "decisions": [],
+  "reviews": []
+}
+```

@@ -473,6 +473,8 @@ class Observation(unittest.TestCase):
 
     def test_private_output_rejects_links_and_public_directory(self):
         other = self.root/'public'; other.mkdir(mode=0o755)
+        other.chmod(0o755)  # The fixture must be public even under a private umask.
+
         with self.assertRaises(ValueError): r.private(other)
         link=self.root/'link';link.symlink_to(self.root,target_is_directory=True)
         with self.assertRaises(ValueError): r.private(link)

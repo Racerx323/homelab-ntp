@@ -6,6 +6,9 @@ the migration against the shared HTTPS endpoint once accepted.
 ```text
 Use $change-control to address W-018 from:
 
+/home/aaron/code/homelab-ntp/changes/2026-12-09-source-upgrades/WORK.md
+
+Use the original methodology record for historical W-015 evidence and scanner closure only.
 /home/aaron/code/personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md
 
 Review the existing PLAN.md, WORK.md, RESULT.md, W-015 findings and

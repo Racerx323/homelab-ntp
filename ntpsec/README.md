@@ -260,6 +260,11 @@ credentials in a bounded native unit. Neither helper imports pilot records. See
 for ordering, protection and cleanup. Local qualification does not establish
 fresh-host activation, recovery or reboot acceptance.
 
+The observation tests need local IPv4 and IPv6 loopback sockets. Keep
+test logs private independently of the suite’s file mask. The rejection
+test sets the public directory mode explicitly inside its temporary tree.
+A denied local socket leaves that test unverified.
+
 ### Optional observation replay
 
 Run `python3 -I -B ntpsec/tests/test_service_observation.py` from the repository

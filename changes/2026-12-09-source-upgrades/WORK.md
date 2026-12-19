@@ -1,8 +1,18 @@
 # Source upgrade work
 
+## Current position
+
+December 19. W-019 open for recurrence evidence. December 9 upgrade acceptance stands.
+
+## Next action
+
+W-019. NTP owner to reconcile December 14 scheduled checks using existing receipts for both hosts. Review W-018 independently.
+
+## Prior record
+
 **Both source upgrades passed December 9.** Aaron confirmed the IPv4 redirect
 on .51 for the .50 window. The latest dual-stack client checks passed for both
-hosts. The next ordinary weekly release checks are due December 14.
+hosts. The December 14 weekly checks were due after this handoff. Confirm their outcome from retained evidence before relying on recurrence.
 
 **Accepted on .50:** NTPsec 1.2.6 and GPSD 3.28, manifest
 `41aaea371cda58daacd808c0d05555fe94270b095a41d2f323097593ab7d8bf2`.
@@ -32,3 +42,40 @@ Fresh-host follow-up: the NTP foundation package selection now includes Git.
 Foundation acceptance records its version; both production hosts received Git
 during their attended upgrade preparation. The source compiler inputs remain
 owned by the application build recipe.
+
+## W-018 secure release notifications
+
+Open under AC-002. [Origin](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs).
+NTP can [review the source](../W-018_NOTIFICATION_TRANSPORT_PROMPT.md)
+offline. Await [accepted HTTPS](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) before migration. Verify the
+maintained checker, fresh installation, authorized receipt, duplicate
+suppression and rescan. Return evidence to AC-013 and W-034. No sends
+or change to the receiver trial.
+
+## Standing limits
+
+Preserve the plan’s acceptance and recovery requirements. No operational
+authority carries forward from a dated record.
+
+## Portfolio
+
+```json
+{
+  "schema": 1,
+  "project": "source-upgrades",
+  "owner": "homelab-ntp",
+  "status": "in-progress",
+  "last_reconciled": "2026-12-19",
+  "next_action": "W-019",
+  "blocked_by": [
+    "W-018 migration awaits accepted HTTPS"
+  ],
+  "decisions": [],
+  "reviews": [
+    {
+      "task": "W-019",
+      "due": "2026-12-14"
+    }
+  ]
+}
+```
