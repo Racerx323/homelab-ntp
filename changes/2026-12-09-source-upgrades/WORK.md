@@ -2,11 +2,22 @@
 
 ## Current position
 
-December 19. W-019 open for recurrence evidence. December 9 upgrade acceptance stands.
+December 19. W-019 open for recurrence evidence. December 9 upgrade acceptance stands. W-020 tracks receipt retrieval.
 
 ## Next action
 
 W-019. NTP owner to reconcile December 14 scheduled checks using existing receipts for both hosts. Review W-018 independently.
+
+## W-020 receipt retrieval
+
+NTP owner, open. Four December 9 private receipt links in the prior
+record are unavailable at their recorded locations. The
+[attended summaries](RESULT.md#december-9-attended-upgrade-on-j2-svntp1)
+remain available. Check the owner's private archive or retirement history
+before relying on raw proof. Close on verified replacement references or
+a documented retention disposition and its evidence limits. Return the
+disposition to [portfolio W-017](../../../homelab-docs/changes/2026-12-19-engineering-portfolio/WORK.md).
+Preserve historical acceptance and keep W-019 recurrence independent.
 
 ## Prior record
 
@@ -68,7 +79,8 @@ authority carries forward from a dated record.
   "last_reconciled": "2026-12-19",
   "next_action": "W-019",
   "blocked_by": [
-    "W-018 migration awaits accepted HTTPS"
+    "W-018 migration awaits accepted HTTPS",
+    "W-020 NTP owner to locate December 9 receipts or confirm disposition"
   ],
   "decisions": [],
   "reviews": [
