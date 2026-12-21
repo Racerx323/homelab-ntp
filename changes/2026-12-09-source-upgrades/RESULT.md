@@ -58,3 +58,16 @@ The .50 native build and guarded cutover passed with the redirect confirmed on
 hosts, installed release inspection and guard withdrawal passed. Timeservice
 was active with zero automatic restarts. Recovery material is retained on .50
 under `/var/lib/ntp-fleet/accepted-1796841714565210723`.
+
+## December 14 release checks
+
+On December 19 both active timers reported last triggers matching
+the service journals. The .50 run took place at 09:26:50–09:26:52 CST
+and .51 at 09:45:29–09:45:30 CST. Both completed successfully with
+NTPsec 1.2.6 and GPSD 3.28 unchanged. The .50 SHM source matched.
+The [checker](../../ntpsec/operations/source-upgrade/release_check.py)
+reported a legacy layout without an SHM build on .51 and skipped that
+comparison. No new notification receipt is inferred.
+
+Private evidence `overdue-20261219.yLvCgh5Y` contains the timer and reporting
+checks. NTP retains them through evidence reconciliation.

@@ -2,11 +2,16 @@
 
 ## Current position
 
-December 19. W-019 open for recurrence evidence. December 9 upgrade acceptance stands. W-020 tracks receipt retrieval.
+December 19. W-019 resolved for both timers. The .51 checker reported a legacy layout without an SHM build. December 9 upgrade acceptance stands. W-020 tracks receipt retrieval.
 
 ## Next action
 
-W-019. NTP owner to reconcile December 14 scheduled checks using existing receipts for both hosts. Review W-018 independently.
+W-020. NTP owner to reconcile the four missing receipts. Continue W-018 source review independently.
+
+## W-019 scheduled checks
+
+Resolved for recurrence. [Both runs completed](RESULT.md#december-14-release-checks).
+Review .51 helper coverage against the installed layout before claiming a fleet SHM comparison.
 
 ## W-020 receipt retrieval
 
@@ -23,7 +28,7 @@ Preserve historical acceptance and keep W-019 recurrence independent.
 
 **Both source upgrades passed December 9.** Aaron confirmed the IPv4 redirect
 on .51 for the .50 window. The latest dual-stack client checks passed for both
-hosts. The December 14 weekly checks were due after this handoff. Confirm their outcome from retained evidence before relying on recurrence.
+hosts. W-019 confirmed December 14 recurrence on both hosts.
 
 **Accepted on .50:** NTPsec 1.2.6 and GPSD 3.28, manifest
 `41aaea371cda58daacd808c0d05555fe94270b095a41d2f323097593ab7d8bf2`.
@@ -77,17 +82,12 @@ authority carries forward from a dated record.
   "owner": "homelab-ntp",
   "status": "in-progress",
   "last_reconciled": "2026-12-19",
-  "next_action": "W-019",
+  "next_action": "W-020",
   "blocked_by": [
     "W-018 migration awaits accepted HTTPS",
     "W-020 NTP owner to locate December 9 receipts or confirm disposition"
   ],
   "decisions": [],
-  "reviews": [
-    {
-      "task": "W-019",
-      "due": "2026-12-14"
-    }
-  ]
+  "reviews": []
 }
 ```

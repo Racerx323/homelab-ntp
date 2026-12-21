@@ -1,6 +1,6 @@
 # NTP fleet deployment readiness
 
-Updated December 9, 2026.
+Updated December 19, 2026.
 
 ## Decision and next action
 
@@ -8,7 +8,7 @@ Updated December 9, 2026.
 
 | When | Open action |
 | --- | --- |
-| December 9 at 05:42 CST | Read .51’s one-time verifier result in `/var/backups/ntp-reporting-w39ebacd/scheduled-verification.json`. Confirm the 05:30 cron dispatch and the fresh success receipt refer to the same run before closing reporting verification. |
+| December 9 reporting evidence | NTP owner to locate an archived verifier and matching dispatch or document the historical gap. December 19 recurrence verified below. |
 | December 31 at 10:35:16 a.m. CST | Verify .50’s scheduled four-week leap-maintenance result after the recorded trigger. The peer’s recurrence was accepted November 27. [Maintenance outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-maintenance-execution-20261203-v1/outcome.md) |
 
 **NTP mail alignment completed December 8.** Both nodes passed file readback,
@@ -19,15 +19,19 @@ direct reporter failures, cron errors and mail addressed to root use
 `/var/backups/ntp-mail-z1asinxl` on .50 and `/var/backups/ntp-mail-ftwpmi76` on .51.
 On December 8, .51’s existing 05:30 cron job regained one reporting-receipt
 writer under the same lock, after the reporter exits successfully. The original
-cron file is retained in `/var/backups/ntp-reporting-w39ebacd`. Scheduled
-success is pending. The one-time native verifier is armed for December 9 at
-05:42 CST to correlate cron dispatch and the fresh receipt. It writes
-`scheduled-verification.json` in that backup directory.
+cron file is retained in `/var/backups/ntp-reporting-w39ebacd`. On December 19 the directory contained only
+the old cron file. The December 9 verifier was absent and the available
+journal starts December 10. The cause remains unknown. The December 19
+05:30:01 CST cron dispatch ran the guarded scan with the success writer
+chained to successful completion. The root-only reporting receipt records
+success at 05:30:03 CST. This proves later recurrence only.
+[Private evidence reference](../../changes/2026-12-09-source-upgrades/RESULT.md#december-14-release-checks).
+
 [Desired fleet routing](../../../homelab-server-configs/msmtp/docs/msmtp-secrets-configuration.md#fleet-default-route)
 
 Both weekly release checkers are enabled. Their December 9 commissioning timers
 ran the production service, and Aaron received both update alerts for NTPsec
-1.2.6 and GPSD 3.28. The first ordinary Monday runs are due December 14.
+1.2.6 and GPSD 3.28. Both ordinary Monday runs completed December 14. The .51 checker skipped the SHM comparison on its legacy layout.
 Both predecessor manifests passed full native inspection. Both hosts completed the attended
 upgrade to NTPsec 1.2.6 and GPSD 3.28 on December 9 and passed independent
 IPv4 and IPv6 client checks. [Source upgrade work](../../changes/2026-12-09-source-upgrades/WORK.md)
@@ -271,3 +275,25 @@ obligations and evidence links. Record each result once in its outcome/HISTORY;
 a snapshot or local test never grants live authority or establishes native acceptance.
 
 [Architecture plan](ntp-architecture-deployment-plan-v1.0.md) · [Operations](OPERATIONS.md) · [Fleet qualification](FLEET-QUALIFICATION.md)
+
+## Check-in handoff
+
+Review the scheduled run without starting maintenance. Retention expiry is unknown. If missed, inspect retained evidence before relying on recurrence. The [scheduled check-in](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#standing-reminders) prompts Aaron to resume. Confirm delivery at review.
+
+## Portfolio reviews
+
+```json
+[
+  {
+    "task": "OBS-05",
+    "due": "2026-12-31",
+    "kind": "review",
+    "resume": "2026-12-31T11:00-06:00",
+    "reminder": "verified",
+    "owner": "Aaron",
+    "step": "Review scheduled leap maintenance after the 10:35:16 trigger",
+    "evidence": "Native timer journal and maintenance receipt",
+    "deadline": null
+  }
+]
+```
