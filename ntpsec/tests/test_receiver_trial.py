@@ -140,6 +140,32 @@ class Trial(unittest.TestCase):
     def test_interrupted_uart_and_service_recovery(self):
         self.exercise(interrupted=True)
 
+    def test_before_first_rate_intent(self):
+        w = self.worker
+        for mode in ('active', 'stopped', 'uart'):
+            with self.subTest(mode=mode):
+                root = w.stage(self.root, mode)
+                mixed = w.stage(root, 'mixed')
+                w.put(mixed, 'stop.intent', self.host)
+                w.put(root, 'sampler.json', dict(stage='reviewed'))
+                self.state = 'active' if mode == 'active' else 'inactive'
+                if mode == 'uart':
+                    w.put(mixed, 'serial-before.json', self.host)
+                with patch.object(w.acq, 'restore') as restore, patch.object(w.rates, 'recover') as rates:
+                    w.cleanup(root, self.host, 'unused')
+                    self.assertEqual(restore.call_count, int(mode == 'uart'))
+                    rates.assert_not_called()
+                self.assertEqual(self.state, 'active')
+                w.HERE = root
+                with patch.object(w.acq, 'run') as launch:
+                    w.launch_verification()
+                    self.assertEqual(launch.call_count, int(mode != 'active'))
+                if mode != 'active':
+                    window = w.get(root/'cleanup', 'restart.json')
+                    self.assertEqual(window['deadline'], window['start'] + 1920)
+                    self.assertEqual(window['service'], 'service')
+                    self.assertEqual(w.get(root/'cleanup', 'service-started.json'), self.host)
+
     def test_full_reversal_from_fresh_process(self):
         self.exercise(interrupted=False)
 
@@ -188,16 +214,18 @@ leap=00, stratum=1, refid=PPS"""
 
     def test_failed_readiness_keeps_independent_replies(self):
         client = self.worker.acq.load(SCRIPT.with_name('receiver-client.py'))
-        policy = dict(operation='offline', client_ipv4='192.0.2.1')
+        policy = dict(operation='offline', monitor_ipv4='192.0.2.1', monitor_ipv6='2001:db8::1')
         endpoints = client.OP['ENDPOINTS']
         boot = self.host['boot']
-        def native(index, policy, evidence):
+        def native(index, policy, evidence, *, monitor):
+            self.assertTrue(monitor)
             evidence['ready'] = not index
             if index:
                 raise ValueError('reacquiring')
             return boot
 
-        def reply(ip, administrative, evidence):
+        def reply(ip, administrative, evidence, source):
+            self.assertEqual(source, policy['monitor_ipv6' if ':' in ip else 'monitor_ipv4'])
             self.assertFalse(administrative)
             if ip == endpoints[0]:
                 raise TimeoutError()
@@ -217,11 +245,62 @@ leap=00, stratum=1, refid=PPS"""
             self.assertEqual(observed[ip]['stratum'], 1)
             self.assertLessEqual(observed[ip]['received'], observed[ip]['end'])
         with patch.object(client, 'observe', return_value=boot), \
-                patch.object(client, 'CHECK', return_value=dict(
-                    leap=0, stratum=1, refid='PPS', local_address='192.0.2.1')), redirect_stderr(stderr):
+                patch.object(client, 'CHECK', side_effect=lambda ip, **kw: dict(
+                    leap=0, stratum=1, refid='PPS',
+                    local_address='2001:db8::1' if ':' in ip else '192.0.2.1')), redirect_stderr(stderr):
             receipt = client.observe_all('monitor', policy)
+            self.assertIsNone(client.observe_all('recovery-watch', policy))
         self.assertEqual(set(receipt['clients']), set(endpoints))
         self.assertNotIn('observations', receipt)
+
+    def test_monitor_boundary(self):
+        access = self.worker.acq.load(SCRIPT.with_name('receiver-monitor-access.py'))
+        client = self.worker.acq.load(SCRIPT.with_name('receiver-client.py'))
+        for index in (0, 1):
+            self.assertEqual(client.restricted(index)[-1], 'status')
+            self.assertNotIn('ama@', ' '.join(client.restricted(index)))
+        with self.assertRaises(ValueError):
+            client.restricted(0, submit=True)
+        target = 'j2-svntp1'
+        binding = ('receiver-trial-51-baseline-20261225-v1', 'f' * 64)
+        with patch.object(access.socket, 'gethostname', return_value=target), \
+                patch.object(access.os, 'geteuid', return_value=999), \
+                patch.dict(os.environ, SSH_ORIGINAL_COMMAND='monitor'), \
+                patch.object(access.subprocess, 'run') as execute:
+            for args in [('status', target), ('monitor', 'j2-svntp', *binding),
+                         ('monitor', target, '../stage', binding[1])]:
+                with self.assertRaises(ValueError):
+                    access.dispatch(*args)
+            execute.assert_not_called()
+            access.dispatch('monitor', target, *binding)
+            self.assertEqual(execute.call_args.args[0][-2:], ['monitor', binding[1]])
+
+        op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))
+        op.HERE, op.t = self.root, self.worker
+        now = time.time()
+        policy = dict(operation='offline', monitor_ipv4='192.0.2.1', monitor_ipv6='2001:db8::1',
+                      stop_utc=now+90)
+        row = dict(operation='offline', phase='monitor', peer='other', target=self.host['boot'],
+                   utc=now-2, clients={ip: dict(leap=0, stratum=1, refid='PPS',
+                   local_address='2001:db8:0::1' if ':' in ip else '192.0.2.1') for ip in op.ENDPOINTS})
+        op.t.put(self.root, 'launch.json', dict(peer='other'))
+        op.t.put(self.root, 'binary-after.ok', dict(utc=now-30))
+        op.t.put(op.t.stage(self.root, 'baseline'), 'started.json', dict(utc=now-20))
+        def send(data):
+            op.receive_monitor(policy, self.host, dict(peer='other'), io.BytesIO(data))
+        send(json.dumps(row).encode())
+        with self.assertRaises(ValueError):
+            send(json.dumps(dict(row, utc=now-3)).encode())
+        with self.assertRaises(ValueError):
+            send(b'x' * 4097)
+        with patch.object(op.time, 'time', return_value=now+419):
+            policy['stop_utc'] = now+1000
+            with self.assertRaises(ValueError):
+                send(json.dumps(dict(row, utc=now+418)).encode())
+        policy['monitor_ipv6'] = '2001:db8::2'
+        with self.assertRaisesRegex(ValueError, 'monitor source'):
+            send(json.dumps(dict(row, utc=now-1)).encode())
+        self.assertEqual(op.t.get(self.root, 'monitor.json'), row)
 
     def test_independent_recovery(self):
         op = self.worker.acq.load(SCRIPT.with_name('receiver-operation.py'))

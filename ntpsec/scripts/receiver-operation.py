@@ -1,5 +1,7 @@
 #!/usr/bin/python3
 """One supervised volatile trial. Only a sealed .51 stage can launch or advance it."""
+import fcntl
+import ipaddress
 import importlib.util
 import json
 import os
@@ -126,6 +128,17 @@ def sample(host, phase, wait, restart=None):
         time.sleep(min(20, t.remaining(limit)))
 
 
+def monitor_source(policy, family):
+    source = policy[f'monitor_ipv{family}']
+    if not isinstance(source, str):
+        raise ValueError('invalid monitor source')
+    expected = ipaddress.ip_address(source)
+    if (expected.version != family or expected.is_unspecified or expected.is_loopback
+            or expected.is_multicast or str(expected) in ENDPOINTS):
+        raise ValueError('invalid independent monitor source')
+    return expected
+
+
 def verify_receipt(receipt, phase, boot, policy):
     if (receipt['phase'] != phase or receipt['operation'] != policy['operation']
             or receipt['target'] != boot or not 0 <= time.time() - receipt['utc'] <= 45
@@ -134,8 +147,35 @@ def verify_receipt(receipt, phase, boot, policy):
     for addr, result in receipt['clients'].items():
         if (result['stratum'], result['leap'], result['refid']) != (1, 0, 'PPS'):
             raise ValueError('independent client failure')
-        if ':' not in addr and result['local_address'] != policy['client_ipv4']:
+        if phase == 'monitor':
+            family = ipaddress.ip_address(addr).version
+            expected = monitor_source(policy, family)
+            if ipaddress.ip_address(result['local_address']) != expected:
+                raise ValueError('unexpected monitor source')
+        elif ':' not in addr and result['local_address'] != policy['client_ipv4']:
             raise ValueError('unexpected independent client')
+
+
+def receive_monitor(policy, host, initial, stream):
+    data = stream.read(4097)
+    if not 0 < len(data) <= 4096:
+        raise ValueError('invalid monitor receipt size')
+    row = json.loads(data)
+    if (set(row) != {'phase', 'operation', 'utc', 'peer', 'target', 'clients'}
+            or type(row['utc']) not in (int, float)):
+        raise ValueError('unexpected monitor fields')
+    with (HERE / 'launch.json').open('rb') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        verify_receipt(row, 'monitor', host['boot'], policy)
+        started = t.get(HERE / 'baseline', 'started.json')
+        previous = 'monitor.json' if (HERE / 'monitor.json').exists() else 'binary-after.ok'
+        last = t.get(HERE, previous)['utc']
+        if (row['peer'] != initial['peer'] or row['utc'] < started['utc']
+                or time.time() >= policy['stop_utc'] or (HERE / 'cleanup').exists()
+                or row['utc'] <= last or not 0 <= time.time() - last <= 420):
+            raise ValueError('monitor outside admitted operation')
+        t.put(HERE / 'baseline', f"client-{int(row['utc'])}.json", row)
+        t.files.replace(HERE / 'monitor.json', t.acq.encoded(row), 0o600)
 
 
 def recovery_window(host):
@@ -306,7 +346,8 @@ def require_exit(directory, host, window, proof):
 def await_binding(policy, host, digest, initial):
     invocation = os.environ['INVOCATION_ID']
     t.put(HERE, 'worker-ready.json', dict(operation=policy['operation'], stage=digest,
-                                         boot=host['boot'], invocation=invocation))
+                                         boot=host['boot'], invocation=invocation,
+                                         ready_mono=time.monotonic()))
     # A separately trusted admission owner deposits this protected decision.
     limit = time.monotonic() + 45
     while not (HERE / 'supervision.json').exists():
@@ -324,6 +365,9 @@ def main(mode, digest):
     if 'baseline' in HERE.name or {'start_utc', 'stop_utc'} & policy.keys():
         baseline = t.acq.load(HERE / 'receiver-baseline.py')
         baseline.schedule(policy)
+        if mode in ('launch', 'worker'):
+            for family in (4, 6):
+                monitor_source(policy, family)
         if 'receiver-baseline.py' not in names:
             raise ValueError('unbound baseline')
         if mode in ('launch', 'worker'):
@@ -383,14 +427,7 @@ def main(mode, digest):
         if baseline:
             baseline.capture(sys.modules[__name__], policy, host)
     elif mode == 'monitor' and baseline:
-        row = json.load(sys.stdin)
-        verify_receipt(row, mode, host['boot'], policy)
-        started = t.get(HERE / 'baseline', 'started.json')
-        if (row['peer'] != initial['peer'] or row['utc'] < started['utc']
-                or time.time() >= policy['stop_utc'] or (HERE / 'cleanup').exists()):
-            raise ValueError('monitor outside admitted operation')
-        t.put(HERE / 'baseline', f"client-{int(row['utc'])}.json", row)
-        t.files.replace(HERE / 'monitor.json', t.acq.encoded(row), 0o600)
+        receive_monitor(policy, host, initial, sys.stdin.buffer)
     elif mode == 'client':
         row = json.load(sys.stdin)
         label = row['phase']

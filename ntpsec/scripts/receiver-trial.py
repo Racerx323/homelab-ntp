@@ -425,7 +425,18 @@ def cleanup(root, host, digest):
                 raise ValueError('inconsistent protected intent')
             steps.append(index)
     if not steps:
-        restart(original, host)
+        # No rate command was authorized. A stop or UART change still
+        # requires the same independent health check as a full reversal.
+        if rb.state() == 'active':
+            if (original / 'serial-before.json').exists():
+                raise ValueError('unexpected active service during recovery')
+            return
+        if rb.state() not in ('inactive', 'failed') or identity() != host:
+            raise ValueError('unsafe pre-write recovery state')
+        acq.idle()
+        if (original / 'serial-before.json').exists():
+            acq.restore(files, {'stage': str(original), 'boot_id': host['boot']})
+        recovery_restart(directory, host)
         return
     guard = get(root, 'baseline.json')
     verify_guard(guard, host, digest)
@@ -438,6 +449,12 @@ def cleanup(root, host, digest):
             acq.restore(files, {'stage': str(original), 'boot_id': host['boot']})
     if rb.state() not in ('inactive', 'failed') or identity() != host:
         raise ValueError('unsafe recovery state')
+    recovery_restart(directory, host)
+
+
+def recovery_restart(directory, host):
+    if identity() != host or rb.state() not in ('inactive', 'failed'):
+        raise ValueError('restart admission drift')
     put(directory, 'receiver-restored.json', host)
     put(directory, 'start.intent', host)
     restart = time.monotonic()
@@ -492,15 +509,24 @@ def retain_exit(root):
 def launch_verification():
     # Never delay or replace reversal. The sampler outlives the stop hook.
     if (HERE / 'cleanup/service-started.json').exists():
-        digest = get(HERE, 'sampler.json')['stage']
-        acq.run(['/usr/bin/systemd-run', '--quiet', '--unit=ntp-receiver-verification.service',
-                 '--property=Type=exec', '--property=Restart=no', '--property=UMask=0077',
-                 '--property=RuntimeMaxSec=1920', '--property=LimitFSIZE=8388608',
-                 f'--property=WorkingDirectory={HERE}',
-                 f'--property=ExecStopPost=/usr/bin/python3 -I -B {HERE}/receiver-trial.py retain-exit',
-                 f'--property=StandardOutput=append:{HERE}/verification.log',
-                 '--property=StandardError=inherit', '/usr/bin/python3', '-I', '-B',
-                 str(HERE / 'receiver-operation.py'), 'verify-recovery', digest])
+        try:
+            digest = get(HERE, 'sampler.json')['stage']
+            acq.run(['/usr/bin/systemd-run', '--quiet', '--unit=ntp-receiver-verification.service',
+                     '--property=Type=exec', '--property=Restart=no', '--property=UMask=0077',
+                     '--property=RuntimeMaxSec=1920', '--property=LimitFSIZE=8388608',
+                     f'--property=WorkingDirectory={HERE}',
+                     f'--property=ExecStopPost=/usr/bin/python3 -I -B {HERE}/receiver-trial.py retain-exit',
+                     f'--property=StandardOutput=append:{HERE}/verification.log',
+                     '--property=StandardError=inherit', '/usr/bin/python3', '-I', '-B',
+                     str(HERE / 'receiver-operation.py'), 'verify-recovery', digest])
+        except Exception as error:
+            # A lost launch response may race the verifier. Preserve first failure.
+            try:
+                put(HERE / 'cleanup', 'verification-failed.json',
+                    dict(reason=type(error).__name__, observed=time.monotonic()))
+            except FileExistsError:
+                pass
+            raise
 
 
 if __name__ == '__main__':

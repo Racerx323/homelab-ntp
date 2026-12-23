@@ -1,6 +1,14 @@
 # Evaluate UBX before serial calibration on j2-svntp1
 
-## Objective and scope
+## Current decision
+
+December 22. [W-018](WORK.md#w-018-serial-fallback-assessment) owns
+passive NMEA fallback assessment under OPT-002-04. Keep zero correction
+and the current message schedule. W-019 defers the UBX comparison below.
+W-023 applies to the paused unattended experiment only. No passive
+calculation depends on it. Preserve the failed operation and live holds.
+
+## Original objective and scope
 
 Determine whether one NAV-PVT report per second on .51 supplies usable UTC
 validity and reliable timing at **time1 0**. Measure jitter, bias and PPS
@@ -317,6 +325,11 @@ Keep .50 read-only, .51 on DC PASS and time1 zero.
    checkpoint through a second session. Require restored.ok, the original
    vectors and terminal settings, active NMEA, paired SHM, full PPS reach,
    authenticated alternatives, original hashes and all four client replies.
+   If the worker stopped the service before the first rate command,
+   restore any saved terminal settings and require the same restart and
+   independent health receipts. An untouched active service needs no
+   restart. An active service with a saved UART snapshot requires
+   investigation. Never infer measurement success from cleanup.
    A failed trial can still have verified recovery. If cleanup cannot
    establish safe state, keep .50 serving and escalate to the operator.
 6. Retain the stage, timed command results, checks, journal and partial
@@ -543,3 +556,28 @@ Restrict the future baseline receiver to one protected decision for
 the admitted identities and incident. Retain the verifier manager
 result before unload. Require the matching successful exit for final
 acceptance, within the original restart window. Qualify offline only.
+
+## W-023 independent qualification
+
+Use [the manager check](../../ntpsec/tests/qualify_receiver_manager.py)
+only inside a disposable, network-disabled systemd container named
+by hostname `w023-lab`, with no devices from the host. Mount the
+maintained scripts at `/source` and the check at `/probe.py`, both
+read-only. Use a fresh container for each of
+`python3 -IB /probe.py failed-worker` and
+`python3 -IB /probe.py timeout`. Also run `refused` and `late-failure`
+in fresh containers for launch rejection and abnormal verifier exit. Bound the container lifetime and
+retain the probe status and stop result separately. The first case
+checks baseline admission and recovery after an early worker exit.
+The second forces a short worker timeout and failed health sample.
+The test uses a sleep service and substitutes the device and sample.
+Use the existing receiver suite for UART reversal and expired deadlines.
+Neither test changes the production runtime or proves real time quality.
+
+For the proposed always-on monitor, keep the [baseline contract](../../ntpsec/docs/OPERATIONS.md#baseline-supervision).
+Verify operation-specific access and manager continuity across logout
+before relying on the [Jetson system unit](../../ntpsec/docs/OPERATIONS.md#jetson-access-and-independent-recovery-checks). Do not copy the workstation login
+key. The [clock budget](../../../homelab-monitoring-observability/supervision/README.md#full-interval-clock-budget)
+must cover the entire admitted interval. Recheck actual source selection
+and clock continuity when taking an anchor. Preserve the original
+receipt and recovery limits.

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Workstation observations for an attended, sealed .51 trial. No service control."""
+"""Attended checkpoints and restricted baseline monitoring. No service control."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -24,7 +24,20 @@ def ssh(index, command):
             'ama@'+OP['ENDPOINTS'][index*2], command]
 
 
-def observe(index, policy, evidence):
+def restricted(index, submit=False):
+    if submit and index != 1:
+        raise ValueError('receipt destination must be .51')
+    alias = 'ntp-submit' if submit else ('ntp-peer', 'ntp-target')[index]
+    return ['/usr/bin/ssh', '-T', '-F', str(BASE / 'monitor-ssh.conf'),
+            '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
+            '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none',
+            '-o', 'ClearAllForwardings=yes', '-o', 'ForwardAgent=no',
+            '-o', 'ControlMaster=no', '-o', 'ControlPath=none',
+            '-o', 'UpdateHostKeys=no', '-o', 'ConnectTimeout=8',
+            alias, 'monitor' if submit else 'status']
+
+
+def observe(index, policy, evidence, *, monitor=False):
     name = ('j2-svntp', 'j2-svntp1')[index]
     command = """set -e
 hostname
@@ -33,7 +46,7 @@ systemctl is-active timeservice
 sudo -n sha256sum /etc/ntp.conf /etc/ntpsec-timeservice.json /usr/local/libexec/timeservice.py /var/lib/ntp-fleet/accepted.json
 /usr/local/bin/ntpq -pn -c associations -c 'rv 0 leap,stratum,refid,offset,sys_jitter'
 cat /proc/sys/kernel/random/boot_id"""
-    args = ssh(index, command)
+    args = restricted(index) if monitor else ssh(index, command)
     result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
     if result.stderr:
         evidence['stderr'] = result.stderr[:1024]
@@ -69,21 +82,35 @@ def measured(label, function, *args, **kwargs):
         evidence.update(end=time.time(), label=label)
 
 
+def probe(ip, policy, evidence):
+    source = policy['monitor_ipv6' if ':' in ip else 'monitor_ipv4']
+    if not isinstance(source, str) or not source:
+        raise ValueError('missing monitor source')
+    return CHECK(ip, administrative=False, source=source, evidence=evidence)
+
+
 def observe_all(phase, policy):
     # Each authorized read finishes independently. Only a complete round
     # can produce a receipt. Never put diagnostic data on the receipt stream.
+    restricted_read = phase in ('monitor', 'recovery-watch')
     receipt = dict(phase=phase, operation=policy['operation'], utc=time.time())
     with ThreadPoolExecutor(max_workers=6) as pool:
-        reads = [pool.submit(measured, label, observe, index, policy)
+        reads = [pool.submit(measured, label, observe, index, policy, monitor=restricted_read)
                  for index, label in enumerate(('peer', 'target'))]
-        reads.extend(pool.submit(measured, ip, CHECK, ip, administrative=False)
-                     for ip in OP['ENDPOINTS'])
+        if restricted_read:
+            reads.extend(pool.submit(measured, ip, probe, ip, policy) for ip in OP['ENDPOINTS'])
+        else:
+            reads.extend(pool.submit(measured, ip, CHECK, ip, administrative=False)
+                         for ip in OP['ENDPOINTS'])
         results = [future.result() for future in reads]
     print(json.dumps(dict(receipt, observations=[row[1] for row in results],
                           finished=time.time())), file=sys.stderr, flush=True)
     for _, _, error in results:
         if error is not None:
             raise error
+    if phase == 'recovery-watch':
+        # A diagnostic observation can never extend the capture lease.
+        return None
     receipt['peer'], receipt['target'] = results[0][0], results[1][0]
     receipt['clients'] = {row[1]['label']:row[0] for row in results[2:]}
     OP['verify_receipt'](receipt, phase, receipt['target'], policy)
@@ -109,6 +136,9 @@ def await_capture(operation, digest, start):
 
 def main(phase):
     policy = json.loads((BASE/'operation.json').read_bytes())
+    if phase == 'recovery-watch':
+        observe_all(phase, policy)
+        return
     if phase in OP['PHASES']:
         print(json.dumps(observe_all(phase, policy), sort_keys=True))
         return
@@ -120,8 +150,7 @@ def main(phase):
         raise ValueError('outside monitoring window')
     digest = OP['t'].acq.sha((BASE/'stage.sha256').read_bytes())
     await_capture(policy['operation'], digest, start)
-    command = ("sudo -n sh -c 'cd /var/lib/ntp-fleet/" + policy['operation'] +
-               " && /usr/bin/python3 -I -B ./receiver-operation.py monitor " + digest + "'")
+    command = restricted(1, submit=True)
     for _ in range(830):
         if time.time() >= stop - 60:
             return
@@ -129,7 +158,7 @@ def main(phase):
         receipt = observe_all(phase, policy)
         payload = json.dumps(receipt, sort_keys=True)
         print(payload, flush=True)
-        subprocess.run(ssh(1, command), input=payload, text=True, check=True, timeout=25)
+        subprocess.run(command, input=payload, text=True, check=True, timeout=25)
         time.sleep(max(0, min(stop - 60 - time.time(), tick + 240 - time.monotonic())))
     raise TimeoutError('monitor bound')
 

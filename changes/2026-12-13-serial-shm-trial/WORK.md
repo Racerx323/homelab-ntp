@@ -2,7 +2,16 @@
 
 ## Current position
 
-December 19, 2026 CST. W-023 awaits supervision and delivery evidence.
+December 22. [W-018 serial fallback assessment](#w-018-serial-fallback-assessment)
+complete. Keep .51 at zero pending evidence of repeatable correction.
+W-019 owns a separate deferred UBX assessment. Pause W-023. The failed
+W-006 measurement and live holds remain unchanged.
+
+## Prior receiver and supervision work
+
+December 22. [W-021 returned the evidence comparison](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#december-22-coverage). [W-022 solo receipts and attendance](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-022-solo-delivery-qualification) and [W-021 test reporter loss](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-live-observer-loss) passed. [Monitoring host worker exit, monitor exit and stall passed with authenticated attendance](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#december-22-prompt-installation-and-fresh-tests). Independent recovery remains open. Preserve the failed trial and retry hold.
+
+December 22, 2026 CST. [R4 cadence and recovery evidence](#w-023-verification-after-restart) reviewed. The launch failure fix passed isolated manager tests. W-023 remains blocked for solo operation.
 
 December 16, 2026. **W-006 failed during convergence. Automatic
 restoration completed on December 13.** Both nodes were serving at the December 15 check with
@@ -17,26 +26,36 @@ timing, autonomous health and live coverage remain unproven.
 The accepted notification risk leaves these requirements in force.
 Future baseline identity and reporting checks passed locally only.
 W-021 added offline alert consumption, worker failure reporting and early warnings.
-Clock qualification and recovery development remain suspended.
+Recovery engineering resumed. Clock qualification remains open.
 Future operations can explicitly authorize bounded critical Apprise alerts.
 W-006 journals identify both exits. Timely receipt and independent safe
 recovery remain unqualified. Monitoring staged the timers without activation.
-Supervision development is frozen.
+Only controlled Monitoring tests may supply test evidence.
 
 [Offline reassessment](#reassessment-before-another-operation) complete.
 [Timestamp continuity](#offline-continuity-qualification) passed offline.
 
 ## Next action
 
-W-023. NTP to review returned [W-021 detection](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/WORK.md) and
+W-018. Aaron approved a read-only comparison of December 23 and 24
+UTC and a deployment recommendation. Both days close December 24
+at 18:00 CST. Resume Codex December 25 at 09:00 CST. No live console
+needed. The one-time Apprise occurrence was verified. Retain private
+w18checkin.json through receipt review and retirement. If missed, use
+the same retained days promptly. If incomplete, report the gap before
+substituting later days. No deployment, receiver change or new collection.
+
+## Paused W-023 handoff
+
+If a consequential unattended operation resumes, revisit W-023. [Manager qualification passed within the disposable boundary](#qualification-disposition). The [receiver-free rehearsal](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#receiver-free-transport-rehearsal) passed in isolation. [R1 stopped during Jetson setup and cleanup passed](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r1-live-setup-and-retirement). [W-021 R2 path and cleanup qualification passed](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r2-entry-decision). [R2 authentication failed and scoped cleanup passed](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r2-live-failure-and-retirement). [R3 passed isolated transport and retirement checks](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r3-entry-decision). [Live R3 paired preparation and retirement passed](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r3-live-transport-and-retirement). [Jetson source and status reads passed](#independent-monitoring-access). Qualify restricted principals, full clock bounds and direct client safety during uncertain recovery. Combine with [W-021 detection](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/WORK.md) and
 [W-022 delivery](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) evidence before considering a successor.
-Blocked pending both and independent recovery. No live action authorized.
+Remote collection and clock evidence remain outstanding. No receiver action authorized.
 
 ## W-023 pilot acceptance
 
 December 19, 2026 CST. Blocked. [AC-014 origin](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs).
 W-006 remains failed. No replay, expired final check or new trial.
-Timestamp continuity and joint timing rehearsal passed offline only.
+Timestamp continuity and joint timing rehearsal passed offline only. Native manager checks passed with a substitute service. Live clock observations are limited to a short interval.
 Require independent automatic protection without the operator, workstation,
 observer or notification service. Preserve the original restart deadline,
 publisher records, attended final check and separate trial approval.
@@ -100,7 +119,7 @@ Review board evidence again on replacement.
 | W-004 | Exact startup policy rejects an isolated line edit | AC-001 | In progress | The initial assumption applied only to the optional helper. December 13 inspection established direct ntpd startup after pairing on .51. Only if W-006 finds residual bias, qualify a new single-directive delta, effective readback, restart and restoration. Otherwise close with the zero-setting decision. Preserve .50 and default output. |
 | W-005 | Prepare and review bounded operation | AC-001–005 | Resolved | Short trial packaged and checked offline. See the review below. W-007 owns any live approval, consumption, recovery and acceptance. Record authority before contact. W-006 requires a separate measurement operation. |
 | W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | Blocked | Zero eligible UBX seconds on both days. Reassess before another operation. No candidate. |
-| W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | In progress | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
+| W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | Deferred | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
 | W-008 | Reconcile permanent guidance and result | AC-005 | Open | At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
@@ -111,6 +130,76 @@ Review board evidence again on replacement.
 | W-015 | Separate periodic NAV-PVT from command replies | AC-001, AC-005 | Resolved | The poll-only worker rejects unsolicited UBX. Separate offline checks distinguish periodic frames, setter ACK and full rate readback. Live integration remains under W-010. |
 | W-016 | Reproduce receiver initialization on a fresh install | AC-001, AC-004, AC-005 | Open | If [W-011](PLAN.md#w-011-startup-proposal) proceeds, update the [fleet installer inputs](../../ntpsec/scripts/prepare-fleet-inputs.py) and [fresh-install procedure](../../ntpsec/docs/FLEET-QUALIFICATION.md). Before adoption, verify a clean .51 rebuild applies the accepted profile before GPSD without manual setup or retained receiver settings. Verify UTC and SHM pairing before ntpd, PPS selection afterward, unchanged .50 defaults and rollback. If W-011 is declined, record that decision and close without installer changes. |
 | W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Open | Follow the [installer assessment](#w-017-installer-assessment) independently of W-016. If a nonzero correction is accepted, verify rebuild, restart and rollback before permanent adoption. Otherwise record the decision under W-008 and close without calibration changes. |
+| W-018 | Serial fallback on the current NMEA schedule | OPT-002-04 | Monitoring | NTP P2. Keep zero. Compare the next complete pair and check startup behavior before proposing a change. |
+| W-019 | UBX benefit assessment | W-006, W-007 | Deferred | NTP P3. Resume only if a documented validity or timing limitation warrants comparing NAV-PVT against NMEA. Require a defined improvement before proposing receiver changes. |
+
+## W-018 serial fallback assessment
+
+December 22 decision for j2-svntp1 only. Aaron wants an additional
+selectable source. PPS remains preferred. SHM(0) and PPS share a
+receiver. Serial time may help with loss of pulses while valid serial
+time continues. It cannot cover loss of both signals.
+
+**Calculation.** Signed SHM(0) offsets in milliseconds from native
+peerstats. Use inclusive interpolated percentiles. Preserve extremes.
+December 17 had missing records and 32 clockstats rows with nonzero
+error counters. Show it separately from the seven complete days.
+Each complete day had 1,350 PPS selection records and 1,350 loop and
+clock records. Absolute loop offset stayed below 0.15 ms on those days.
+The serial source remained an outlier across all 9,450 complete-day
+samples. Clockstats are for SHM(2), without per-epoch receiver UTC flags.
+
+| December UTC | Samples | P5 | Median | P95 | Width |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 14 | 1,350 | -54.697 | -50.158 | -44.679 | 10.018 |
+| 15 | 1,350 | -54.904 | -50.084 | -44.194 | 10.710 |
+| 16 | 1,350 | -54.596 | -48.662 | -44.329 | 10.267 |
+| 17 | 1,332 | -57.026 | -48.681 | -40.058 | 16.967 |
+| 18 | 1,350 | -55.975 | -50.256 | -43.773 | 12.203 |
+| 19 | 1,350 | -55.207 | -50.589 | -44.431 | 10.775 |
+| 20 | 1,350 | -55.490 | -50.849 | -45.012 | 10.478 |
+| 21 | 1,350 | -56.467 | -50.350 | -42.636 | 13.831 |
+
+Zero minus the seven-day median gives a descriptive **+0.050162 s**.
+Using December 14–16 alone gives +49.627 ms. Applied arithmetically to
+December 18–21, the predicted median is −0.870 ms. This cannot predict
+the actual selection tally. December 18 and 21 exceed the existing
+12 ms spread screen. A constant cannot narrow the spread. December 15
+includes a −128.646 ms observation. Do not select favorable days or
+transfer this estimate to UBX.
+
+**Startup and stability.** The December 22 partial day had a −44.721 ms
+median from 00:00 to 15:00 UTC and −51.283 ms from 16:40 UTC through
+the read. A fixed +50.162 ms predicts +5.441 and −1.121 ms respectively.
+The windows straddle a restart and different hours. They do not establish
+a cause. At 15:43:08 UTC protostats and the journal show SHM(0) selected
+with zero correction and a +181.565 ms clock step. At 15:43:22 PPS
+became the system peer with a +45.813 ms offset. Initial clock error
+is part of the step. Do not treat the step as serial latency or infer
+what clients received. Check startup convergence as well as settled
+candidate status if a future correction is authorized.
+
+**Independent checks.** The current svmf ntpviz publication succeeded.
+Rolling one-day and seven-day SHM(0) medians were −46.378 and −49.671 ms,
+with widths 14.934 and 13.487 ms. These windows include the partial day.
+Munin master records were six seconds old with synchronized stratum one,
+PPS selected, full reach and passing offset and jitter checks. This
+confirms selected-source health at the read. Five-minute polling cannot
+resolve the brief startup switch. Use existing monitoring and statistics.
+No new monitor is required for calculation.
+
+For a proposal check repeatability, ±2 ms predicted residual, daily
+width ≤12 ms, excursions, PPS health and available receiver validity.
+These are screening criteria for NMEA. Preserve the original UBX
+acceptance rules separately. If evidence supports a change, revisit
+W-004 and W-017 for managed configuration, startup checks, recovery and
+rebuild before requesting deployment. No current installer change.
+
+NTP retains private December 22 offsetInventory, offsetdays, offset22,
+offsetStart, offsetmaster2/3 and offsetcharts through W-018 disposition.
+The missing daily event file and unmatched summary filename in initial
+inventory checks are not evidence of data loss. Analysis used native
+files, the active published CSVs and current RRD updates.
 
 ## W-006 early exit
 
@@ -776,6 +865,167 @@ path, input hashes, approval reference and consumption state here at execution.
 Preserve the plan’s acceptance and recovery requirements. No operational
 authority carries forward from a dated record.
 
+## December 22 failure-path review
+
+W-021 and W-023 resumed for engineering and qualification. The existing
+interruption tests begin after a receiver write. Before the first intent,
+cleanup can restart service without the cleanup receipts needed to launch
+independent verification. Test interruption before the first write and
+preserve the untouched active-service case. Monitoring also needs a
+recovery-first observation. The current collector drops worker liveness
+during recovery and the evaluator can miss an early exit between polls.
+Use the existing tests to check failed and normal recovery, partial
+observations, monitor exit and the seven-minute progress boundary. Keep
+journal exit time separate from detection. No receiver action or replay.
+
+### December 22 qualification boundary
+
+Use short-lived, independent test processes for the worker and monitor.
+The prior observer-loss exercise stopped its only reporter. It could not
+show whether an observed process exit reaches the operator while reports
+continue, or whether live heartbeats conceal unchanged segment progress.
+Exercise real elapsed time, exact source invocations and the installed
+collector and deadline logic with no receiver access. Stop after one
+bounded observation per failure. This cannot qualify receiver reversal,
+production source transport or workstation loss across a real trial.
+Preserve the independent recovery hold.
+
+### Recovery engineering
+
+The pre-write interruption path now restores saved terminal settings
+and enters the same restart and independent health check as reversal.
+An untouched active service stays up. An unexpected active service with
+saved UART state stops cleanup. Local tests covered all three interruption
+points. The 12 receiver tests and repository checks passed. Native service
+ordering, timed recovery and actual service health remain open. A rebuild
+uses the maintained trial script with its existing dependencies. Preserve
+the original stage and bind any future stage to newly reviewed sources.
+
+### December 22 native recovery and source review
+
+The interruption suite substitutes systemctl. It cannot show whether
+systemd runs the stop hook after a killed worker, starts an independent
+verifier or preserves the exit across unit unload. Use one networkless
+Debian container per outcome with a disposable service, real stop hooks
+and a substitute device and health sample. Check the original deadline,
+invocation and outcome after worker failure and timeout. Stop at manager
+evidence. This cannot prove UART reversal or live time service health.
+
+The saved .51 IP entry failed strict checking. The presented key matches
+both retained NTP bundles and the maintained receiver-client alias.
+Strict alias validation verified j2-svntp1. Keep the IP entry unchanged.
+Monitoring and NTP must verify all restricted endpoints independently.
+Aaron offered j2-svnjn2gbdev as an always-on monitor. Check compatibility
+without moving workstation credentials or starting a workload.
+
+#### Qualification disposition
+
+The [native qualification](PLAN.md#w-023-independent-qualification)
+used the December 22 fleet receipts. NTP retains the private
+`w023-baseline`, `w023-timeout1`, `w23clock-*`, `w23timer2`,
+`w23jetson`, `w23source`, `w23worker` and `w23pin51` records until
+pilot disposition. Keep failed diagnostics. The first disposable
+run wrote success but its enclosing shell exited one. The container
+was gone. The baseline admission extension and timeout case recorded
+runner and stop results separately, both zero. The first timestamp
+reader waited on a literal escape. Closed its five sessions. Bounded
+line-based reads completed on all hosts. No live workload started.
+
+| Check | Result and limit |
+| --- | --- |
+| Native automatic cleanup | Debian systemd 257 accepted the 56-hour baseline properties. Worker exit 7 after service stop triggered cleanup, restart and a separate verifier with successful exit. A three-second worker timeout restarted the service too. Injected health failure produced a failed verifier exit and no health receipt. The original 1,920-second deadline and service and verifier invocations matched. The device and health sample were substitutes. No proof of live PPS, UART or fallback safety. |
+| Identity | Pinned administrative SSH verified both NTP peers, svmf, j2-svpi3bmf and the proposed Jetson. No baseline or verifier was running on .51. The source sampler was absent on .51 and the Jetson. svmf lacks the operation SSH configuration. Administrative access cannot qualify forced commands. See [Monitoring](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-023-remote-readiness). |
+| Clock | Both servers selected PPS with leap zero. Four short SSH exchanges per host showed less than 6 ms of apparent spread across overlapping samples, assuming stable clocks over about 1.2 seconds. All three consumers reported .50. The timer marked packet 553 ignored and accepted 554 at 16:36:26 CST. Neither snapshot proves continuity, the full relative rate bound or skew during admission. Do not substitute these readings for the protected clock policy. |
+
+W-023 remains blocked for solo operation. NTP must verify automatic
+safe recovery without external help, including the effect on direct
+clients if health cannot be established. Preserve the earlier
+proportional containment decision. Do not infer unsafe time from a
+missing proof. Reconcile actual service and dual-stack client evidence
+before proposing a restriction. W-006 remains failed and held.
+
+### W-023 verification after restart
+
+A rejected verifier launch can leave Monitoring reporting pending until
+the restart deadline. NTP owns recording failure at launch. The earlier
+manager cases exercise a running verifier only. Use the same isolated
+manager to refuse startup and separately fail after health is recorded.
+Stop at proof that restart survives both and neither permits acceptance.
+These checks cannot establish the time served to clients.
+
+December 22 CST. [R4 and clock disposition](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#r4-sustained-rehearsal)
+support the short cadence only. The revised stop hook preserves the first
+failure if the verifier launch fails after restart. In four isolated
+Debian systemd cases the substitute service restarted without an external
+controller. Worker exit 7 allowed successful verification. Worker timeout
+with a missing sample retained failure. Manager refusal recorded failure
+without verifier intent. Exit 7 after a successful health sample failed
+the final exit check. No deadline extension or retry. Include the revised
+hook in the next reviewed stage. No change to ordinary installation.
+
+**Independent recovery evidence.** On December 17 UTC, both hosts had
+1,088-second gaps in SHM(2) samples. Native statistics show the following
+source changes, rounded down to seconds.
+
+| Host | Reference unreachable | Network selected | PPS reselected |
+| --- | --- | --- | --- |
+| .50 | 15:41:52 | 15:43:10 | 15:51:28 |
+| .51 | 15:42:20 | 15:43:56 | 15:51:56 |
+
+Both depended on network sources at once. Neither the cause nor
+historical authentication follows from those records. Sparse loop
+samples leave gaps over ten minutes. Current checks found .51 active
+with its startup gate passed and both servers answering over IPv4 and
+IPv6 at stratum one with PPS and leap zero. They cannot reconstruct
+client replies during the earlier loss.
+
+**Next check.** NTP owns correlating direct IPv4 and IPv6 client replies
+with reference changes and the restart window. Use retained or passive
+observations first. Require evidence of safe replies or effective
+automatic protection without external intervention before solo use.
+A failed verifier alone does not justify withdrawing a healthy server.
+No induced loss, receiver action or service restriction approved.
+Retain private December 22 r4loss, r4long, r4health, r4dual and w023-r4
+receipts through W-023 disposition. Return the result to AC-014.
+
+### Independent monitoring access
+
+NTP owns the Jetson client path. The workstation identity cannot be
+copied to it. Current checks bind only the IPv4 source and the monitor
+can overwrite a newer lease with an older receipt. Qualify restricted
+status and receipt commands, source binding and stale receipt rejection
+in the existing suite. Stop at the command and record boundaries.
+Use independent native client reads for routing. Only a separately
+authorized installation can prove the production keys and privileges.
+Monitoring owns interval coverage and source continuity.
+
+December 22. Both [forced status commands](../../ntpsec/docs/OPERATIONS.md#jetson-access-and-independent-recovery-checks)
+returned matching host and boot and passed native peer checks via
+operator access. This does not exercise delegated sudo or SSH keys.
+The Jetson reached both peers over both families with matching nonce,
+PPS, leap zero and stratum one. Its default temporary IPv6 source had
+7,851 seconds of preferred life. Explicitly binding the existing
+non-temporary address worked on both peers. Its advertised lifetime
+was about one day, so verify renewal during the operation. No network
+settings changed. Retain private jetstatus, w23route, w23jetclient and
+w23boundjet records through W-023 disposition.
+
+December 13 UTC receipts distinguish the two operations. The earlier
+short trial obtained four PPS replies at 17:53:54 after recovery.
+The later failed baseline's ninth and last monitor receipt was at
+19:24:11, before restart at 19:26:37. The short trial cannot fill
+that gap. Keep the original private restored.json and monitor.jsonl
+with their respective runs.
+
+The revised receiver requires separate monitor sources and serializes
+bounded updates. Offline checks rejected wrong roles, wrong source,
+oversize, older and expired lease submissions. The separate read-only
+recovery command produces diagnostics only. No recovery transition
+occurred during the native reads. Direct client safety remains open.
+Before exposure, qualify the exact restricted principals and recovery
+schedule with disposable state. Do not extend the consumed R4 grant.
+[Clock and monitoring handoff](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#production-access-and-clock-coverage).
+
 ## Portfolio
 
 ```json
@@ -783,13 +1033,23 @@ authority carries forward from a dated record.
   "schema": 1,
   "project": "serial-shm-trial",
   "owner": "homelab-ntp",
-  "status": "blocked",
-  "last_reconciled": "2026-12-19",
-  "next_action": "W-023",
-  "blocked_by": [
-    "W-023 awaits W-021, W-022 and independent recovery. W-006 retry held."
-  ],
+  "status": "in-progress",
+  "last_reconciled": "2026-12-22",
+  "next_action": "W-018",
+  "blocked_by": [],
   "decisions": [],
-  "reviews": []
+  "reviews": [
+    {
+      "task": "W-018",
+      "due": "2026-12-25",
+      "kind": "review",
+      "resume": "2026-12-25T09:00-06:00",
+      "reminder": "verified",
+      "owner": "Aaron",
+      "step": "Resume Codex to compare December 23 and 24 UTC and recommend whether to correct SHM(0). No console needed.",
+      "evidence": "Review retained peerstats, clockstats, loopstats, ntpviz, Munin and startup events promptly if missed.",
+      "deadline": null
+    }
+  ]
 }
 ```

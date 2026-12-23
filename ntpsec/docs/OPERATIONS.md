@@ -476,7 +476,7 @@ procedure does not change normal fresh-host provisioning.
 ### Baseline supervision
 
 For a new .51 baseline only, follow the [native reporting boundary](../../../homelab-monitoring-observability/supervision/README.md#native-reporting-boundary).
-Start the workstation monitor in its own user unit before the worker.
+Start the Jetson monitor under its own unprivileged system service before the worker.
 Use a private bundle and matching stage. The monitor writes
 `monitor-ready.json` once and waits without contacting the hosts.
 The worker validates its recovery unit and publishes `worker-ready.json`.
@@ -492,7 +492,7 @@ stage, restart the unit or extend the receipt to obtain a pass.
 
 Only after a matching `baseline/started.json` and verified worker
 admission may the authorized owner atomically publish
-`capture-start.json` in the workstation bundle. Its contents must
+`capture-start.json` in the admitted Jetson bundle. Its contents must
 match the admitted monitor readiness record. The monitor must begin
 before the existing convergence cutoff. The 420-second client lease
 still starts from the accepted binary checkpoint. Keep independent
@@ -504,6 +504,51 @@ the service restart, monotonic deadline, local health and final
 exchange separately. Do not treat an observer report as authority to
 restore, release the hold or accept service. These trial changes do
 not change replacement-host provisioning or accepted defaults.
+
+### Jetson access and independent recovery checks
+
+Keep attended workstation checkpoints separate. For a fresh baseline,
+bind `monitor_ipv4` and `monitor_ipv6` to the Jetson's observed IPv4 and
+non-temporary local IPv6 addresses in both reviewed policies. Verify
+both routes and address renewal. Stop on source drift. Keep
+`client_ipv4` for workstation checkpoints. Do not copy workstation keys.
+Install the [access entry](../scripts/receiver-monitor-access.py) outside
+the stage under root ownership. Use three fresh Jetson keys, pinned host
+keys and locked, separate accounts restricted to the Jetson IPv4 source,
+with no forwarding, PTY or shell access beyond the forced entry.
+
+| Alias in protected monitor-ssh.conf | Destination | Fixed entry arguments | Exact sudo permission |
+| --- | --- | --- | --- |
+| ntp-peer | .50 | status j2-svntp | Hash the four paths in the entry |
+| ntp-target | .51 | status j2-svntp1 | Same four paths |
+| ntp-submit | .51 | monitor j2-svntp1 OP DIGEST | Only the bound Python monitor command |
+
+Use absolute paths with `/usr/bin/python3 -IB` for each forced entry.
+Replace OP and DIGEST at review. Never pass client text to a shell.
+Allow only the literal status or monitor request for that key. Bind
+each alias to one host, user, identity and private known-hosts file.
+Verify the reviewed effective configuration, file ownership, peer
+identity, expiry and rejected cross-role access before use. The
+[client](../scripts/receiver-client.py) reads that configuration at the
+bundle root. Protect the configuration and code against monitor writes.
+Keep keys readable only by their designated role. Restrict the private
+bundle to its service identity. No key can launch a worker or publish
+admission. Reject stale, concurrent or nonadvancing updates. A new
+receipt cannot revive the 420-second lease.
+
+Run `recovery-watch` separately from the monitor, using only the two
+status keys and the same client source addresses. One invocation
+observes both servers and four endpoints concurrently. Retain private
+stderr, exit status and observation times even on failure. The command
+cannot renew a lease or issue an acceptance receipt. Arrange independent
+execution through the restart window before exposure. Keep it outside
+the monitor's service lifecycle. Correlate with native service
+invocation, boot and clock evidence as above. Distinguish missing
+responses, replies marked unsynchronized and replies advertising usable
+time. A failed PPS criterion alone cannot distinguish safe fallback
+from bad time. Preserve the original deadline and the attended final
+check. Remove only verified operation access on retirement. These are
+trial prerequisites and do not alter normal NTP server installation.
 
 ### Decision receiver and verifier exit
 
@@ -530,6 +575,12 @@ incident and deadlines before one exclusive write. Match the private
 acknowledgement against the expected operation, incident and payload
 digest. On ambiguity inspect retained state under authority. Never
 reissue. Receipt confirms publication only.
+
+If the launch command fails after restart, inspect
+`cleanup/verification-failed.json` and the manager journal. A lost
+response may leave a running verifier. Preserve the first failure,
+do not relaunch and withhold acceptance even if health later appears.
+Check actual service and client state before considering intervention.
 
 The verifier's own stop hook writes `cleanup/verifier-exit.json` before
 unit unload. It records the main process result, execution code, status,
