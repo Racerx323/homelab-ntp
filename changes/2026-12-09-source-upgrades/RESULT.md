@@ -71,3 +71,19 @@ comparison. No new notification receipt is inferred.
 
 Private evidence `overdue-20261219.yLvCgh5Y` contains the timer and reporting
 checks. NTP retains them through evidence reconciliation.
+
+## W-020 December 24 disposition
+
+The .50 execution and post-commit output and the .51 attended upgrade
+and post-commit output remain unavailable. No matching controller receipts
+were located at the four links or by mapped-owner filename review of
+workspace evidence. Each recorded root-private target recovery directory
+still holds operation and state records. Neither contains the controller
+outputs. Preserve those records for recovery. No evidence establishes
+deletion, an alternate archive, or a byte-equivalent replacement.
+
+Close retrieval with an explicit evidence limitation. The attended summaries
+remain the basis of December 9 acceptance. Independent re-verification of
+the exact historical output is unavailable. Preserve the original links for
+provenance. Reopen on discovery. December 14 recurrence and the separate
+December 9 reporting-verifier gap remain independent.

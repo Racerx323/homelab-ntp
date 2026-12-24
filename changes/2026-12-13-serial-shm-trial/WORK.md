@@ -7,6 +7,10 @@ complete. Keep .51 at zero pending evidence of repeatable correction.
 W-019 owns a separate deferred UBX assessment. Pause W-023. The failed
 W-006 measurement and live holds remain unchanged.
 
+December 24. For the December 25 W-018 review, account for
+[the 08:03 CST collection gap](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#december-24-switch-maintenance).
+Compare raw clock and peer statistics independently of graph publication.
+
 ## Prior receiver and supervision work
 
 December 22. [W-021 returned the evidence comparison](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#december-22-coverage). [W-022 solo receipts and attendance](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-022-solo-delivery-qualification) and [W-021 test reporter loss](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#w-021-live-observer-loss) passed. [Monitoring host worker exit, monitor exit and stall passed with authenticated attendance](../../../homelab-monitoring-observability/changes/2026-12-19-independent-operation-supervision/RESULT.md#december-22-prompt-installation-and-fresh-tests). Independent recovery remains open. Preserve the failed trial and retry hold.

@@ -2,11 +2,11 @@
 
 ## Current position
 
-December 19. W-019 resolved for both timers. The .51 checker reported a legacy layout without an SHM build. December 9 upgrade acceptance stands. W-020 tracks receipt retrieval.
+December 19. W-019 resolved for both timers. The .51 checker reported a legacy layout without an SHM build. December 9 upgrade acceptance stands. W-020 closed December 24 with a documented retention gap.
 
 ## Next action
 
-W-020. NTP owner to reconcile the four missing receipts. Continue W-018 source review independently.
+W-018. Review the NTP checker against the accepted HTTPS edge and qualify its separate sender before any cutover.
 
 ## W-019 scheduled checks
 
@@ -15,14 +15,10 @@ Review .51 helper coverage against the installed layout before claiming a fleet 
 
 ## W-020 receipt retrieval
 
-NTP owner, open. Four December 9 private receipt links in the prior
-record are unavailable at their recorded locations. The
-[attended summaries](RESULT.md#december-9-attended-upgrade-on-j2-svntp1)
-remain available. Check the owner's private archive or retirement history
-before relying on raw proof. Close on verified replacement references or
-a documented retention disposition and its evidence limits. Return the
-disposition to [portfolio W-017](../../../homelab-docs/changes/2026-12-19-engineering-portfolio/WORK.md).
-Preserve historical acceptance and keep W-019 recurrence independent.
+Resolved December 24 by [retention disposition](RESULT.md#w-020-december-24-disposition).
+The four historical links below are unavailable. Preserve the attended results
+and both target recovery journals. Reopen if an original or a verifiable
+archive appears. Returned to [portfolio W-017](../../../homelab-docs/changes/2026-12-19-engineering-portfolio/RESULT.md#december-24-receipt-disposition).
 
 ## Prior record
 
@@ -81,11 +77,10 @@ authority carries forward from a dated record.
   "project": "source-upgrades",
   "owner": "homelab-ntp",
   "status": "in-progress",
-  "last_reconciled": "2026-12-19",
-  "next_action": "W-020",
+  "last_reconciled": "2026-12-24",
+  "next_action": "W-018",
   "blocked_by": [
-    "W-018 migration awaits accepted HTTPS",
-    "W-020 NTP owner to locate December 9 receipts or confirm disposition"
+    "W-018 migration requires separate NTP verifier and delivery qualification"
   ],
   "decisions": [],
   "reviews": []
