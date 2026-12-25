@@ -237,6 +237,14 @@ installed binary. A legacy host with no helper reports that baseline in its
 journal. A changed binary or unavailable publisher makes the check fail.
 Other successfully checked applications can still produce an update alert.
 
+For new installations or upgrades, complete [W-018 pairing](../../changes/2026-12-09-source-upgrades/RESULT.md#w-018-offline-qualification)
+first. The candidate is pending live qualification. Use ntp-release-50 on
+j2-svntp and ntp-release-51 on j2-svntp1. Stage each unique password through
+the protected sender handoff in /etc/ntp-release-check/apprise-password
+(root 0600, root directory 0700). Keep only the matching verifier on each
+proxy. Require trusted TLS to apprise.local.theama.co and a matching
+source rule before replacing either unit. Preserve timer state and history.
+
 During commissioning, verify `git --version` on the target. The NTP foundation
 phase supplies Git. Place a clean, reviewed, root-owned checkout at
 `/opt/homelab-ntp`. Verify its commit against the workstation. Run the
@@ -254,9 +262,13 @@ first scheduled result. The checker requires HTTPS access to the two publishers,
 GitHub API and raw source, and access to the fleet Apprise API used by Kuma.
 Run `/usr/bin/python3 -IB /usr/local/libexec/ntp-release-check.py --dry-run`
 for current and available versions. With explicit delivery-test approval,
-substitute `--delivery-test` and confirm receipt at the expected destinations.
-The saved Apprise configuration controls routing. The journal records discovery
-failures, and an unsuccessful delivery remains eligible for retry.
+run the checker with `--delivery-test` under the same systemd credential
+and state settings while the timer is held. Confirm each destination.
+After an uncertain POST, preserve notifications.pending in the state
+directory. Check the relay, receipts and notifications.json before deciding
+whether the send completed. Do not clear the marker or replay on timeout.
+Restore the reviewed prior unit and checker together only under approved
+recovery, preserving pending evidence. Never fall back automatically.
 
 ## Upgrade a production time server
 

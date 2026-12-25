@@ -1,6 +1,10 @@
 #!/usr/bin/python3
 """Compare published source releases with this host's installed applications."""
 import argparse
+import base64
+from contextlib import closing
+from http.client import HTTPSConnection, HTTPException
+import ssl
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -25,7 +29,7 @@ SOURCE = 'ntpsec/scripts/shm-access.c'
 MANIFEST = Path('/var/lib/ntp-fleet/accepted.json')
 NATIVE = Path('/usr/local/libexec/shm-access-native')
 STATE = Path('/var/lib/ntp-release-check/notifications.json')
-DESTINATION = 'http://10.1.3.83:8000/notify/apprise'
+SENDER = {'j2-svntp': 'ntp-release-50', 'j2-svntp1': 'ntp-release-51'}
 VERSION = r'[0-9]+(?:\.[0-9]+){1,3}'
 
 
@@ -127,12 +131,38 @@ def helper(host):
     return old, latest, f'https://github.com/{REPO}/blob/{revision}/{SOURCE}', old != latest
 
 
+def authorization():
+    host = socket.gethostname()
+    directory = Path(os.environ.get('CREDENTIALS_DIRECTORY', ''))
+    if host not in SENDER or not directory.is_absolute():
+        raise ValueError('missing NTP sender identity')
+    path = directory / 'apprise-password'
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as source:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+            raise ValueError('unsafe sender credential')
+        password = source.read(74).removesuffix(b'\n')
+    if not re.fullmatch(rb'[!-~]{24,72}', password):
+        raise ValueError('invalid sender credential')
+    pair = SENDER[host].encode() + b':' + password
+    return 'Basic ' + base64.b64encode(pair).decode('ascii')
+
+
 def send(title, body, kind):
     message = json.dumps(dict(type=kind, format='text', title=title, body=body)).encode()
-    request = Request(DESTINATION, message, {'Content-Type': 'application/json'})
-    with urlopen(request, timeout=20) as response:
-        if response.status != 200:
-            raise ValueError('fleet notification rejected')
+    headers = {'Content-Type': 'application/json', 'Authorization': authorization()}
+    with closing(HTTPSConnection('apprise.local.theama.co', timeout=20,
+                                 context=ssl.create_default_context())) as conn:
+        conn.connect()
+        # Once POST starts, a missing response cannot rule out delivery.
+        marker = STATE.with_suffix('.pending')
+        with marker.open('x') as stream:
+            stream.write(str(int(time.time())))
+        conn.request('POST', '/notify/apprise', message, headers)
+        with closing(conn.getresponse()) as response:
+            if response.status != 200:
+                raise ValueError('fleet notification rejected, reconcile pending delivery')
+    return marker
 
 
 def record(path, state):
@@ -169,17 +199,20 @@ def check(host, dry=False, delivery_test=False, state_path=STATE):
         except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as exc:
             errors.append(f'{name}: {exc}')
     if delivery_test:
-        send(f'[NTP fleet] Release checker delivery test — {host}', 'Confirm receipt at the fleet destinations.', 'info')
+        marker = send(f'[NTP fleet] Release checker delivery test — {host}', 'Confirm receipt at the fleet destinations.', 'info')
+        marker.unlink()
     elif lines:
         body = ('Summary\n' + '\n'.join(lines) + '\n\nNext step\nntp-fleet-upgrade '
                 + host + ' --preview\n\nRelease notes and sources\n' + '\n'.join(links))
         if dry:
             print(body)
         else:
-            send(f'[NTP fleet] Update available — {host}', body, 'info')
+            marker = send(f'[NTP fleet] Update available — {host}', body, 'info')
             state.update(pending)
     if not dry and not delivery_test:
         record(state_path, state)
+        if lines:
+            marker.unlink()
     if errors:
         raise ValueError('\n'.join(errors))
 
@@ -187,15 +220,18 @@ def check(host, dry=False, delivery_test=False, state_path=STATE):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--verify-sender', action='store_true')
     modes.add_argument('--dry-run', action='store_true')
     modes.add_argument('--delivery-test', action='store_true')
     modes.add_argument('--verify-inputs', nargs=2, metavar=('MANIFEST', 'SHA256'))
     args = parser.parse_args()
     try:
-        if args.verify_inputs:
+        if args.verify_sender:
+            authorization()
+        elif args.verify_inputs:
             path, digest = args.verify_inputs
             verify_checker_inputs(Path(path), digest, socket.gethostname())
         else:
             check(socket.gethostname(), args.dry_run, args.delivery_test)
-    except (ValueError, OSError, KeyError) as error:
+    except (ValueError, OSError, KeyError, HTTPException) as error:
         sys.exit(str(error))

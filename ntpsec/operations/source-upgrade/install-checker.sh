@@ -12,6 +12,13 @@ if [[ -e $base/active ]]; then
     echo 'An upgrade is active' >&2
     exit 1
 fi
+credential=/etc/ntp-release-check/apprise-password
+if [[ -L ${credential%/*} || $(stat -c '%u:%g:%a' "${credential%/*}") != 0:0:700 ||
+! -f $credential || -L $credential || $(stat -c '%u:%g:%a' "$credential") != 0:0:600 ]]; then
+    echo 'Stage the host-specific root-only sender credential before installation' >&2
+    exit 1
+fi
+CREDENTIALS_DIRECTORY=/etc/ntp-release-check python3 -IB "$here/release_check.py" --verify-sender
 candidate=$(mktemp "$base/.accepted.XXXXXXXX")
 trap 'rm -f -- "$candidate"' EXIT
 install -o root -g root -m 0644 "$1" "$candidate"

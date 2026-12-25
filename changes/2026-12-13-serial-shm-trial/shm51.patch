@@ -1,0 +1,5 @@
+--- a/ntp.conf
++++ b/ntp.conf
+@@ -25 +25 @@
+-refclock shm unit 0 refid NMEA
++refclock shm unit 0 refid NMEA time1 0.050238

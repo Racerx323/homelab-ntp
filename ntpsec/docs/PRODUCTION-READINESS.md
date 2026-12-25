@@ -1,15 +1,20 @@
 # NTP fleet deployment readiness
 
-Updated December 19, 2026.
+Updated December 25, 2026.
 
 ## Decision and next action
 
 **Aaron promoted j2-svntp (.50) to production on December 8 and confirmed that both Kuma monitors resumed successfully.** The 48-hour observation finished December 8. Each stream returned 577 on-time samples. Both clients and all native time checks passed. The workstation and authenticated browser checks finished within the endpoint allowance. Endpoint listener differences and retained limitations are recorded in the [observation outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-ntp-observation-20261206-v1/outcome.md).
 
+[Both December 25 reboots](../../changes/2026-12-13-serial-shm-trial/WORK.md#w-024-execution)
+passed. Munin on .50 recovered after the IPv6 bind failure. Both postboot
+leap jobs passed. Recheck both timers after each boot and adjust the
+OBS-05 review if the forecast changes.
+
 | When | Open action |
 | --- | --- |
 | December 9 reporting evidence | NTP owner to locate an archived verifier and matching dispatch or document the historical gap. December 19 recurrence verified below. |
-| December 31 at 10:35:16 a.m. CST | Verify .50’s scheduled four-week leap-maintenance result after the recorded trigger. The peer’s recurrence was accepted November 27. [Maintenance outcome](/home/aaron/code/.local-evidence/homelab-ntp/current/phase4-maintenance-execution-20261203-v1/outcome.md) |
+| January 22 at 13:00 CST, subject to reboot | Verify .50’s four-week leap maintenance. The December 25 boot superseded January 19. The postboot run passed. The next .50 trigger is January 22 at 11:26:14 CST. The peer’s recurrence was accepted November 27. [Reboot and timer evidence](../../changes/2026-12-13-serial-shm-trial/WORK.md#w-024-execution) |
 
 **NTP mail alignment completed December 8.** Both nodes passed file readback,
 reporter syntax, cron recipient and non-sending msmtp checks. Mailrise on port
@@ -42,7 +47,7 @@ The December 8 review recovered 50 loop measurements and 50 PPS peer measurement
 
 **Historical coverage reconciled.** The replacement’s volatile journal for that interval is unavailable, so its service and DNS error history is unknown. The retained NTP samples and scheduled publication establish timing and dashboard health within their sampled coverage. The gateway lacks readings at both interval boundaries, so the exact historical redirect count is unknown. A separate same-boot reading from 16:46:36 to 16:50:42 CST showed 23 additional packets on each IPv4 redirect rule. Both gaps remain documented limits of the December 8 record; no retrospective measurement is outstanding. [Post-change evidence](/home/aaron/code/.local-evidence/homelab-ntp/current/phase8-postchange-20261208-v1/outcome.md).
 
-OBS-01–04 and OBS-06–09 retain their existing acceptance and routine follow-up. OBS-05 still needs the replacement’s December 31 result. OBS-10 records the accepted RTC limitation, OBS-11 has both post-reboot publications, and OBS-12 applies before a larger Webmin workload. If historical measurements are unavailable, record the missing coverage and date any fresh observations separately.
+OBS-01–04 and OBS-06–09 retain their existing acceptance and routine follow-up. OBS-05 still needs the replacement’s actual four-week result. OBS-10 records the accepted RTC limitation, OBS-11 has both post-reboot publications, and OBS-12 applies before a larger Webmin workload. If historical measurements are unavailable, record the missing coverage and date any fresh observations separately.
 
 ## Current service
 
@@ -286,12 +291,12 @@ Review the scheduled run without starting maintenance. Retention expiry is unkno
 [
   {
     "task": "OBS-05",
-    "due": "2026-12-31",
+    "due": "2027-01-22",
     "kind": "review",
-    "resume": "2026-12-31T11:00-06:00",
+    "resume": "2027-01-22T13:00-06:00",
     "reminder": "verified",
     "owner": "Aaron",
-    "step": "Review scheduled leap maintenance after the 10:35:16 trigger",
+    "step": "Review the .50 four-week leap receipt and next timer. No console or rerun.",
     "evidence": "Native timer journal and maintenance receipt",
     "deadline": null
   }

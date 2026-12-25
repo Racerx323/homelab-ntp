@@ -2,6 +2,12 @@
 
 ## Current decision
 
+December 25. Use the [controlled NMEA proposal](#w-008-controlled-nmea-proposal).
+Both installed offsets stay zero pending qualification. Earlier UBX
+criteria apply to their own experiment.
+
+## Prior decision
+
 December 22. [W-018](WORK.md#w-018-serial-fallback-assessment) owns
 passive NMEA fallback assessment under OPT-002-04. Keep zero correction
 and the current message schedule. W-019 defers the UBX comparison below.
@@ -128,7 +134,7 @@ The probable chipset identification cannot establish storage capability.
 
 The [shield photograph and readback](WORK.md#offline-trial-qualification)
 identify the Uputronics assembly and firmware family on .51. For PCB 5.9 use
-the [revision 2.2 datasheet](../../ntpsec/docs/Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf),
+the [revision 2.2 datasheet](../../ntpsec/docs/REFERENCE-LIBRARY.md) (`Uputronics Raspberry Pi GPS RTC Board Datasheet-ntp1.pdf`),
 pages 1–2. Its pin table identifies HAB-GPSPI+-ASSY. It documents
 supercapacitor backup, battery-backed RAM (BBR)
 and no EEPROM. Flash is unverified. Treat backup retention as finite.
@@ -581,3 +587,85 @@ key. The [clock budget](../../../homelab-monitoring-observability/supervision/RE
 must cover the entire admitted interval. Recheck actual source selection
 and clock continuity when taking an anchor. Preserve the original
 receipt and recovery limits.
+
+## W-024 rolling reboot and startup observation
+
+December 25 request. Full host reboots only. Keep current time1 values,
+GPSD, PPS and receiver configuration. No network changes. Operator
+attendance and console recovery access required. Review the existing
+IPv4 redirect to .50 with Aaron before accepting any interruption.
+
+1. Compare trusted identities and reviewed private inputs. Record current
+   boot IDs at admission. Confirm timeservice, selected PPS, reach 377,
+   leap 0, stratum 1 and independent IPv4 and IPv6 replies on both.
+   Check pending firmware, power, capacity, active jobs and recovery access.
+   Restore the failed .50 Munin service once after verifying its fixed
+   addresses. Verify master polling before relying on it.
+2. Reboot .51 once with systemctl, retaining .50, then .50 once only
+   after .51 has passed. No simultaneous outage. Allow 5 minutes for
+   SSH and 32 minutes from each reboot for convergence. Check peer
+   health, identity and exactly one boot transition. Capture restart,
+   initial SHM selection, clock step and first sustained PPS. Verify
+   service and listener state, three authenticated peers, reach, leap,
+   stratum, independent client replies, offset and jitter. Check both
+   Munin addresses and master polling. If the same bind error recurs,
+   start Munin once after the fixed addresses are ready.
+3. Stop on drift, loss of peer or observation, missed deadline or
+   failed checks. Preserve the serving peer. Aaron takes console recovery
+   for inaccessible nodes. No second reboot, configuration change,
+   failover, install or forced recovery. Recheck leap timer forecasts
+   after the normal postboot job and reconcile OBS-05. Use retained
+   statistics to review settling separately. Use complete UTC days
+   after convergence for future calibration.
+
+## W-008 controlled NMEA proposal
+
+The [settled estimates](WORK.md#static-correction-reassessment) are
+candidates. This is independent of W-023 and of the release checker.
+No reboot, UBX change or PPS removal. The direct service requires a
+separately authorized interruption. [Observed startup path](WORK.md#w-008-startup-comparison).
+
+On .51 only apply [the trial patch](shm51.patch) to a staged copy of
+the admitted file after exact comparison with the .50 mirror at d6b4a83.
+Require the installed direct ntpd arguments and absent pps_startup key.
+Check the applied file differs by only one directive and reverse the patch
+offline to verify the original. Preserve original owner, mode and bytes.
+Do not install the trial into either fresh-host profile.
+
+| Order | Host | Proposed SHM unit 0 time1 | Decision |
+| --- | --- | ---: | --- |
+| First | j2-svntp1 | +0.050238 s | Qualify the correction on .51 only. |
+| Later | j2-svntp | +0.049279 s | Hold separately. Investigate December 24 spread and the IPv4 redirect dependency before a second decision. |
+
+1. Before live review, qualify a reversible host-specific path against
+   the installed NTPsec build. Check the exact refclock renderer, PPS
+   startup helper, mirror, supervisor, installer and recovery checks.
+   The current NMEA directive lacks an offset. Prove one corrected
+   SHM(0) and unchanged preferred SHM(2), including fresh rendering.
+   Do not infer support for runtime changes. If a daemon restart is
+   necessary, review interruption and settling separately before use.
+2. Propose 60 attended minutes. Reserve the last 30 for recovery.
+   A restart of timeservice also interrupts GPSD. Allow up to 15 minutes
+   for selection and reach after restart, covering eight 64-second polls
+   with acquisition margin. If checks fail or full reach is late, restore
+   the original immediately and restart once. Recheck the entire service.
+   Escalate failed restoration immediately and retain attendance. No retry.
+   Restore by minute 30 unless independent continuing coverage is proven. Require trusted identity and boot continuity, unchanged
+   receiver schedule, verified UTC validity evidence, peer capacity,
+   selected PPS, reach 377, stratum one, leap zero, authenticated peers,
+   healthy logs and independent dual-stack clients. Recover on loss of
+   synchronization, unsafe selection, client failure or config drift.
+   Restore the exact zero baseline and repeat native and client checks.
+3. Separate transition data from estimation. Before leaving attendance,
+   verify stable service and independent recovery coverage for any
+   continuing exposure. Otherwise restore zero. Collect two subsequent
+   complete settled UTC days with retained peer, loop and clock records.
+   Use the established 1,350 samples per series, PPS selection and clean
+   clock criteria. Report excluded windows, extremes and selection counts.
+4. Compare observed daily median to ±2 ms and P5–P95 width to 12 ms.
+   Check for clusters and material PPS or client regression against
+   baseline. Missing evidence withholds acceptance. A failed spread
+   screen cannot be repaired by tuning a constant. Successful centering
+   does not establish actual fallback or independent absolute UTC.
+   Require a separate decision for PPS-loss testing or permanent adoption.
+   W-017 owns accepted fresh-install and recovery coverage.

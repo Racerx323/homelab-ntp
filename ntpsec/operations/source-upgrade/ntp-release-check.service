@@ -6,6 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 DynamicUser=yes
+LoadCredential=apprise-password:/etc/ntp-release-check/apprise-password
 StateDirectory=ntp-release-check
 UMask=0077
 NoNewPrivileges=yes

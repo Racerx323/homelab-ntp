@@ -2,11 +2,13 @@
 
 ## Current position
 
+December 25. [W-018 local sender and verifier checks passed](RESULT.md#w-018-offline-qualification). Production unchanged.
+
 December 19. W-019 resolved for both timers. The .51 checker reported a legacy layout without an SHM build. December 9 upgrade acceptance stands. W-020 closed December 24 with a documented retention gap.
 
 ## Next action
 
-W-018. Review the NTP checker against the accepted HTTPS edge and qualify its separate sender before any cutover.
+W-018. [Offline edge passed](RESULT.md#w-018-replacement). [Client TLS passed](RESULT.md#w-018-network-preflight). Prepare the two inactive pairs and complete HA candidate review under the [activation proposal](PLAN.md#w-018-activation-proposal). No live staging yet.
 
 ## W-019 scheduled checks
 
@@ -58,11 +60,16 @@ owned by the application build recipe.
 ## W-018 secure release notifications
 
 Open under AC-002. [Origin](../../../personal-codex-skills/changes/2026-12-15-engineering-methodology/WORK.md#service-handoffs).
-NTP can [review the source](../W-018_NOTIFICATION_TRANSPORT_PROMPT.md)
-offline. Await [accepted HTTPS](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/WORK.md) before migration. Verify the
-maintained checker, fresh installation, authorized receipt, duplicate
-suppression and rescan. Return evidence to AC-013 and W-034. No sends
-or change to the receiver trial.
+The shared edge is accepted. [W-018](RESULT.md#w-018-offline-qualification)
+still needs genuine source and verifier pairing, attended delivery, timer
+evidence and rescan. Return results to AC-013 and Notification W-034.
+
+### December 25 test scope
+
+The existing state test mocks send. Exercise the fixed HTTPS request and
+credential checks, then use disposable Caddy accounts on loopback to check
+source separation and rejection without contacting a delivery service.
+Stop at local proof. Live staging and routing require separate authority.
 
 ## Standing limits
 
@@ -77,7 +84,7 @@ authority carries forward from a dated record.
   "project": "source-upgrades",
   "owner": "homelab-ntp",
   "status": "in-progress",
-  "last_reconciled": "2026-12-24",
+  "last_reconciled": "2026-12-25",
   "next_action": "W-018",
   "blocked_by": [
     "W-018 migration requires separate NTP verifier and delivery qualification"

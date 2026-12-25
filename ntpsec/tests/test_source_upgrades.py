@@ -27,6 +27,35 @@ n = module('native')
 
 
 class ReleaseDecisions(unittest.TestCase):
+    def test_sender(self):
+        import base64
+        import os
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, CREDENTIALS_DIRECTORY=tmp), \
+                patch.object(r.socket, 'gethostname', return_value='j2-svntp1') as host, \
+                patch.object(r, 'STATE', Path(tmp) / 'state.json'), patch.object(r, 'HTTPSConnection') as tls:
+            password = Path(tmp) / 'apprise-password'
+            password.write_bytes(b'x' * 24)
+            password.chmod(0o644)
+            with self.assertRaises(ValueError):
+                r.authorization()
+            password.chmod(0o600)
+            for name, suffix in [('j2-svntp', '50'), ('j2-svntp1', '51')]:
+                host.return_value = name
+                self.assertEqual(base64.b64decode(r.authorization()[6:]), b'ntp-release-' + suffix.encode() + b':' + b'x' * 24)
+            conn = tls.return_value
+            conn.getresponse.return_value.status = 302
+            with self.assertRaises(ValueError):
+                r.send('test', 'body', 'info')
+            with self.assertRaises(FileExistsError):
+                r.send('test', 'body', 'info')
+            self.assertEqual(conn.request.call_count, 1)
+            self.assertEqual(conn.request.call_args.args[:2], ('POST', '/notify/apprise'))
+            self.assertEqual(tls.call_args.args, ('apprise.local.theama.co',))
+            self.assertTrue(tls.call_args.kwargs['context'].check_hostname)
+            host.return_value = 'unknown'
+            with self.assertRaises(ValueError):
+                r.authorization()
+
     def test_versions(self):
         index = b'<a href="gpsd-3.9.tar.gz"><a href="gpsd-3.28.tar.gz"><a href="gpsd-4.0rc1.tar.gz">'
         from contextlib import nullcontext

@@ -2,14 +2,17 @@
 
 ## Current position
 
-December 22. [W-018 serial fallback assessment](#w-018-serial-fallback-assessment)
-complete. Keep .51 at zero pending evidence of repeatable correction.
-W-019 owns a separate deferred UBX assessment. Pause W-023. The failed
-W-006 measurement and live holds remain unchanged.
+December 25. Aaron accepted .51 first. [Startup comparison](#w-008-startup-comparison)
+found the installed helper is inactive. The direct daemon reads the final file. No host change.
 
-December 24. For the December 25 W-018 review, account for
-[the 08:03 CST collection gap](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#december-24-switch-maintenance).
-Compare raw clock and peer statistics independently of graph publication.
+December 25. [W-018 comparison](#december-25-fallback-decision)
+supports a positive [static correction](#static-correction-reassessment) on each host. Both maintenance reboots subsequently passed. W-019
+remains deferred. Preserve the failed W-006 and paused W-023.
+
+[W-024](PLAN.md#w-024-rolling-reboot-and-startup-observation) owns the
+requested full reboots. Aaron approved both on December 25 with console
+attendance, accepting the .50 redirect interruption. The .50 Munin bind
+failure recovered after the approved start. Neither event changes the W-018 correction estimate.
 
 ## Prior receiver and supervision work
 
@@ -41,21 +44,43 @@ Only controlled Monitoring tests may supply test evidence.
 
 ## Next action
 
-W-018. Aaron approved a read-only comparison of December 23 and 24
-UTC and a deployment recommendation. Both days close December 24
-at 18:00 CST. Resume Codex December 25 at 09:00 CST. No live console
-needed. The one-time Apprise occurrence was verified. Retain private
-w18checkin.json through receipt review and retirement. If missed, use
-the same retained days promptly. If incomplete, report the gap before
-substituting later days. No deployment, receiver change or new collection.
+W-024. [Both reboots passed](#w-024-execution). Both postboot jobs passed. OBS-05 awaits the January 22 recurrence. No replay.
 
-At review, NTP records the decision in W-018 and W-008. Retain zero
-unless evidence supports a separately reviewed change. If justified,
-W-004 and W-017 cover restart, rollback and rebuild. W-011 and W-016
-apply only to receiver initialization. Notification owns reminder
-reconciliation after the review. Check receipt and the original record
-before requesting retirement. Preserve missing or uncertain evidence.
-The review approval does not authorize a send or deletion.
+W-008. [Controlled NMEA proposal](PLAN.md#w-008-controlled-nmea-proposal) starts with .51. Review the attended service interruption, UTC evidence and timed recovery before admission. Keep .50 unchanged. W-023 requires
+separate recovery proof and authorization before any trial. The December
+25 review and reminder retirement are complete.
+
+## W-008 startup comparison
+
+December 25. Read-only identity and service checks on j2-svntp1 showed
+NTPsec 1.2.6 under timeservice, selected PPS, reach 377, stratum one
+and leap zero. Installed startup and supervisor files matched the Git
+versions at 1f5e610 and 7c84006 respectively. The active configuration
+matches the .50 mirror byte for byte. The .51 mirror differs by one
+comment. Recover from admitted bytes, including that comment.
+
+Rendered the fleet template with eth0 and observed units 0 and 2.
+Its active directives matched both mirrors. The installed and current
+startup helpers both rejected a configuration-only correction. The
+isolated comparison paired the SHM(0) directive with the matching
+promotion command ending in `time1 0.050238`. The PPS-only bootstrap
+remained byte-identical and exact zero restoration passed. This tests
+rendering only. It does not change the installed command or prove that
+the running daemon accepts it.
+
+**Correction after process inspection.** The installed supervisor at
+7c84006 loads that helper only when the pps_startup key exists. The
+actual JSON lacks the key. The running ntpd uses /etc/ntp.conf directly.
+The earlier bootstrap rejection applies only to a helper-enabled path.
+The live unit has a 30-second acquisition gate and a 15-second stop
+timeout. Neither establishes time to recover full reach and PPS selection.
+The 900-second helper budget does not apply here.
+
+The pinned 1.2.6 parser accepts time1 and the SHM driver applies it to
+the sample offset. The patch applied with zero fuzz, preserved preferred PPS and reversed byte for byte. No control key is configured. Use the [reviewed
+trial delta](PLAN.md#w-008-controlled-nmea-proposal) only in a separately
+approved attended restart. Do not introduce control keys, delete drift,
+alter the receiver or enable bootstrap for this experiment.
 
 ## Paused W-023 handoff
 
@@ -128,11 +153,11 @@ Review board evidence again on replacement.
 | W-001 | Review the two historical windows | AC-002 | Resolved | December 13 read-only assessment in this thread supplied the daily summaries in the plan. Missing validity limits their use to candidate selection. |
 | W-002 | Reconcile the .50 SSH key warning | AC-001 | Resolved | Original IP check failed. The operator corrected the saved key. Local lookup on December 13 matched the previously verified hostname fingerprint. Recheck identity at admission. |
 | W-003 | Identify a timestamped validity signal and qualify interval matching | AC-002 | Resolved | TPV and NMEA lacked explicit UTC resolution. Both native NAV-PVT windows below supplied 60 consecutive resolved epochs with matched TOFF, PPS and SHM. W-006 must independently establish daily coverage and exclusions. |
-| W-004 | Verify effective correction on startup | AC-001 | Conditional | The initial assumption applied only to the optional helper. December 13 inspection established direct ntpd startup after pairing on .51. If W-018 supports an NMEA correction, or a separately resumed UBX assessment supports one for its own schedule, qualify a new single-directive delta, effective readback, restart and restoration. Otherwise close with the zero-setting decision. Preserve .50 and default output. |
+| W-004 | Verify effective correction on startup | AC-001 | Resolved | [Zero retained](#december-25-fallback-decision). Reopen for an accepted calibration change. |
 | W-005 | Prepare and review bounded operation | AC-001–005 | Resolved | Short trial packaged and checked offline. See the review below. W-007 owns any live approval, consumption, recovery and acceptance. Record authority before contact. W-006 requires a separate measurement operation. |
 | W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | Blocked | Zero eligible UBX seconds on both days. Reassess before another operation. No candidate. |
 | W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | Deferred | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
-| W-008 | Reconcile permanent guidance and result | AC-005 | Open | At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
+| W-008 | Reconcile permanent guidance and result | AC-005 | Open | W-018 returned positive candidates on December 25. No permanent change. At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
 | W-011 | Decide whether to configure .51 at startup | AC-002–005 | Open | Deferred under W-019. Require a justified UBX trial, qualifying measurements and verified restoration before changing receiver initialization. If justified, separately qualify idempotent pre-GPSD configuration, UTC validation, SHM pairing and rollback. Otherwise retain current startup. No flash dependency or receiver save. Evaluate .50 independently. |
@@ -141,9 +166,109 @@ Review board evidence again on replacement.
 | W-014 | Prepare a distinct second readback | AC-001, AC-005 | Resolved | The first transient unit ended failed. Check the fixed name before submission. The sealed scope binds conditional release of the old failed unit, fresh stage, exact inputs, termination and service checks. |
 | W-015 | Separate periodic NAV-PVT from command replies | AC-001, AC-005 | Resolved | The poll-only worker rejects unsolicited UBX. Separate offline checks distinguish periodic frames, setter ACK and full rate readback. Live integration remains under W-010. |
 | W-016 | Reproduce receiver initialization on a fresh install | AC-001, AC-004, AC-005 | Open | If [W-011](PLAN.md#w-011-startup-proposal) proceeds, update the [fleet installer inputs](../../ntpsec/scripts/prepare-fleet-inputs.py) and [fresh-install procedure](../../ntpsec/docs/FLEET-QUALIFICATION.md). Before adoption, verify a clean .51 rebuild applies the accepted profile before GPSD without manual setup or retained receiver settings. Verify UTC and SHM pairing before ntpd, PPS selection afterward, unchanged .50 defaults and rollback. If W-011 is declined, record that decision and close without installer changes. |
-| W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Open | Follow the [installer assessment](#w-017-installer-assessment) independently of W-016. If a nonzero correction is accepted, verify rebuild, restart and rollback before permanent adoption. Otherwise record the decision under W-008 and close without calibration changes. |
-| W-018 | Serial fallback on the current NMEA schedule | OPT-002-04 | Monitoring | NTP P2. Keep zero. Compare the next complete pair and check startup behavior before proposing a change. |
+| W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Resolved | [Zero retained](#december-25-fallback-decision). Reopen for an accepted calibration change. |
+| W-018 | Serial fallback on the current NMEA schedule | OPT-002-04 | Resolved | [Static estimates](#static-correction-reassessment) returned to W-008. No setting changed. |
+| W-024 | Startup observation | Maintenance | Resolved | NTP and Monitoring, high. [Separate reboot and calibration evidence](#steady-state-and-startup). Confirm both hosts and master recovery. |
 | W-019 | UBX benefit assessment | W-006, W-007 | Deferred | NTP P3. Resume only if a documented validity or timing limitation warrants comparing NAV-PVT against NMEA. Require a defined improvement before proposing receiver changes. |
+
+## Steady state and startup
+
+December 25 initial review. The [static recalculation](#static-correction-reassessment) supersedes the zero recommendation.
+Calculate each host separately. Exclude December 17 (loss of PPS and
+incomplete samples) and December 22 (restart and settling) in full.
+Use complete UTC days with 1350 serial, selected PPS, clock and loop
+records, no clock error rows and no recorded restart. Exclude .50 on
+December 18 for six clock errors. Do not discard days for wide offsets.
+
+| December UTC | .50 median / width ms | .51 median / width ms |
+| --- | --- | --- |
+| 14 | −49.313 / 9.810 | −50.158 / 10.018 |
+| 15 | −49.258 / 10.878 | −50.084 / 10.710 |
+| 16 | −48.344 / 10.813 | −48.662 / 10.267 |
+| 18 | Excluded | −50.256 / 12.203 |
+| 19 | −49.369 / 10.684 | −50.588 / 10.775 |
+| 20 | −49.630 / 9.712 | −50.849 / 10.478 |
+| 21 | −49.063 / 11.565 | −50.350 / 13.831 |
+| 23 | −49.841 / 10.081 | −50.464 / 10.183 |
+| 24 | −49.480 / 13.165 | −50.544 / 11.173 |
+
+A descriptive correction from the median of daily medians is +49.341 ms
+on .50 and +50.350 ms on .51. Every predicted daily median fits ±2 ms.
+A constant cannot reduce the P5–P95 width. Seven of eight .50 and seven
+of nine .51 days fit 12 ms. The specific December 23–24 pair passes
+the median and width screens on .51. December 24 misses on .50. The
+longer record still contains excessive widths and excursions on .51.
+This is a recommendation, not a new all-days acceptance rule. Clock
+rows cannot certify per-epoch UTC validity. Revisit the cause of the
+wide days before adopting a permanent correction.
+
+W-024. December 22 protostats show initial SHM(0) selection followed by
+a −389.355 ms clock step on .50 and +181.565 ms on .51. First PPS
+selection followed ntpd restart by 46.641 and 15.211 seconds respectively.
+First selection alone does not establish settling. Keep these events
+out of the estimator. Evaluate initial clock safety and PPS recovery
+separately on the next boot. No restart is required for calibration.
+
+The December 25 read found both PPS sources selected at reach 377,
+stratum one and leap zero. .50 exhausted Munin restarts when its ULA
+was unavailable on December 22. .51 Munin was running. Both timers
+moved after the reboot. Private w060-ntp-20261225 holds the paired
+operating inputs and network readback through maintenance reconciliation.
+The enabled IPv4 redirect and matching source NAT target .50.
+
+## Static correction reassessment
+
+December 25, corrected after Aaron identified the conflation of startup
+settling and static bias. Under OPT-002-04 the estimator is the negative
+median of settled SHM(0) samples with time1 zero. No reboot is required.
+Use the eligibility rules above and keep every eligible offset. A fresh
+read of both hosts' peerstats verified 1,350 serial samples and 1,350
+selected PPS records per included day. Fit December 14–21 first, then
+predict December 23 and 24 without refitting.
+
+| Host | Fit correction (ms) | Dec 23 residual / width (ms) | Dec 24 residual / width (ms) | All settled samples | Pooled candidate (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| .50 | +49.1475 | −0.6931 / 10.0814 | −0.3327 / 13.1651 | 10,800 | +0.049279 |
+| .51 | +50.1618 | −0.3025 / 10.1834 | −0.3825 / 11.1735 | 12,150 | +0.050238 |
+
+Both held-out median pairs pass ±2 ms. Only .50 on December 24 exceeds
+12 ms width. A constant shifts location but leaves width unchanged.
+The earlier table weights daily medians, explaining its different estimates.
+Use pooled samples for the static estimates. Zero leaves a repeatable bias.
+The held-out results are predictions, not observations after adjustment.
+W-008 retains UTC validity, actual selection and PPS-loss behavior for
+a separately authorized trial. Startup safety belongs to W-024. Keep
+installed values until a change is reviewed. W-023 remains paused.
+
+## December 25 fallback decision
+
+Historical recommendation superseded by the [static correction reassessment](#static-correction-reassessment).
+
+W-018 and W-008. Keep zero on j2-svntp1. The December 22 recommendation
+was tested against both requested complete UTC days. Signed SHM(0)
+offsets use inclusive percentiles in milliseconds.
+
+| December | Count | Min | P5 | Median | P95 | Max | Width |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 23 | 1350 | -69.083 | -55.605 | -50.464 | -45.421 | -42.338 | 10.183 |
+| 24 | 1350 | -72.052 | -56.296 | -50.544 | -45.123 | -40.915 | 11.173 |
+
+Adding 50.162 ms predicts medians of −0.302 and −0.382 ms. Both days
+pass the ±2 ms median and 12 ms width screens. The worst corrected
+excursion would still be −21.890 ms. Selection after correction is
+unknown. Both days had 1350 PPS selections, loop and SHM(2) clock rows
+each, zero clock error rows and peak absolute loop offsets of 0.102
+and 0.070 ms. The [switch gap](../../../homelab-monitoring-observability/changes/2026-12-20-munin-contact-assurance/RESULT.md#december-24-switch-maintenance)
+did not interrupt these series. No startup appeared in the reviewed
+journal. Neither day resolves December 22 startup selection or proves
+per-epoch UTC validity.
+
+The 09:03 CST ntpviz publication showed one and seven day medians of
+−50.442 and −50.180 ms with widths 12.005 and 12.375 ms. These rolling
+windows differ from UTC days. Munin showed synchronized stratum one,
+PPS selected, reach 255 and passing jitter and offset. The [steady-state reassessment](#steady-state-and-startup) supersedes
+the earlier use of startup offsets in this decision. Preserve the
+default on rebuild. The trial and receiver holds remain independent.
 
 ## W-018 serial fallback assessment
 
@@ -1046,22 +1171,67 @@ schedule with disposable state. Do not extend the consumed R4 grant.
   "project": "serial-shm-trial",
   "owner": "homelab-ntp",
   "status": "in-progress",
-  "last_reconciled": "2026-12-22",
-  "next_action": "W-018",
-  "blocked_by": [],
+  "last_reconciled": "2026-12-25",
+  "next_action": "W-008",
+  "blocked_by": ["W-023 solo trial needs independent recovery and production coverage. W-018 review complete."],
   "decisions": [],
-  "reviews": [
-    {
-      "task": "W-018",
-      "due": "2026-12-25",
-      "kind": "review",
-      "resume": "2026-12-25T09:00-06:00",
-      "reminder": "verified",
-      "owner": "Aaron",
-      "step": "Resume Codex to compare December 23 and 24 UTC and recommend whether to correct SHM(0). No console needed.",
-      "evidence": "Review retained peerstats, clockstats, loopstats, ntpviz, Munin and startup events promptly if missed.",
-      "deadline": null
-    }
-  ]
+  "reviews": []
 }
 ```
+
+## W-024 execution
+
+December 25. Aaron approved the reviewed pair and one Munin start for
+the observed bind error plus one after each boot for the same cause.
+Private w060-ntp-20261225 holds the reviewed manifest, attempt markers,
+bounded observations and exit statuses through operation reconciliation.
+Both peers served PPS with reach 377 and responded over both families.
+.50 Munin recovered on the assigned addresses. The first master query
+had a quoting error. Corrected reads returned synchronized PPS on both
+nodes over IPv4 and IPv6. .51 returned after one boot, initially selected
+serial time, then an authenticated network peer, then PPS. Keep these
+startup samples out of the steady-state comparison.
+
+At 10:33:33 CST .51 showed PPS offset +0.132 ms, peer jitter 0.379 ms,
+reach 377, three authenticated peers and no leap warning. PPS selection
+began 56.030 seconds after ntpd restart. No step appeared in protostats.
+Both clients and both master paths passed again before .50. This is
+service recovery. The loop filter still showed startup history.
+
+The .50 SSH check passed at 10:34:25. NTP was still starting. A
+client received no eligible response during the startup step. Dual-stack
+stratum 1 replies returned by 10:35:37 with about 39 ms between nodes.
+Munin returned without manual intervention.
+
+OBS-05. The .50 boot changed the four-week forecast. The postboot
+timer settled on December 25 at 11:18:02 CST after the initial step.
+Aaron should resume Codex January 22 at 13:00 CST to check the actual
+trigger, retained maintenance receipt and next timer. No console or
+rerun. If missed, inspect retained evidence promptly and record gaps.
+Recalculate on another reboot. The scheduler confirmed the replacement
+in both views. Only the unchanged December 31 definition was retired.
+Seven remained. Notification retains the verified w060-ntp-20261225
+receipt through delivery and retirement.
+
+[Notification W-039](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#december-25-replacement-alert-gap)
+owns missing .50 Munin contacts. The master collected both nodes.
+Kuma recorded both outages. Do not equate collection with alerting.
+
+At 10:56 CST .50 passed after a −201.052 ms startup step and first
+PPS selection about 43 seconds after ntpd restart. PPS offset was
+−1.964 ms with 0.936 ms peer jitter. Both nodes had reach 377, leap 0,
+stratum 1, three authenticated peers and matching reviewed inputs.
+The master fetched both over both families and independent clients
+agreed within 2 ms. Both boot transitions and recoveries met W-024.
+No calibration changes. Omit December 25 from full-day comparisons.
+
+The older phase4-maintenance-execution-20261203-v1 outcome was
+unavailable at the former readiness link. NTP owns locating the
+original before relying on that historical receipt. Current scheduling
+uses the December 25 timer readback.
+
+December 25 CST. Both postboot leap jobs exited successfully, .51
+at 11:05:05 and .50 at 11:18:03 by start time. The next timers read
+January 22 at 11:17:29 and 11:26:14 CST respectively. Both still
+served PPS at stratum one with reach 377. The verified 13:00 CST
+review follows both forecasts. These starts do not prove recurrence.

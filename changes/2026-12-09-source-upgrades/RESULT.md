@@ -87,3 +87,40 @@ remain the basis of December 9 acceptance. Independent re-verification of
 the exact historical output is unavailable. Preserve the original links for
 provenance. Reopen on discovery. December 14 recurrence and the separate
 December 9 reporting-verifier gap remain independent.
+
+## W-018 offline qualification
+
+December 25. The maintained source sent release bodies over HTTP. The
+candidate now uses a fixed HTTPS host and path, system trust, a separate
+systemd password per node and a pending marker before POST. No automatic
+retry or redirect. Both proposed accounts in the
+[registry](../../../homelab-notification/apprise-api/configs/fleet-senders.json)
+passed actual Python HTTPS requests to network-disabled Caddy using a
+disposable trusted certificate, two loopback source addresses and separate
+bcrypt imports. Both rejected absent, incorrect and cross-account credentials,
+GET and a query variant. Caddy terminated at a local 200 response.
+Existing installed units and the serving edge remain unchanged. No real
+credential, upstream delivery, HA acceptance or scanner result is implied.
+
+Follow [fleet onboarding](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#add-a-sender).
+Before installation check actual source addresses against both proxies,
+pair dedicated imports outside existing globs, test both address families
+and obtain scoped approval. Preserve history and return one authorized
+receipt and first scheduled outcome per node to W-034. No receiver change.
+
+## W-018 network preflight
+
+December 25. Both trusted host profiles resolved the dual-stack Apprise
+VIP. Both checker timers were active. All twelve TLS handshakes
+to the two proxies and VIP over IPv4 and IPv6 validated the expected
+name and same wildcard. Each client socket selected its registered
+source. No POST. Proxy-side identity, actual verifier custody, HA release,
+client rollout, receipts and scheduled acceptance remain open.
+See the [activation proposal](PLAN.md#w-018-activation-proposal).
+
+## W-018 replacement
+
+December 25. Aaron directed progression. [Caddy W-069](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement)
+returned isolated sender, matcher and verifier checks. Use primary-first route replacement after confirming exposure controls. Stage two private pairs under the reviewed HA procedure. Keep
+installed HTTP callers until dual-stack edge and per-sender delivery pass.
+No credential installation or production activation occurred.

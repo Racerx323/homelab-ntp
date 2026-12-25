@@ -83,8 +83,8 @@ not add Keepalived, VRRP, or another NTP HA layer.
 Use the `hardware.gnss` records for [j2-svntp](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp.yaml)
 and [j2-svntp1](../../../homelab-server-configs/inventory/prod/hosts/j2-svntp1.yaml)
 for HAT capabilities and revision matching. Keep startup, calibration
-and recovery policy here. Consult the [ntp datasheet](Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf)
-for .50. For .51 the [ntp1 datasheet](Uputronics%20Raspberry%20Pi%20GPS%20RTC%20Board%20Datasheet-ntp1.pdf)
+and recovery policy here. Consult the [ntp datasheet](REFERENCE-LIBRARY.md) (`Uputronics_Raspberry_Pi_GPS_RTC_Board_Datasheet_ntp.pdf`)
+for .50. For .51 the [ntp1 datasheet](REFERENCE-LIBRARY.md) (`Uputronics Raspberry Pi GPS RTC Board Datasheet-ntp1.pdf`)
 specifies time pulse on BCM GPIO18,
 physical header pin 12, and an RV-3028-C7 RTC at I2C address 0x52. Its serial
 example uses 115200 baud. These are vendor wiring inputs for preparation;
@@ -98,7 +98,7 @@ identified its 2018 marking and confirmed that it is in use and works. He
 reports that this model is no longer available and selected the Raspberry Pi
 PoE+ HAT as its replacement **upon failure**, not as a rebuild prerequisite.
 On December 6, Aaron confirmed that both hosts use the original
-Raspberry Pi PoE HAT. Its [product brief](Raspberry-Pi-PoE_HAT-Product-Brief.pdf)
+Raspberry Pi PoE HAT. Its [product brief](REFERENCE-LIBRARY.md) (`Raspberry-Pi-PoE_HAT-Product-Brief.pdf`)
 rates it as an IEEE 802.3af Class 2 device. The [fleet inventory](../../../homelab-server-configs/inventory/README.md#ntp-fleet-records)
 records the separate switch-reported class for each port.
 
