@@ -27,7 +27,8 @@ approval or execution bundle exists yet.
    the HA lifecycle before selecting a serving change.
 3. Stage inactive verifiers for .51 then .50 on both proxies.
    Use the existing primary-first replacement procedure for the route
-   only after confirming separate preparation and exposure are installed.
+   with the hash-bound staged publisher. Confirm separate preparation
+   and exposure in the payload. The installed default lacks this split.
    Verify A before exposure, then B and the VIP. Stop if early replication
    is possible. Reserve standby-first order for platform maintenance. Verify both
    proxy routes, VIP and backend health before activating j2-svntp1,
