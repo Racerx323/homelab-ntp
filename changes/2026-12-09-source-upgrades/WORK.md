@@ -8,7 +8,7 @@ December 19. W-019 resolved for both timers. The .51 checker reported a legacy l
 
 ## Next action
 
-W-018. [Offline edge passed](RESULT.md#w-018-replacement). [Client TLS passed](RESULT.md#w-018-network-preflight). Bind sender custody and the two inactive operations after [isolated staging](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement). Complete HA candidate review under the [activation proposal](PLAN.md#w-018-activation-proposal). No live staging yet.
+W-018. [Offline edge passed](RESULT.md#w-018-replacement). [Client TLS passed](RESULT.md#w-018-network-preflight). Bind first issuance and the two inactive operations following [custody qualification](RESULT.md#w-018-custody-review) after [isolated staging](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement). Complete HA candidate review under the [activation proposal](PLAN.md#w-018-activation-proposal). No live staging yet.
 
 ## W-019 scheduled checks
 

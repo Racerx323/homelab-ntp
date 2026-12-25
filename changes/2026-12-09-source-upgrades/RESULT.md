@@ -124,3 +124,14 @@ December 25. Aaron directed progression. [Caddy W-069](../../../homelab-server-c
 returned isolated sender, matcher and verifier checks. Use primary-first route replacement after confirming exposure controls. Stage two private pairs under the reviewed HA procedure. Keep
 installed HTTP callers until dual-stack edge and per-sender delivery pass.
 No credential installation or production activation occurred.
+
+## W-018 custody review
+
+Both hosts have active timers, idle checkers, no pending delivery marker
+and no sender credential. The preferred route used the expected source
+for each. The [pair controller](https://github.com/Racerx323/homelab-notification/blob/main/apprise-api/scripts/pair_sender.py)
+now binds host, boot, credential directory and mode to the approved scope.
+Local disposable .51 then .50 handoffs passed both verifier checks.
+Two live edges had the same release and five existing accounts. Staging
+needs independent first issuance and separately bound inactive operations.
+No live key creation, route selection, delivery or installation.

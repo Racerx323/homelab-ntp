@@ -2,8 +2,10 @@
 
 ## Current position
 
-December 25. Aaron accepted .51 first. [Startup comparison](#w-008-startup-comparison)
-found the installed helper is inactive. The direct daemon reads the final file. No host change.
+December 25. The [W-008 attended correction](#w-008-attended-result)
+on .51 completed. Both hosts serve PPS with the original zero correction.
+Both started with all sources. [W-025](#w-025-startup-parity) tracks the missing .51 cold-start policy. W-014 closed.
+No permanent correction, reboot, PPS removal or receiver change.
 
 December 25. [W-018 comparison](#december-25-fallback-decision)
 supports a positive [static correction](#static-correction-reassessment) on each host. Both maintenance reboots subsequently passed. W-019
@@ -13,6 +15,52 @@ remains deferred. Preserve the failed W-006 and paused W-023.
 requested full reboots. Aaron approved both on December 25 with console
 attendance, accepting the .50 redirect interruption. The .50 Munin bind
 failure recovered after the approved start. Neither event changes the W-018 correction estimate.
+
+### W-008 admission reassessment
+
+Two preflight failures occurred before worker admission. .50 needs
+privileged configuration readback and both ntpq outputs use a numeric
+NTS cookie count in the type column. Both independent clients passed
+and the native rows had PPS, full reach and three authenticated servers.
+No mutation occurred. Correct the read and recognize positive numeric
+cookie counts together with authenticated reachable associations.
+Recheck retained rows, both exact file transitions and controller exit
+through restoration. Repeat native admission. The remaining native
+uncertainty is actual reacquisition after the bounded service interruption.
+
+## W-008 attended result
+
+December 25 CST. Aaron attended and approved consecutive valid NMEA
+RMC seconds plus three authenticated upstreams for this offset check.
+The unchanged schedule cannot show UBX fullyResolved. The admission
+corrections above passed. Both hosts had the same ntp.conf, service
+unit and acquisition gate. Only .50 has the version 3 conditional startup policy.
+The .51 direct supervisor stayed in place. No reboot or receiver writes.
+
+The .51 restart with SHM(0) time1 +0.050238 s completed at 14:06:41.
+The worker restored the original bytes and restarted at 14:14:59,
+well before minute 30. Both starts briefly reported unsynchronized
+clocks. No logged step, panic or unexpected restart.
+At 14:23:47 both hosts had continuous boots, selected PPS, reach 377
+on both sources, leap zero, stratum one, three authenticated servers
+and successful independent IPv4 and IPv6 probes. The final file matched
+the backup. Five consecutive valid RMC seconds passed again.
+
+Eight distinct SHM(0) peerstats polls before the change had a median
+of −52.072 ms. Eight during the correction had a median of −0.550 ms
+and ranged from −2.052 to +0.959 ms. After restoration, nine serial polls had a median of −51.149 ms.
+These transition samples support the direction and scale only. Exclude
+December 25 from settled comparisons. Two complete corrected UTC days,
+receiver validity and separate fallback testing remain unproven.
+No change to installation defaults. W-023 remains paused.
+
+NTP owns private receipts under shm51-attended-20261225.CkNiHEfb
+and the two preceding preflights until W-008 disposition. Retain the
+root-only volatile backup under /run/ntp-shm51-attended on .51.
+The private receipt includes both consumed scripts verified against
+the original input manifest. Do not replay. The offline install
+fixture reported parent drift during concurrent tests. The full NTP
+suite passed separately with private TMPDIR and unchanged checks.
 
 ## Prior receiver and supervision work
 
@@ -44,9 +92,12 @@ Only controlled Monitoring tests may supply test evidence.
 
 ## Next action
 
+W-025. Bind the .51 helper refresh to the installed release and rehearse recovery after [offline checks](#w-025-local-results). Preserve zero
+correction on both hosts. Keep the W-008 calibration decision separate.
+
 W-024. [Both reboots passed](#w-024-execution). Both postboot jobs passed. OBS-05 awaits the January 22 recurrence. No replay.
 
-W-008. [Controlled NMEA proposal](PLAN.md#w-008-controlled-nmea-proposal) starts with .51. Review the attended service interruption, UTC evidence and timed recovery before admission. Keep .50 unchanged. W-023 requires
+W-008. [Controlled NMEA proposal](PLAN.md#w-008-controlled-nmea-proposal) passed the brief .51 check. Aaron approved [two settled days](PLAN.md#extended-offset-trial) after startup parity and independent recovery qualification. Keep zero and leave .50 unchanged pending its spread and redirect review. W-023 requires
 separate recovery proof and authorization before any trial. The December
 25 review and reminder retirement are complete.
 
@@ -157,7 +208,7 @@ Review board evidence again on replacement.
 | W-005 | Prepare and review bounded operation | AC-001–005 | Resolved | Short trial packaged and checked offline. See the review below. W-007 owns any live approval, consumption, recovery and acceptance. Record authority before contact. W-006 requires a separate measurement operation. |
 | W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | Blocked | Zero eligible UBX seconds on both days. Reassess before another operation. No candidate. |
 | W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | Deferred | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
-| W-008 | Reconcile permanent guidance and result | AC-005 | Open | W-018 returned positive candidates on December 25. No permanent change. At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
+| W-008 | Reconcile permanent guidance and result | AC-005 | Open | [Short .51 trial](#w-008-attended-result) completed and zero restored. Two settled corrected days and explicit UTC resolution remain open. At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
 | W-011 | Decide whether to configure .51 at startup | AC-002–005 | Open | Deferred under W-019. Require a justified UBX trial, qualifying measurements and verified restoration before changing receiver initialization. If justified, separately qualify idempotent pre-GPSD configuration, UTC validation, SHM pairing and rollback. Otherwise retain current startup. No flash dependency or receiver save. Evaluate .50 independently. |
@@ -169,7 +220,29 @@ Review board evidence again on replacement.
 | W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Resolved | [Zero retained](#december-25-fallback-decision). Reopen for an accepted calibration change. |
 | W-018 | Serial fallback on the current NMEA schedule | OPT-002-04 | Resolved | [Static estimates](#static-correction-reassessment) returned to W-008. No setting changed. |
 | W-024 | Startup observation | Maintenance | Resolved | NTP and Monitoring, high. [Separate reboot and calibration evidence](#steady-state-and-startup). Confirm both hosts and master recovery. |
+| W-025 | Align .51 startup with fleet policy | Maintenance | Open | NTP P1. [Qualify both drift states](#w-025-startup-parity) and verify installed and rebuilt behavior before closure. |
 | W-019 | UBX benefit assessment | W-006, W-007 | Deferred | NTP P3. Resume only if a documented validity or timing limitation warrants comparing NAV-PVT against NMEA. Require a defined improvement before proposing receiver changes. |
+
+## W-025 startup parity
+
+December 25. Aaron requested consistent startup. Read-only checks
+matched the .50 promotion record to the active supervisor. It reported
+ordinary startup with drift present. The .51 runtime lacks pps_startup.
+Matching ntp.conf files mask a difference when learned drift is absent.
+The earlier description of .50 as always starting PPS first was incorrect.
+
+Use the [fleet policy](../../ntpsec/docs/FLEET-QUALIFICATION.md#first-start-commissioning-status)
+as the target. Compare the .51 supervisor, helpers, runtime inputs and
+fresh-install output with version 3. Reconcile the architecture guide's
+[production policy](../../ntpsec/docs/ntp-architecture-deployment-plan-v1.0.md#production-startup-policy)
+with the conditional cold-start path. Qualify ordinary startup with valid
+drift, PPS first with absent drift, rejection of unsafe drift and recovery
+offline. Preserve host-specific SHM mapping and the learned drift file.
+
+Before changing .51, review the interruption and recovery plan with Aaron.
+Verify effective startup, preferred PPS, full reach, authenticated upstreams
+and dual-stack clients while .50 remains healthy. Require reproducible
+rebuild evidence. No live drift deletion, receiver change or offset trial.
 
 ## Steady state and startup
 
@@ -1172,7 +1245,7 @@ schedule with disposable state. Do not extend the consumed R4 grant.
   "owner": "homelab-ntp",
   "status": "in-progress",
   "last_reconciled": "2026-12-25",
-  "next_action": "W-008",
+  "next_action": "W-025",
   "blocked_by": ["W-023 solo trial needs independent recovery and production coverage. W-018 review complete."],
   "decisions": [],
   "reviews": []
@@ -1235,3 +1308,19 @@ at 11:05:05 and .50 at 11:18:03 by start time. The next timers read
 January 22 at 11:17:29 and 11:26:14 CST respectively. Both still
 served PPS at stratum one with reach 377. The verified 13:00 CST
 review follows both forecasts. These starts do not prove recurrence.
+
+## W-025 local results
+
+December 25. Both hosts retained valid drift files and the same serial
+and preferred PPS directives. Only .50 included version 3 and upstreams.
+The .51 mirror plus those two inputs matched the entire .50 runtime.
+All 96 startup, fleet input, acquisition, service cutover and release
+tests passed. The new comparison caught a test expectation using an
+abbreviated diagnostic. Correcting it confirmed that a correction
+alone fails admission. Pairing the exact corrected NMEA command with
+the final file preserved the PPS bootstrap and reversed to zero.
+
+The live .51 refresh still needs the matching installed release, SHM
+helper build and recovery rehearsal. The comparison did not install
+a runtime trial selector. Keep the extended trial approved and idle
+until host-local recovery and the paired promotion path are qualified.

@@ -1323,11 +1323,13 @@ old network profile or NTP config onto the new image is not a rollback.
 
 ### Production startup policy
 
-The approved production policy starts NTPsec against the complete final host
-configuration: preferred PPS, selectable NMEA and all three NTS upstreams are
-configured at daemon launch. NTPsec performs source selection and clock
-discipline. The PPS-first promotion policy above applies to the monitoring
-trial, not routine production starts, service restarts or boots.
+The [version 3 fleet policy](FLEET-QUALIFICATION.md#first-start-commissioning-status)
+checks local drift before starting ntpd. With valid saved drift, start
+preferred PPS, selectable NMEA and all three NTS upstreams together.
+With absent drift, acquire PPS first and promote in the same process.
+Reject unsafe or invalid drift and preserve it for investigation. Legacy
+direct installations always use the final configuration after pairing.
+Check the installed supervisor and runtime policy before inferring behavior.
 
 Preserve and reuse NTPsec's learned drift file; do not delete it or require
 cold-start frequency events on restart. Keep the GPSD serial/PPS functionality
@@ -1335,7 +1337,7 @@ gate and existing source restrictions. In production, receiver acquisition is a
 pending state with no elapsed-time shutdown deadline. Use bounded 30-second
 observation windows until five distinct leap-0 serial/PPS timestamp matches pass
 on the accepted SHM units. Keep GPSD running while acquiring; ntpd starts after
-pairing passes, with all configured sources. NTP convergence remains a separate
+pairing passes, using the selected policy. NTP convergence remains a separate
 acceptance check and degraded timing does not impose a shutdown deadline.
 Observe every 30 seconds while converging or degraded and every 300 seconds
 when ready, using fresh records identified by boot and daemon invocation.

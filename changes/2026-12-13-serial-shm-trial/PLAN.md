@@ -669,3 +669,27 @@ Do not install the trial into either fresh-host profile.
    does not establish actual fallback or independent absolute UTC.
    Require a separate decision for PPS-loss testing or permanent adoption.
    W-017 owns accepted fresh-install and recovery coverage.
+
+## Extended offset trial
+
+December 25. Aaron approved .51 only, +0.050238 s, two complete
+settled UTC days after W-025. Preserve .50, PPS preference, receiver
+settings and learned drift. The former attended controller is consumed.
+
+1. Verify both hosts at zero, authenticated peers, GNSS UTC, both client
+   families, free space and retention of peer, loop and clock statistics.
+   Compare the refreshed profile against both the final configuration
+   and the cold promotion command. Reject any mismatch.
+2. Before the interruption, rehearse host-local restoration of the exact
+   baseline and service restart on expiry, control loss and unsafe health.
+   Prove it without workstation, alert delivery or operator intervention.
+   Bind the backup, candidate, boot and unit identity. Stop on drift.
+   Verify independent detection and a named responder through recovery.
+3. Attend activation and apply the W-008 selection and client limits.
+   Exclude the transition day. Start at the first UTC midnight after
+   qualification. Fix the end at the second following UTC midnight.
+   Do not extend to replace gaps. On client failure, loss of PPS after
+   selection, upstream disagreement or observer loss, restore early.
+4. Verify exact zero and both hosts after restoration. Retain the original
+   failure if interrupted. Apply W-008 daily criteria separately. Record
+   receiver UTC limitations. No permanent adoption or PPS-loss testing.

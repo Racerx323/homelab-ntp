@@ -49,6 +49,25 @@ def qualified():
 
 
 class PolicyTests(unittest.TestCase):
+    def test_second_host_refresh_and_offset_command_pair(self):
+        runtime = json.loads((ROOT/'configs/j2-svntp1-timeservice.json').read_bytes())
+        primary = json.loads((ROOT/'configs/j2-svntp-timeservice.json').read_bytes())
+        for key in ('pps_startup', 'pps_upstreams'):
+            runtime[key] = primary[key]
+        self.assertEqual(runtime, primary)
+        raw = (ROOT/'configs/j2-svntp-ntp.conf').read_bytes()
+        pps, serial, _, commands = s.fleet_sources(runtime)
+        self.assertEqual((pps, serial), (2, 0))
+        key = Path('/run/ntpsec-startup/control.key')
+        baseline = s.bootstrap(raw, key, s.PPS, commands)
+        corrected = commands[0] + ' time1 0.050238'
+        trial = raw.replace(commands[0].encode(), corrected.encode())
+        with self.assertRaisesRegex(ValueError, 'exact final selectable profile'):
+            s.bootstrap(trial, key, s.PPS, commands)
+        paired = (corrected, *commands[1:])
+        self.assertEqual(s.bootstrap(trial, key, s.PPS, paired), baseline)
+        self.assertEqual(trial.replace(corrected.encode(), commands[0].encode()), raw)
+
     def test_fleet_uses_observed_units_and_upstreams_through_promotion(self):
         config = {'startup_gate': {'units': {'TOFF': 'NTP4', 'PPS': 'NTP7'}},
                   'pps_upstreams': ['a.example.test', 'b.example.test', 'c.example.test']}
