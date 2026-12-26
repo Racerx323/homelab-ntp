@@ -2,10 +2,23 @@
 
 ## Current position
 
-December 25. The [W-008 attended correction](#w-008-attended-result)
-on .51 completed. Both hosts serve PPS with the original zero correction.
-Both started with all sources. [W-025](#w-025-startup-parity) tracks the missing .51 cold-start policy. W-014 closed.
-No permanent correction, reboot, PPS removal or receiver change.
+December 25, 22:47 CST. [Jetson timing review](#jetson-timing-review)
+completed. Keep the operation retired. No new trial authorized.
+
+December 25, 22:14 CST. [W-008B failed during capture](#w-008b-early-recovery).
+Automatic restoration returned .51 to zero. Recovery verified and
+temporary access retired at 22:21 CST. No corrected day qualified.
+
+## Previous position
+
+December 25 evening. W-008. Aaron approved the [trial correction](#w-008-network-reach).
+The earlier capture test bypassed health evaluation. The revised check
+passed the tested AC-004 cases and native readback. Daily limits remain open.
+No trial authority.
+
+December 25 evening. [W-008 failed acquisition](#w-008-december-25-activation).
+Automatic zero restoration and dual-stack responses passed. Independent recovery and retirement passed. [Startup parity](#w-025-production-parity)
+stands. W-014 closed. W-023 remains paused.
 
 December 25. [W-018 comparison](#december-25-fallback-decision)
 supports a positive [static correction](#static-correction-reassessment) on each host. Both maintenance reboots subsequently passed. W-019
@@ -92,14 +105,12 @@ Only controlled Monitoring tests may supply test evidence.
 
 ## Next action
 
-W-025. Bind the .51 helper refresh to the installed release and rehearse recovery after [offline checks](#w-025-local-results). Preserve zero
-correction on both hosts. Keep the W-008 calibration decision separate.
+W-008. Review Jetson session latency and the single timeout rule before
+a fresh decision. No replay. The December 28 intervention no longer applies.
 
-W-024. [Both reboots passed](#w-024-execution). Both postboot jobs passed. OBS-05 awaits the January 22 recurrence. No replay.
-
-W-008. [Controlled NMEA proposal](PLAN.md#w-008-controlled-nmea-proposal) passed the brief .51 check. Aaron approved [two settled days](PLAN.md#extended-offset-trial) after startup parity and independent recovery qualification. Keep zero and leave .50 unchanged pending its spread and redirect review. W-023 requires
-separate recovery proof and authorization before any trial. The December
-25 review and reminder retirement are complete.
+W-024. [Both reboots passed](#w-024-execution). Both postboot jobs passed.
+December 25 review and reminder retirement complete. OBS-05 awaits the
+January 22 recurrence. No replay.
 
 ## W-008 startup comparison
 
@@ -208,7 +219,7 @@ Review board evidence again on replacement.
 | W-005 | Prepare and review bounded operation | AC-001–005 | Resolved | Short trial packaged and checked offline. See the review below. W-007 owns any live approval, consumption, recovery and acceptance. Record authority before contact. W-006 requires a separate measurement operation. |
 | W-006 | Measure the baseline and decide whether to proceed | AC-002–005 | Blocked | Zero eligible UBX seconds on both days. Reassess before another operation. No candidate. |
 | W-007 | Evaluate volatile UBX and verify restoration | AC-003–005 | Deferred | Automatic reversal and current health verified. The timed restored checkpoint is missing. Leave acceptance open. |
-| W-008 | Reconcile permanent guidance and result | AC-005 | Open | [Short .51 trial](#w-008-attended-result) completed and zero restored. Two settled corrected days and explicit UTC resolution remain open. At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
+| W-008 | Reconcile permanent guidance and result | AC-005 | Open | [Short .51 trial](#w-008-attended-result) completed and zero restored. [First extended acquisition failed](#w-008-december-25-activation). [W-008B failed](#w-008b-early-recovery). Two settled corrected days and explicit UTC resolution remain open. At closeout record each outcome and any unresolved items. If a supported path changes, update OPERATIONS and fleet qualification. A separately accepted permanent correction also needs host inputs, mirror, rebuild verification and history. |
 | W-009 | Establish receiver identity and active settings | AC-001 | Resolved | Board record, firmware, protocol and the 13 replies establish the RAM-only baseline. Revalidate at live admission. The probable M8030 identification adds context only. |
 | W-010 | Qualify receiver access and reversal | AC-001, AC-005 | Resolved | Offline integration and independent recovery checked below. W-005 owns admission and live service checks. W-007 retains native activation and restoration acceptance. |
 | W-011 | Decide whether to configure .51 at startup | AC-002–005 | Open | Deferred under W-019. Require a justified UBX trial, qualifying measurements and verified restoration before changing receiver initialization. If justified, separately qualify idempotent pre-GPSD configuration, UTC validation, SHM pairing and rollback. Otherwise retain current startup. No flash dependency or receiver save. Evaluate .50 independently. |
@@ -220,7 +231,7 @@ Review board evidence again on replacement.
 | W-017 | Fresh-install support for accepted serial offset calibration | AC-001, AC-003–005 | Resolved | [Zero retained](#december-25-fallback-decision). Reopen for an accepted calibration change. |
 | W-018 | Serial fallback on the current NMEA schedule | OPT-002-04 | Resolved | [Static estimates](#static-correction-reassessment) returned to W-008. No setting changed. |
 | W-024 | Startup observation | Maintenance | Resolved | NTP and Monitoring, high. [Separate reboot and calibration evidence](#steady-state-and-startup). Confirm both hosts and master recovery. |
-| W-025 | Align .51 startup with fleet policy | Maintenance | Open | NTP P1. [Qualify both drift states](#w-025-startup-parity) and verify installed and rebuilt behavior before closure. |
+| W-025 | Align .51 startup with fleet policy | Maintenance | Resolved | [Production parity](#w-025-production-parity) and [rebuild qualification](#w-025-local-results) passed. |
 | W-019 | UBX benefit assessment | W-006, W-007 | Deferred | NTP P3. Resume only if a documented validity or timing limitation warrants comparing NAV-PVT against NMEA. Require a defined improvement before proposing receiver changes. |
 
 ## W-025 startup parity
@@ -591,425 +602,38 @@ healthy fallback and unchanged output for other hosts. Verify rollback
 to the previous setting. Reconcile the host mirror, installation guidance
 and evidence under W-008.
 
-## W-006 offline preparation
+## Earlier receiver operations
 
-Qualify a fresh operation for two UTC days. Check whether the retained
-GPSD, SHM and receiver records survive stream segmentation and exact
-midnight boundaries. Verify that clock steps, missed observations,
-inadequate storage, service drift and late convergence cannot produce
-an accepted day. Verify independent cleanup on completion or failure.
-The short operation remains consumed. Preparation alone granted no live authority.
+The December 13 convergence failure remains recorded. Automatic recovery
+restored service. Neither UTC day qualified and the attended checkpoint
+was missed. Preserve the no-replay hold and the private receipts.
+The published sections below retain the original approvals, observation
+limits and failure details. Use W-025 for startup and W-008 for offset
+work. Neither authorizes a receiver change.
 
-December 13 review for `receiver-trial-51-baseline-20261214-v1`
-under `/home/aaron/code/.local-evidence/homelab-ntp/current/`.
-The sibling `-qualification` directory holds local test output.
-The `-run` path holds fresh evidence under the approval above.
+## [W-006 offline preparation](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#w-006-offline-preparation)
 
-| Reviewed input | SHA-256 |
-| --- | --- |
-| manifest.sha256 | `45a44bb7b92f68f21569102bfaaaa8e067b4d9edb7d63a7b95acb053a40794a7` |
-| stage.sha256 | `c43b41516888b60aa441f766d48f7c2e4300f91415ead2ebf2fc65dc3bb3b4b6` |
+## [December 13 short trial result](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#december-13-short-trial-result)
 
-Verified snapshot files against working sources on
-`f3cab30f37913ee3686133da7b4940491fbd81c2`. The new policy binds
-the retained protected blocks and installed hashes to fresh dates.
-Local key comparison matched. No boot ID carried forward.
-The flattened stage passed import, six retained health comparisons,
-simulated launch, monitor receipt, replay refusal and systemd unit
-syntax checks. The independent recovery entry remains unchanged.
+## [W-005 short operation review](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#w-005-short-operation-review)
 
-Replayed the retained binary streams through split reads and through
-the capture loop with simulated time and health. All 60 joined epochs
-matched. Accelerated accounting covered four hours plus 172,800 seconds
-with exclusions on both sides of midnight. Checked deadline, space,
-clock, receipt and recovery limits. All applicable pre-commit checks
-passed, including independent recovery tests. The parent workspace
-verifier could not identify a Git repository.
+## [W-010 integration](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#w-010-integration)
 
-Only live evidence can establish space, actual systemd rendering,
-workstation continuity, long-run stream delivery, convergence, eligible
-peerstats intervals and recovery. Confirm operator coverage through
-early abort or normal restoration. Keep .50 serving and require fresh
-redirect and access confirmations. No launch on stale approval.
+## [Independent recovery and epoch qualification](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#independent-recovery-and-epoch-qualification)
 
-## December 13 short trial result
+## [Offline trial qualification](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#offline-trial-qualification)
 
-The operator approvals below were consumed once. Both hosts passed
-admission with 3D fixes, dual-stack listeners, selected PPS at reach 377,
-zero serial correction and three authenticated upstreams. The unit ran
-from 17:24:15 to 17:45:04 UTC. Its main process exited zero and systemd
-reported successful deactivation. All four observation checkpoints and
-the final restored checkpoint passed on both address families.
+## [Second readback results](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#second-readback-results)
 
-| .51 schedule | UTC epochs inclusive | Joined seconds | Receiver tAcc range | Median TOFF / PPS (ms) |
-| --- | --- | ---: | ---: | ---: |
-| NAV-PVT plus NMEA | 17:33:27–17:34:26 | 60 | 47–54 ns | −53.194 / −0.0161 |
-| NAV-PVT alone | 17:43:34–17:44:33 | 60 | 42–43 ns | −51.301 / +0.0070 |
+## [Second readback review](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#second-readback-review)
 
-Independent archive checks verified raw NAV-PVT checksums, all three
-validity bits, valid 3D fixes and both SHM timestamp pairs per second.
-Each capture contained 63 frames. Only the 60 complete joined seconds
-chosen by the worker count. Medians use GPSD real minus clock timestamps.
-Receiver tAcc is an estimate. Exclude all startup, transitions and short
-observations from daily calibration and absolute accuracy claims.
+## [W-013 offline qualification](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#w-013-offline-qualification)
 
-The seven forward and seven reverse changes passed readback. Cleanup
-restored all six NMEA rates before disabling NAV-PVT. Active RMC and
-the original sentence mix were observed on both sides of that last change.
-All six protected blocks and every port rate matched the baseline.
-The final restart at 17:45:04 reached the restored checkpoint by 17:53:36.
-Final client verification completed at 17:53:57. Both hosts retained
-their boots and original hashes. At 17:54:17 both had selected PPS at
-reach 377, leap zero, stratum 1 and two authenticated candidates. The .51
-PPS offset was +0.0358 ms with 0.2573 ms jitter during recovery. The
-Avahi compatibility warning recurred. Local ntpq was briefly unavailable
-around planned restarts. All 42 sampled .50 checks had selected PPS and
-reach 377. No forced failover, disconnect or timeout was tested.
+## [December 13 readback attempt](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#december-13-readback-attempt)
 
-Private evidence is in
-`/home/aaron/code/.local-evidence/homelab-ntp/current/receiver-trial-51-20261213-v1-run/`.
-All 551 files in target.tar matched target.sha256. Archive SHA-256
-`1dc125cdc5a4d3f79e44e488f5b39bb043dd9a5dd3f0fa95b2b3846edeceeeda`.
-Retain the matching .51 stage. No persistent writes to the receiver,
-configuration edits, antenna power changes or 48-hour run occurred.
+## [Readback admission](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#readback-admission)
 
-## W-005 short operation review
-
-At 17:22 UTC the operator approved the sealed short trial
-(`b3a56929-ef90-45f4-8848-0b3f8ae31193`), confirmed the .50 redirect
-(`9cf2ad60-4ce8-4104-b89c-f03e261197b1`) and attended .51 recovery
-(`7c9a4f03-ba52-4b74-84c9-1c0d8761c9c4`). Launch within ten minutes.
-
-The offline review covered one fresh operation for .51. Can the proposed worker
-prove the transient cleanup is armed before interrupting service,
-reject changed admission inputs, require independent clients at each
-stage and distinguish a recovered failure from a successful trial?
-Use the retained service observations and local fixtures. Hold on a
-failed check. Preparation conferred no live authority or reuse of either readback.
-
-Private review directory
-`/home/aaron/code/.local-evidence/homelab-ntp/current/receiver-trial-51-20261213-v1/`.
-The SHA-256 of manifest.sha256 is
-`e1e3a6ad14ebc9532412d0d0938bb32c2368c762621e27de5e1f6a661582415a`.
-The SHA-256 of stage.sha256 is
-`d2a6b891d90005f7b71dc082f6bcd75e08c004246fb903fd57905e38ed624c5d`.
-Scope and plan bind one launch, the 10.1.3.141 workstation, direct
-dual-stack tests, interrupted-service limits, recovery and the fresh
-sibling evidence directory ending in -run. The sealed bundle contains
-21 reviewed items, including ten target inputs. Verify both manifests
-before use. Record new boot IDs at admission. The snapshot binds no
-historical boot ID.
-
-Base `f3cab30f` plus the exact working files in the manifest. Reviewed
-the assembly against repository sources and private configuration hashes,
-the W-010 receiver digest and saved SSH keys. The first temporary layout
-had the wrong operation name and was rejected before submission. The
-matching layout passed imports, manifest validation, simulated launch,
-duplicate refusal and systemd-analyze verification of the generated unit.
-Five retained healthy observations passed and the startup observation
-failed as expected. The repository-wide offline hooks passed, including
-41 acquisition and five trial tests. The snapshot and working tree passed
-redacted secret checks. The workspace verifier found no parent checkout
-and named no tests. The adjacent -qualification directory holds the
-offline hook log and exit status.
-
-Systemd property rendering, admission under installed permissions, both
-GPSD schedules, UART release, ACK timing, matched delivery and real
-recovery remain native uncertainties. The offline tests substitute service,
-network and receiver I/O. A rejected prerequisite holds the operation.
-No change to production, persistent configuration or timing acceptance.
-
-## W-010 integration
-
-Can a separate cleanup process reconstruct a pending change after loss
-of the worker, regain exclusive access after GPSD starts, and recover
-without relying on periodic output? Check this offline with a local
-terminal pair, simulated service state and fragmented GPSD streams.
-Use the reviewed seven vectors, effective board identity, 60 paired epochs
-and original service recovery requirements. Hold on ambiguous state,
-deadline, missing evidence or drift. No host contact or live submission.
-
-The [worker](../../ntpsec/scripts/receiver-trial.py) uses an exclusive
-terminal, protected write-once intents, full configuration polls and
-separate GPSD raw and timing watches. The 13 retained replies remain
-the reference. Concatenate MON-VER, CFG-PRT, CFG-RATE, CFG-TP5, CFG-GNSS
-and CFG-NMEA in that order, including UBX headers and checksums.
-The resulting SHA-256 is
-`7ebfa2d9dbcbeb4725181a76d1134ae85282db885783062b09891f199659d03e`.
-The seven rate vectors are checked separately.
-
-The [integration tests](../../ntpsec/tests/test_receiver_trial.py) use
-local socket pairs for 60 joined epochs and a pseudo-terminal for both
-interrupted mixed output and complete suppression. A new Python process
-reads the committed records and reverses changes, verifies traffic,
-restores terminal settings and restarts the simulated service. The
-initial terminal echoed data until the worker explicitly disabled echo.
-The fixture first sent traffic during the preceding poll and now also
-supplies it for the independent cadence check. Missing inverse ACKs
-require fresh readback before recovery can advance. No automatic replay.
-
-The sandbox blocked socket-pair writes. Local tests ran outside it.
-Systemd is unavailable as PID 1 here. Unit verification covers syntax
-only. The tests substitute service state, protected directory ancestry,
-receiver responses and GPSD inputs. Real device release, GPSD delivery,
-systemd cleanup and post-restart health remain unverified. W-005 must
-provide the launcher and actual pre/post service checks. No operation
-was sealed, submitted or approved for live use.
-
-Validation passed on base `f3cab30f` plus working changes. The trial
-worker SHA-256 was
-`20e5f1dd970804d513d14ee66b24b3303da04e68a85b8076556fddde5761b70c`
-and the rate helper SHA-256 was
-`4e8de3a17e459f68a7096c97ecbb943d497f29abdb55801be4083845a2dbae67`.
-All 41 acquisition and four integration tests passed. Repository-wide
-pre-commit passed applicable hooks. Private logs are in
-`receiver-readback-51-20261213-v2-offline/w010/suite2.log` beside the
-readback run. The generated service properties passed systemd-analyze
-verify with an inert main command. Vector, poll, link, Markdown, whitespace
-and working-tree secret checks passed. The parent workspace verifier
-reported no Git checkout and named no tests.
-
-## Independent recovery and epoch qualification
-
-December 13 offline approval covers part research and local checks only.
-W-010 asks whether a fresh recovery process can use retained intent and
-new readbacks after interruption, including loss of periodic traffic.
-Hold on identity drift, unavailable control or unverified restoration.
-W-003 asks whether the proposed one-second join rejects stale, ambiguous
-and missing records without treating SHM availability as UTC validity.
-R28 pages 375–378 exclude confirmedAvai on protocol 18.00. Use the
-validity byte and independent epoch checks. A synthetic pass cannot
-establish actual GPSD delivery or enable live execution.
-
-The [revision 2.2 board record](PLAN.md#identity-and-authority) names
-HAB-GPSPI+-ASSY in its pin table. The retained 168-byte MON-VER has four
-extensions, SPG 3.01, protocol 18.00 and two constellation lists. It
-contains neither MOD nor FIS. R28 page 356 treats these as optional.
-This cannot establish a bare M8030, a packaged module, or flash presence
-or absence. The newer USB-C product description does not identify PCB 5.9.
-No matching component record surfaced in the workspace or the supplied
-board descriptions. No host query or vendor message was sent.
-
-The [recovery and epoch code](../../ntpsec/scripts/receiver-rates.py)
-uses supplied observations. A separate local process read a simulated
-interruption after the seventh change and produced seven inverse frames.
-Private evidence is in the sibling directory
-`receiver-readback-51-20261213-v2-offline/isolation/` beside the run below.
-The interrupted process exited 42 as planned and recovery exited zero.
-The outer shell reported 1. This reproduced with an explicit exit in
-a minimal shell without receiver code. A local rerun using a final status
-test in `isolation-checked/` exited zero with an identical trace. Independent review
-of the two status files, order, checksums and resulting six-port vectors
-passed against all seven retained replies. The test supplied simulated
-ACKs, identity and traffic. It did not exercise systemd or real UART I/O.
-
-The tests also cover interrupted reversal, missing control, silent output,
-boot and device drift, stale or duplicate epochs, absent PPS, invalid fix,
-unresolved time and unsupported confirmation bits. An uncertain inverse
-that leaves the old state now stops without replay. W-003 still requires
-raw observations, actual arrival timing and independent selection history.
-
-All 41 acquisition tests passed, along with the retained vector comparison,
-poll and link checks, Markdown lint, whitespace and repository secret scan.
-The parent workspace verifier found no Git checkout and named no tests.
-
-## Offline trial qualification
-
-Approval `4c1fda42-844f-465a-b5d3-9c4e802a7de1` covered identity
-review and offline qualification. No host contact or receiver writes.
-The operator supplied PXL_20261213_163148172.jpg for .51, SHA-256
-`75f1ad3138347c279bdba99735a1ac71ec54f014985d34362014ad1b68c06cd3`.
-The Uputronics shield identifies the Raspberry Pi GPS/RAW/RTC assembly.
-The PCB revision comes from inventory. Several M8 products share SPG 3.01
-per the R28 product table. Leave the shield and shared antenna undisturbed.
-The [board datasheet](PLAN.md#identity-and-authority) matched the October
-SHA-256 in HISTORY.md. BBR support is documented. Retention duration,
-saved contents and flash availability remain unverified.
-
-The [offline checks](../../ntpsec/tests/test_gpsd_acquisition.py) compare
-current-port changes against full rate vectors. All seven retained captures
-matched the baseline and all fourteen proposed payloads matched PLAN.md.
-Tests cover reversal at every prefix, uncertain write outcomes, unrelated
-port drift, missing evidence, mixed traffic and corrupt or duplicate frames.
-Synthetic NAV-PVT checks exercise framing only. The helper has no device
-access. It requires externally verified timing and NMEA evidence. It cannot
-restore hardware on process loss. Preserve the sealed readback worker.
-
-All 38 acquisition tests passed. Poll checks, local links, Markdown lint,
-whitespace and the repository secret scan passed. The workspace verification
-helper could not identify a Git repository at the parent and named no tests.
-
-## Second readback results
-
-Private evidence is in
-`/home/aaron/code/.local-evidence/homelab-ntp/current/receiver-readback-51-20261213-v2-run/`.
-The SHA-256 of receipts.tar is
-`82b8786910258d4a301fa4374eb2a6e78f735fe28a235c847997a9ffbfd51da1`.
-Retain the matching .51 stage under
-`/var/lib/ntp-fleet/receiver-readback-51-20261213-v2`.
-
-The previous unit had no processes, cgroup or pending job. Its path,
-capture exit 1 and recovery exit 0 matched the first attempt. After
-retaining status and journal, we cleared only that failed state and
-verified the name was free. All four staged hashes matched. The second
-unit ran once from 16:20:22 to 16:20:24 UTC and deactivated successfully.
-The worker completed capture and recovery. Offline verification with the
-sealed parser matched all 13 ordered intents, captures and checksum-validated
-replies. CFG-PRT contained a 28-byte response and a complete
-10-byte ACK. No receiver setting, antenna power, routing or time1 changed.
-
-MON-VER matched October exactly on ROM CORE 3.01 (107888), hardware
-00080000, SPG 3.01 and protocol 18.00. UART1 reported 115200 baud,
-mode 0x08c0 and protocol masks 0x0007 in and 0x0003 out. CFG-RATE
-returned 1000 ms, one cycle and time reference 1. NAV-PVT was disabled
-and all six queried NMEA rates were one per cycle on UART1. The protected
-archive includes every port rate, TP5, GNSS and NMEA configuration.
-The NAV-PVT receipt is a CFG-MSG rate reply. It contains no UTC flags.
-
-Recovery verified the admitted device and saved termios and restarted
-timeservice at 16:20:24 UTC. Ten consecutive active RMC epochs from
-16:21:22 through 16:21:31 confirmed 1 Hz delivery. Exclude startup and
-network selection at 16:20:50 from timing estimates. PPS was selected
-by 16:21:41. The .50 check at 16:23:23 showed selected PPS at reach 377.
-
-The startup gate matched five samples each on NTP0 and NTP2. At 16:29:13
-PPS reached 377, 8 minutes 49 seconds after restart. At 16:29:27 both
-boots and all eight file hashes matched admission. Both nodes had three
-authenticated reachable NTS peers with two candidates and replied to
-independent IPv4 and IPv6 queries with stratum 1, leap zero and PPS.
-The .51 service showed zero automatic restarts and the familiar Avahi
-compatibility warning. Its PPS offset was −0.1381 ms and jitter 1.7871 ms
-at full reach. These are recovery observations only. The startup gate
-does not establish settled precision or qualify the future UBX trial.
-
-Offline review matched the proposed rate changes and inverses to the seven
-captured CFG-MSG vectors and UBX-13003221 R28. The workspace verification
-helper reported no Git repository at the parent and named no tests.
-Local checks covered the poll frames, document links, Markdown, whitespace
-and a redacted secret scan of the change directory.
-
-## Second readback review
-
-Preparation approval `ec40ba60-44c1-44e2-aaf2-733a9f312a98`.
-The operator approved `receiver-readback-51-20261213-v2`, conditional cleanup
-and confirmed the .50 redirect at admission (16:18 UTC, approval
-`10232b6b-9ffe-4624-b5a4-a2adbe067311`). Both hosts passed preflight at
-16:18 UTC with selected PPS, reach 377 and dual-stack client replies.
-The private review directory is
-`/home/aaron/code/.local-evidence/homelab-ntp/current/receiver-readback-51-20261213-v2/`.
-SHA-256 of manifest.sha256 is
-`6fb0f0ff186f86575aa0986200ac70c54146e9ff5a7ff5d62d04564e9e184ece`.
-
-All twelve entries verified. Nine repository inputs matched the working
-tree, including the W-013 worker. All 35 focused tests passed. The sealed
-parser accepted the original MON-VER and held the incomplete CFG-PRT until
-the synthetic ACK suffix was appended offline. The private snapshot passed
-secret scanning. No host contact occurred during preparation. Native ACK
-timing and responses beyond CFG-PRT were unknown at sealing.
-
-The original fixed-name unit ended failed. If still loaded, scope.txt
-permits clearing only its verified failed state after retaining evidence
-and checking prior recovery. Hold on mismatch or activity. Start within
-ten minutes of maintenance approval and redirect confirmation. The approved
-operation must use the four staged hashes and the sealed plan and runbook.
-
-## W-013 offline qualification
-
-The original worker rejected a second sync marker before validating the
-first frame. The [updated parser](../../ntpsec/scripts/receiver-readback.py)
-validates individual frames and waits for incomplete input within the
-existing limits. Worker SHA-256
-`6de2473bbc5a6a986253d898ea695c191f4b42466d108bc4732a37e0bc73ba6a`.
-
-The original receipts archive matched its recorded digest. A local
-pseudo-terminal replay of the 32 bytes timed out without accepting an
-incomplete exchange. Appending six synthetic bytes after a 70 ms pause
-completed a matching ACK and yielded only the validated 28-byte reply.
-The suffix is test data. The original receiver's trailing frame remains
-unconfirmed. A 50 ms quiet interval handles a separate read after a full
-reply. Native ACK timing is unknown. No operation was repeated.
-
-All 35 focused tests and applicable repository hooks passed. The workspace
-verifier could not identify a Git checkout. Direct checks covered the
-untracked worker and change record.
-
-## December 13 readback attempt
-
-The operator confirmed the .50 redirect in
-`5df02f49-1c5d-49d3-8c03-cdd9488bedb1`. Both admitted boots and
-configuration hashes matched at 15:58 UTC. Both hosts selected PPS and
-passed independent dual-stack checks.
-
-The four staged hashes matched. The worker ran once under
-`/var/lib/ntp-fleet/receiver-readback-51-20261213-hyjjhrys` on .51.
-The private admission directory contains receipts.tar, SHA-256
-`06ee79abacce170abfae5e3293ce4b4fb619f82620e74279c2376c61d409c9b9`.
-Capture exited 1 at 15:58:50 UTC. MON-VER matched ROM CORE 3.01 (107888),
-hardware 00080000, SPG 3.01 and protocol 18.00. The module variant and
-storage remain unknown.
-
-The worker rejected CFG-PRT as ambiguous before validating the first frame.
-Offline inspection of its 32 bytes found a checksum-valid 28-byte CFG-PRT
-response for UART1 at 115200, mode 0x08c0, input mask 0x0007, output mask
-0x0003, then only the four bytes b5 62 05 01. That prefix cannot establish
-an acknowledged command or a second port response. Retain the port result
-as partial evidence. The other eleven requests never ran. No configuration
-setter, SAVE, reset or power change occurred.
-
-ExecStopPost exited zero after restoring termios and starting the service
-at 15:58:51 UTC. The pairing gate matched six NTP0 and five NTP2 samples.
-The first service check showed authenticated network fallback. Ten active
-RMC epochs were consecutive at 1 Hz. The .50 peer retained selected PPS
-and served both address families during recovery.
-
-By 16:00:40 UTC .51 selected PPS. At 16:07:23 PPS reach was 377.
-At 16:07:36 the service was active with no automatic restarts, three
-authenticated reachable upstreams and two network candidates. Configuration
-and release hashes matched admission. Both hosts returned stratum 1, leap
-zero and PPS to independent IPv4 and IPv6 queries. The journal included
-the Avahi compatibility warning. Initial .51 PPS jitter at full reach
-was 1.307 ms. It fell to 0.1977 ms at 16:08:38 with offset −0.0936 ms
-and reach 377. These recovery samples do not establish settled precision.
-
-## Readback admission
-
-Approval `766c79dd-bc50-45b0-b293-b4cc6acae307` covers one .51
-maintenance readback and recovery. Consumed once at 15:58:49 UTC. No retry authorized.
-At 15:54:59–15:55:02 UTC both nodes had selected PPS, reach 377, three
-authenticated upstreams and matching accepted manifests. The workstation
-received synchronized stratum-1 PPS replies over both families from each
-node. These direct probes bypass the redirect. The [plan](PLAN.md#service-interruption-and-recovery)
-requires confirmation of the serving redirect before interruption.
-
-Private admission record at
-`/home/aaron/code/.local-evidence/receiver-51-admission-20261213.hYJJhRYS/admission.txt`,
-SHA-256 `1c9b26c6796f769aacea0c7f7610f3208e43bdd2c48574a0f16b87f08534798c`.
-The record binds the reviewed inputs, client checks and admission evidence.
-The volatile trial remains separately governed.
-
-## Readback preparation
-
-The [worker](../../ntpsec/scripts/receiver-readback.py) uses the
-[installed-service procedure](../../ntpsec/docs/OPERATIONS.md#receiver-readback-on-j2-svntp1).
-All 13 request lengths, poll selectors and checksums passed independent
-inspection. The focused suite passed 34 tests and a local pseudo-terminal
-returned a framed CFG-RATE reply amid NMEA. The initial all-files run
-encountered denied loopback sockets and a directory-mode assertion under
-the private logging umask. The next run completed the tests but detected
-the concurrent runbook edit. All applicable pre-commit hooks passed on
-the stable rerun. The generated service properties passed systemd-analyze
-verification as a local unit. Transient launch, real receiver responses
-and service recovery remain untested. The workspace verifier could not
-identify this checkout. Preparation preceded host contact.
-
-Private review snapshot at
-`/home/aaron/code/.local-evidence/receiver-readback-51-review-20261213.I0dLyRO7/`.
-The SHA-256 of inputs.sha256 is
-`4332dceeda3afbbe92a49a2794168ea8a36ac7310dfd7fce84df60fcd0722c44`.
-The snapshot binds the four worker files, tests, runbook and plan at the
-working tree based on f3cab30f. The worker frames matched the plan in order.
-This snapshot records local preparation. A live approval manifest still
-needs the operation ID, target admission and timing described above.
+## [Readback preparation](https://github.com/Racerx323/homelab-ntp/blob/1db51ccfb34330fd8d1e2d1d48dbdeb7f64c3264/changes/2026-12-13-serial-shm-trial/WORK.md#readback-preparation)
 
 ## Execution record
 
@@ -1245,8 +869,9 @@ schedule with disposable state. Do not extend the consumed R4 grant.
   "owner": "homelab-ntp",
   "status": "in-progress",
   "last_reconciled": "2026-12-25",
-  "next_action": "W-025",
-  "blocked_by": ["W-023 solo trial needs independent recovery and production coverage. W-018 review complete."],
+  "next_action": "W-008",
+  "blocked_by": [
+    "W-023 receiver trial remains paused separately."],
   "decisions": [],
   "reviews": []
 }
@@ -1324,3 +949,568 @@ The live .51 refresh still needs the matching installed release, SHM
 helper build and recovery rehearsal. The comparison did not install
 a runtime trial selector. Keep the extended trial approved and idle
 until host-local recovery and the paired promotion path are qualified.
+
+## W-025 installed release review
+
+The verified ntp1 hostname matched the installation fingerprint and .51.
+The numeric SSH entry initially conflicted. Aaron repaired it. Strict
+numeric SSH now matches the hostname and installation fingerprint. All six changed caches reproduced byte for byte from
+the installed, pinned sources. Preserve full admission checks. The 159
+entries omit the service CLI and PPS helper, although an older PPS file
+is present outside the manifest. The existing refresh assumes both were
+previously managed. Extend its test with this exact helper layout and a
+partial-layout rejection. Verify build and rollback without changing
+the daemon, runtime defaults or calibration. A native release comparison
+and recovery on the target remain required.
+
+The original input test lacked a helpers map. Absent metadata now grants
+no legacy additions. All 144 focused tests and repository checks passed.
+The first candidate addressed only the CLI and PPS helper. The native
+review below supersedes its incomplete inventory. Fresh builds retain the standard helper list. On .51
+verify the older unmanaged PPS file separately and preserve its exact
+bytes and mode for recovery. Reconcile caches using the December 9
+procedure before native admission. No live manifest change or staging.
+
+The existing activation guard expires at 45 minutes, so it cannot
+supervise a two-day offset. Keep its limits intact. W-008 needs a
+separate host-local stop and recovery demonstration with observer loss
+and the final UTC deadline. The retained December 23 and 24 UTC files
+each yielded 1,350 distinct serial and 1,350 PPS samples with maximum
+gap 64.001 s. Serial medians were −50.4642 and −50.5442 ms. PPS medians
+were −0.0021 and −0.0025 ms. These are uncorrected collection checks
+only. Exclude the activation day and do not backfill a missed interval.
+
+## Native startup rehearsal
+
+December 25. Both hosts use matching NTPsec and GPSD source commits,
+the same systemd unit and identical ntp.conf contents. The modes are
+0640 on .50 and 0644 on .51. Both report NTPsec 1.2.6. Source options, package, kernel and Python
+records match. Of 36 file-backed ELF sections only the GNU build ID
+and debug line strings differed. The executable code matched. The
+older .51 installation tracks three helpers. The December 9 upgrade
+retained each host’s inventory. Its unmanaged PPS and pairing files
+must be backed up alongside managed files. The .50 manifest tracks
+eleven helpers and the native SHM executable. Fresh installation also
+has two newer commissioning tools outside this migration.
+
+Aaron approved an unprivileged scratch build only. The [rehearsal](../../ntpsec/tests/native_startup_refresh.py)
+checked the accepted .51 identity and six reproducible cache differences.
+Only the scratch manifest incorporated the reproduced cache hashes.
+The ARM64 refresh built the eleven-helper layout and 168 files.
+The compiled SHM helper matched the installed .50 binary byte for byte.
+All eleven changed shadow files reversed, including original modes and
+absences. The boot, invocation and accepted manifest stayed unchanged.
+Scratch retired. NTP keeps the private ntp51-native receipt through W-025.
+No installation, daemon interruption, calibration or release adoption.
+
+The disconnected private IPC test recovered interrupted grants and
+restored SHM ownership after supervisor failure. This does not qualify
+host-local rollback on observer loss. Before deployment, reconcile the
+cache predecessor, configuration mode, helper ownership, service profile
+and target rollback under a reviewed operation. Keep the 45-minute
+startup guard separate from W-008's two-day recovery requirement.
+
+## W-025 production parity
+
+December 25, 16:12–16:23 CST. Aaron attended and approved the sealed
+.51 transition with protected recovery. The local 20-minute timer
+preceded the stop. The switch preserved the daemon builds and learned
+drift and reconciled six reproduced cache records. Both inventories
+now contain 168 entries. All eleven helpers, native SHM executable,
+service unit and both configurations matched by content and metadata.
+Both ntp.conf files and supervisor profiles are root:root 0640.
+The prior build ID and debug path differences remain outside this change.
+
+Both active supervisors recorded ordinary startup with valid drift.
+Missing and invalid drift were exercised offline. No live drift removal.
+The initial unsynchronized kernel report cleared. .51 selected PPS
+after NMEA. Reach filled before jitter settled. Three passing samples
+at 573, 608 and 645 seconds from admission showed all five sources at
+full reach, three NTS peers with cookies and PPS jitter below 1 ms.
+Both hosts served PPS stratum 1 over IPv4 and IPv6. No unexpected
+restart. Acceptance rechecked inventory and invocation, disarmed the
+timer and passed subsequent client checks. No recovery was needed.
+Both remain at zero. No reboot or receiver change.
+
+NTP retains the sealed input, consumed controller, observations and
+acceptance in private parity.l66nBWub and the target backup through
+recovery review. No replay. The active mirrors now test equality
+without filling missing keys. The historical direct cutover does
+not define a new installation. Use the fleet path.
+
+W-008 remains separate. Prove paired startup and automatic restoration
+of zero on lost observation, unsafe state and expiry before starting
+the two-day trial. This timer covered only the parity interruption.
+
+## W-008 recovery qualification
+
+The parity timer covered a short file replacement. It cannot detect
+a stalled observer during two settled days. Test whether systemd can
+keep the offset and paired helper private to one transient unit, then
+launch an independent zero-profile check on timeout, health rejection,
+observer exit or stall. Use disposable files and units only. Check the
+actual bootstrap parser against both views. Stop after the four native
+outcomes or a mismatch. This cannot prove real daemon recovery, external
+client coverage or alert delivery. Leave both production services alone.
+
+### Native private configuration and recovery result
+
+December 25. Aaron approved a five-minute isolated rehearsal on .51.
+[The native test](../../ntpsec/tests/shm_recovery.py) used the verified
+installed profile, parser and configuration. The corrected final command
+matched the private promotion command and produced the same PPS bootstrap
+as zero. The unpaired change and duplicate inputs failed offline.
+
+| Injected condition | Native result | Independent zero check |
+| --- | --- | --- |
+| Seven-second expiry | timeout | Passed |
+| Unsafe result | exit 42 | Passed |
+| Observer killed | signal | Passed |
+| Heartbeats stopped | watchdog | Passed |
+
+Each test used a different verifier invocation outside the trial mount.
+The scratch area and all units retired. Boot and production invocation
+were unchanged. PPS retained full reach, ntp.conf remained root:root 0640,
+and both hosts passed dual-stack client checks. NTP retains the sealed
+inputs, results and cleanup under private shm51-proof-sxsTinjO through
+W-008 disposition. No production activation or receiver command.
+
+These tests prove access to the zero files after failure. They cannot
+establish daemon restart and reacquisition. For that question use one
+attended .51 service cycle at zero, with native automatic start on exit
+and a separate bounded fallback. Retain the existing production unit.
+Keep the long trial held pending actual recovery, external client and
+alert coverage. W-023 receiver changes remain out of scope.
+
+### W-008 reference days and retention
+
+Verified .51 on December 25. The installed retention program matched
+[maintenance-success.py](../../ntpsec/scripts/maintenance-success.py).
+Daily cleanup selects inactive files older than 29 whole days. Each
+series retained 31 dated files including today. Free space was 106 GiB.
+Review retained measurement evidence on the first waking morning after
+the second full UTC day. Preserve it before rotation. Safety observations
+and automatic restoration cannot wait for that review.
+
+| UTC date | Zero serial median (ms) | Predicted median with +50.238 ms | P5–P95 width (ms) | PPS median (ms) | Median PPS jitter (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| December 23 | −50.4642 | −0.2262 | 10.1834 | −0.0021 | 0.0049 |
+| December 24 | −50.5442 | −0.3062 | 11.1735 | −0.0025 | 0.0052 |
+
+Each day had 1,350 samples per series, clean 64/64 clock reads,
+1,350 PPS selections and zero serial selections. Both PPS tails stayed
+within ±0.1 ms. The predictions use the pooled candidate. The earlier
+held-out comparison used the training estimate. Neither is a corrected
+measurement. Keep the December 25 restart intervals out of both days.
+NTP retains the reference archive and summary under private
+shmzero-3ybRHWFU through the W-008 comparison.
+
+### W-008 external observations
+
+Aaron approved one in-memory Jetson client check after automatic
+review denied transfer of the private client source. The explicitly
+bound IPv4 and non-temporary IPv6 sources reached both servers with
+matching nonces, PPS, leap zero and stratum one. The stable IPv6
+lifetime refreshed, but each advertisement covers about one day.
+Check renewal and the exact source throughout. No client installed.
+
+[Monitoring integration](../../../homelab-monitoring-observability/supervision/integrations/ntp/README.md)
+names the paused receiver worker and monitor. Its capture record relies
+on receiver segments. Use W-008 timing sample progress, authenticated
+dual-stack receipts and the actual trial and recovery invocations.
+Recheck independent loss detection and incident acknowledgement on the
+intended path. A single Jetson observation cannot supply that coverage.
+Keep source credentials off the workstation handoff. The operator is
+Aaron. Retain observations with the W-008 reference archive.
+
+### W-008 live recovery
+
+December 25, 16:37–16:48 CST. Aaron approved and attended the sealed
+[zero-only probe](../../ntpsec/operations/shm-zero-recovery.py). Admission
+matched installed files, boot, peer health and clients. The 90-second
+fallback armed before the stop. The local exit hook started the original
+service with a new invocation. The fallback was cancelled unused.
+The startup journal reported initial unsynchronized time. PPS was
+selected by 70 seconds. Full reach preceded acceptable jitter.
+
+At 577, 609 and 641 seconds all five sources had full reach, three
+authenticated upstreams had cookies, both servers selected PPS and
+all four workstation client checks passed per round. Final .51 offset
+was +0.0775 ms with 0.3741 ms jitter. Both boot identities held.
+No unexpected restart or manual recovery. Verified unchanged installed
+bytes and root:root 0640 on ntp.conf. Temporary units and files retired.
+NTP retains the approved inputs, invocation, logs and cleanup in private
+shmzero-3ybRHWFU through W-008 review. Do not replay.
+
+The zero restart and the four isolated failure branches passed separately.
+The first proves real reacquisition. The second proves private profile
+removal. Neither tested the full corrected service losing its external
+observer. Before exposure, bind independent client freshness to the
+watchdog and fixed UTC expiry, qualify the combined recovery and alert
+paths, and recheck UTC evidence, peer health and clocks. Confirm attended
+activation against that candidate. The short trial UTC exception does
+not establish receiver validity for the extended observation.
+
+### W-008 monitoring decision
+
+December 25. Reuse the installed NTPsec statistics for both full UTC
+days, ntpviz for trends and Munin for fleet health and notifications.
+Keep the raw daily samples for medians, tails, selection and coverage.
+No new collector or Netdata enrollment for this measurement.
+
+At 17:05 CST the master had recent successful hourly publications for
+both nodes. Both five-minute Munin health records showed PPS, full
+reach, synchronized stratum one and passing offset and jitter limits.
+The .51 archive captured degraded jitter and reach at the 16:37 restart.
+Its PPS selection series stayed at one through the interval despite
+observed acquisition from NMEA and a network source. The active health
+contacts point to Mailrise. This check did not establish message receipt.
+Cloud inventory found the Netdata Parent and neither NTP server.
+
+The live gap is a client losing service between polls. Use the existing
+dual-stack client for external replies and native NTP queries for source
+and PPS health. Reuse the tested systemd expiry and watchdog for local
+restoration, independent of graph publication and notification delivery.
+Verify stale client evidence actually triggers restoration and test
+the existing alert and acknowledgement path before unattended use.
+Check UTC validity separately. Keep the receiver experiment paused.
+
+### W-008 loss of client observations
+
+The prior stall test stopped the observer itself. It did not prove that
+a running observer stops feeding the watchdog when a client report ages
+out. Use one disposable .51 unit with the existing private configuration
+and a single successful, invocation-bound dual-stack observation over SSH.
+Withhold further reports. Require timeout through the watchdog before
+the runtime limit and verify the original profile independently. Stop
+there. Do not alter production or infer that the permanent external
+client is installed.
+
+### W-008 client loss result
+
+December 25. Aaron approved the isolated .51 rehearsal. Both clients
+on each server returned PPS stratum one. The workstation submitted one
+invocation-bound receipt. With the observer still running, repeated
+reads of that unchanged receipt did not refresh the watchdog. Systemd
+reported watchdog expiry. Independent verification saw the original
+profile 20.56 seconds after receipt. The service invocation, boot and
+installed files were unchanged. PPS retained full reach and cleanup
+passed. This tested the private mount, without restarting production.
+NTP retains the native receipt under private shm51-proof-kRGWL4FX.
+The superseded offline input shm51-proof-wxAIQ5Ea never ran on target.
+
+The initial GPSD filter returned no rows. Correcting the talker match
+returned nine valid consecutive RMC seconds consistent with system UTC,
+selected PPS and three full-reach NTS peers, each with eight cookies.
+Aaron accepts fresh RMC plus NTS agreement for the extended offset-only
+measurement. The receiver's explicit resolution flag remains unknown.
+Keep private utc51-8EgJTYOY and utc51-vn4p7r3Y through W-008 disposition.
+
+Next bind the actual independent client's successful checks to fresh
+trial receipts. Reject replay and test alert delivery before the
+attended activation. The isolated 20-second limit is a test interval.
+Do not use the workstation as the two-day sender. Both offsets stay
+zero pending activation. Keep the receiver experiment paused.
+
+### W-008 independent client integration
+
+The first receipt came from the workstation. It could not prove a
+workstation-independent path. Use .51 to request fresh nonce-bound
+Jetson observations over a restricted SSH key. Exercise the actual
+client on both families and both servers. In the private mount rehearsal
+stop accepting reports after two successes and check watchdog expiry
+and independent zero readback. Stop on a mismatch. Do not install a
+permanent agent. Verify the existing W-022 test route separately from
+incident activation. Require recipient confirmation.
+
+### W-008 native link and alert result
+
+December 25, 17:29–17:30 CST. Aaron approved the sealed native link
+rehearsal, cleanup and one transient dispatcher. The [client](../../ntpsec/operations/shm-client.py)
+ran twice from .51 through a pinned, source-restricted Jetson forced
+command. Both rounds returned all four valid client responses. The
+workstation launched the test and supplied no watchdog reports.
+Withholding further observations in the private corrected profile
+triggered watchdog expiry. A separate verifier read zero 20.74 seconds
+after the last good observation. Production invocation and configuration
+remained unchanged. PPS stayed selected at full reach. Verified retirement
+of the login, disposable key, units and both remote directories.
+
+The [one-shot alert check](../../ntpsec/tests/shm_alert.py) used the
+installed W-022 adapter and protected service credential on j2-svpi3bmf.
+The API accepted one attempt. Aaron confirmed one Pushover, one Discord
+and one email receipt. The dispatcher retired. No incident was armed,
+no retry occurred and recipient confirmation is separate from authenticated
+incident acknowledgement. The test message was submitted after observing
+the watchdog, without an automatic production incident trigger.
+
+NTP retains private shm51-proof-vsVLKSzP and the dispatcher retains
+its matching w008-test receipt through W-008 closeout. The first local
+hook detected an overlapping plan edit. The isolated repeat passed.
+For production use a fresh key, pinned boot and accepted route, verify
+the alert trigger and acknowledgement against the approved operation,
+then attend activation and recheck RMC, NTS and client health. Never
+replay the test bundle. Both installed offsets remain zero.
+
+### W-008 production binding
+
+Aaron approved binding the independent client and automatic response
+and proceeding to attended activation. Prior tests stopped short of
+automatic alarm generation. Before any interruption, exercise the
+actual deadline and dispatch path with a restricted source on .51.
+Use W-021 and W-022, one expiry test grant and the existing login
+acknowledgement prompt. Do not repeat the separate test sender.
+Check boot bindings, a fresh report, silence, one automatic attempt,
+recipient receipt and retirement. Do not use a test grant in production.
+Prove the corrected mount and interrupted startup return to the enabled
+zero unit. No new timing database. Leave the receiver unchanged.
+
+December 25. NTP owns the [combined rehearsal](../../ntpsec/tests/shm_combined.py)
+and [report adapter](../../ntpsec/operations/shm-deadline.py). Monitoring
+owns the installed deadline evaluator and Notification owns dispatch.
+The installed evaluator and adapter matched their sources on .75.
+The active route had the three expected destination types. Offline,
+the evaluator rejected replay and made only observer loss eligible
+after silence. The paired profiles, reversal checks, repository suite
+and secret scan passed. The private W008TEST-RuzmRxqH candidate
+was unused at offline review. NTP retains it through W-008 review. The live result below supersedes this preparation status.
+
+Both hosts showed zero, preferred PPS, stratum one, full reach,
+three NTS peers and root-owned mode 0640 on ntp.conf. The three
+statistics series each had 24 files on .50 and 31 on .51, with
+over 100 GiB free on both. Recheck at admission. The draft
+[settled observation loop](../../ntpsec/operations/shm-settled.py)
+requires service continuity, supervisor coverage and a fresh Jetson
+result before renewing the watchdog. Its health check accepted the
+retained .51 measurement and rejected lost PPS, authentication,
+reach and selectable network sources. No live capture has run.
+
+December 25, 17:49–17:52 CST. Aaron approved and attended the sealed
+rehearsal. Two Jetson observations reached the timer. The isolated
+watchdog expired and verified zero 20.7 seconds after the last client
+response. Live PPS remained selected. Observer loss triggered at 75
+seconds. One attempt was accepted. Aaron confirmed one delivery each
+on Pushover, Discord and email. The personal login proved receipt 58
+seconds after the event, 133 seconds after the last observation. The
+180-second loss limit held. The 30-second fallback had already fired
+at 31 seconds. The alert recorded acknowledgement but the incident
+remained held. The operator was given the longer acknowledgement
+window without the shorter receipt deadline. Preserve that failure.
+
+The controller exited 1 after an unmatched shell terminator during
+timer host cleanup. Independent checks confirmed unchanged boots,
+both temporary accounts absent, no test units, grants or scratch left
+and the incident database retained. Restored the missing directory
+guard and checked both rendered cleanup commands with bash syntax
+validation. No replay. NTP retains the consumed W008TEST-RuzmRxqH
+bundle and timer receipt through review.
+
+The [solo response policy](../../../homelab-monitoring-observability/supervision/README.md#first-pilot)
+sets three minutes for receipt and five for acknowledgement. The
+authenticated response met both elapsed time limits. The earlier
+escalation still holds this rehearsal. Repeating delivery solely to
+beat the fallback would test operator speed. No repeat required for
+delivery. The integrated recovery review below covers timely login, denial and replay.
+
+Keep automatic recovery independent
+of delivery. Bind acquisition, independent timer health, fixed expiry
+and restoration to the production worker. Recheck UTC at admission
+and select two complete UTC days after settling. No live correction.
+
+### W-008 integrated recovery qualification
+
+[W-022](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#w-022-corrected-credential-reader)
+recorded a 21-second login response and rejected replay. Keep the
+December 25 hold. No further delivery test. The remaining question
+is whether the actual service returns to its original mounted files
+when the controller exits. A private copy alone could not prove that
+the service manager discards its override. Check the same transition
+on a disposable service, including watchdog loss and expiry. Stop
+there for local proof. NTP owns native service acceptance separately.
+
+December 25. The [runtime helper](../../ntpsec/operations/shm-runtime.py)
+restored both original file views and produced a new service invocation
+on expiry and watchdog loss. The [isolated check](../../ntpsec/tests/shm_runtime_check.py)
+passed on the workstation and on .51 under its unprivileged user manager.
+The .51 boot and live service invocation held. Temporary units and source
+were retired. NTP retains private w008-native-YOsKonEb through W-008
+review. The earlier zero restart remains the evidence for real GPSD,
+PPS and NTS reacquisition. Neither check exercised live corrected service.
+The installed baseline matched the accepted inventory. The Monitoring
+suite and joint handoff checks passed, including wrong-login denial,
+late confirmation and replay. Keep the previous escalation recorded.
+
+The [controller](../../ntpsec/operations/shm-control.py) stages a fresh
+operation. Its [guard](../../ntpsec/operations/shm-trial.py) checks RMC,
+NTS, original files, PPS, timer feedback and Jetson observations.
+The guard uses a temporary systemd override on .51. It removes the
+override and restarts the baseline locally on exit. Both expiry and lost
+watchdog renewals reach that path. The independent timer host checks
+its deadline and dispatcher before returning the accepted observation
+time. Local checks covered stale replies, failed dispatch, client loss,
+UTC gaps, grant parsing and shell syntax. The first live operation must
+verify that feedback reaches .51 before the correction is applied.
+
+Next, review a fresh sealed activation and critical event grant with
+Aaron. Attend the first restart, require three healthy rounds and verify
+the timer host is receiving capture reports. Keep .50 unchanged.
+Inspect the restored service and both client families before recording
+attendance at recovery. Preserve failed measurements and any hold.
+Do not infer two-day coverage from successful restoration.
+
+Historical proposal, [consumed December 25](#w-008-december-25-activation). NTP retained the unused private W008-SyeEe01j proposal through the
+decision and W-008 review. The repository checks and private candidate
+secret scan passed. No activation or grant installation. For this
+candidate only, complete attended qualification before December 26
+18:00 CST for the December 27 and 28 UTC days. Return before December
+28 18:00 CST for zero restoration and verification. No reminders due
+until activation is scheduled. If deferred past admission, choose a
+new window and review a new candidate.
+
+## W-008 December 25 activation
+
+Aaron confirmed console coverage for both transitions and authorized
+the .51 offset and primary incident dispatch. The controller consumed
+the reviewed W008-SyeEe01j activation once. Source, live baseline,
+installed supervision files, grant and PPS bootstrap matched. The
+temporary view showed +0.050238 s and the installed file stayed at zero.
+PPS returned. One upstream dropped from 377 to 376 during acquisition.
+Both hosts still returned stratum one and leap zero to independent IPv4
+and IPv6 clients at 18:50 CST. Aaron confirmed attendance for early
+recovery and requested that the controller run to its own deadline.
+No early manual cancellation.
+NTP retains the private operation and review-W008-SyeEe01j records
+through measurement, recovery and reminder retirement.
+
+At 18:51:30 CST the guard reached its 900-second acquisition limit.
+No corrected day qualified. The guard exited with acquisition expired.
+The automatic restart removed the override and restored zero. The
+installed baseline passed and both families returned synchronized PPS
+from both hosts. The .75 observer confirmed alert submission and personal
+acknowledgement. Automatic review initially rejected the attendance write.
+Aaron explicitly authorized the separate controller marker, recorded once
+after independent checks. The verified December 28 check-in was superseded
+and retired after matching its receipt. Seven unrelated definitions remain.
+Never reuse the grant or start a second capture.
+
+## W-008 recovery and retirement
+
+December 25 at 19:01 CST. PPS jitter fell below 1 ms and the verifier
+passed three healthy rounds including independent client checks.
+The timer recorded recovery-verified after 122 reports with no hold.
+The acknowledged measurement failure remains. Aaron authorized retirement
+after recovery. Verified boot continuity, grant, identities, invocation
+and baseline, retained the terminal report and ran retirement once.
+Readback confirmed both temporary accounts and operation paths gone,
+timers stopped, grant removed and incident database retained. Both hosts
+answered on IPv4 and IPv6 at stratum one with leap zero. The .51 service
+was active at zero with PPS selected and full reach. No installation
+default changed. No measurement review or reminder remains for this run.
+
+## W-008 network reach
+
+December 25 CST. AC-004 requires complete PPS reach. The rehearsal
+required full histories on every source. Reusing that stricter rule
+for a two-day trial made a missed network poll fatal without evidence
+of timing loss. The old capture test replaced the health check entirely.
+The amended plan keeps the zero rehearsal separate. No installer,
+ordinary startup, deadline or recovery mechanism changed.
+
+The [trial check](../../ntpsec/operations/shm-settled.py) now records
+partial NTS reach and applies the same criteria in acquisition, capture
+and zero verification. The [regression](../../ntpsec/tests/test_shm_trial.py)
+accepted 376 and 375 and rejected degraded PPS, lost reach or authentication,
+duplicate associations, loss of a selectable network alternative and leap
+alarm. The retained native .51 sample at zero had upstream reach 357.
+The old check rejected it and the revised check passed. NTP retains
+the sample in private renewal-review-8VqFnF6g through W-008 review.
+This cannot establish corrected timing or qualify a new run.
+Repository pre-commit passed outside the sandbox after a local socket
+denial and a Markdown spacing correction.
+
+## W-008B attended offset
+
+December 25 CST. Aaron authorized one new activation, both attended
+transitions, Jetson checks, .75 primary incident dispatch and retirement
+after recovery and acknowledgement. The previous retired dispatcher
+refused further passes after the 19:01:42 final report. The first
+failure was at 19:01:44. Its retained database confirmed recovery,
+accepted measurement alert, acknowledgement and no hold. Cleared only
+that retired failed flag with Aaron's permission. No old grant or timer.
+
+NTP owns W008-3wYikKU2 and fleet-advance-sEIFpdCv privately until review
+and retirement. Current checkout inputs, live baseline and supervision
+matched. Original and corrected bootstrap matched. Jetson returned four
+PPS responses at stratum one and leap zero. The reviewed .51 controller
+started once at 19:44. Temporary +0.050238 s only. Two complete UTC days
+are December 27 and 28. Preserve loss and expiry recovery. The separate
+W-008B reminder verified one occurrence and unchanged private receipt.
+
+At 19:54 CST the controller observed capture after three healthy rounds.
+PPS selected at 377. Independent reports advanced from 47 to 48 with
+no alarm or hold. The active process saw the correction and the installed
+file retained zero. Statistics were writing. The guard, December 28
+18:00 CST expiry, both .75 timers, feedback and its limit were active.
+Aaron resumes at 17:30 CST or on incident. Daily acceptance remains open.
+
+At 20:07 CST .75 reported capture, 85 reports, no hold and no alarms.
+PPS remained selected at 377. Aaron resumes at the verified intervention
+or immediately on incident. The reminder requires a manual session.
+
+## W-008B early recovery
+
+December 25 CST. The Webmin migration on .51 reloaded systemd at
+22:08:13 and Webmin started at 22:08:21. Two later Jetson probes
+completed. At 22:09:09 Jetson accepted SSH from .51. The probe user
+manager and session started at 22:09:20. Audio startup failed repeatedly
+under the restricted account. At 22:09:25 the client subprocess reached
+its 16-second timeout. The session closed at 22:09:28. The local health
+check had passed before this probe. No evidence isolates the remaining
+delay or proves a Webmin cause. The measurement failed. Neither future
+UTC day qualified. Review monitor startup costs and failure classification
+before considering a separately authorized operation. Do not retry.
+
+The guard restored zero. Runtime baseline and four Jetson checks passed.
+Aaron attended and the sealed controller recorded attendance. The primary
+incident was accepted and acknowledged. The independent verifier is
+reacquiring full PPS history. The unchanged W-008B reminder for December
+28 was retired and seven other IDs remained. Private fleet-advance-sEIFpdCv
+w3 receipts belong to NTP through review. See the
+[Webmin operation](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#december-25-first-webmin-wildcard-installations).
+
+At 22:20 CST the verifier confirmed three healthy rounds, accepted
+attendance and cleared the hold. Retained the private recovery receipt.
+Aaron reconfirmed retirement. The sealed command retired the operation
+on .51, Jetson and .75. Runtime directories and the grant were absent,
+the incident database remained and the time service ran without an
+override. Preserve the failure independently of service recovery.
+
+## Jetson timing review
+
+NTP W-008B, December 25, 19:44 to 22:10 CST. The Jetson journal
+contained 117 session starts, 117 user manager starts and 585 audio
+directory errors. Of 116 matched SSH acceptances and closes, the median
+was 1.034 seconds and p95 was 2.090 seconds. Exactly one exceeded 16
+seconds, the final 18.130-second session. PAM opened in at most 15 ms.
+The later manager startup delay and repeated desktop services warrant
+investigation. The audio errors across successful rounds cannot establish
+causality. Session close measures session lifetime, not probe completion.
+One session lacked a matched interval. Retain fleet-advance-sEIFpdCv
+jet-latency1 and w3 receipts through trial disposition.
+
+The [client](../../ntpsec/operations/shm-client.py) has a 4-second
+connection limit and a 16-second total limit. [Capture](../../ntpsec/operations/shm-settled.py)
+propagates that timeout before publishing the round. One missed client
+receipt therefore ended measurement despite local health. This establishes
+a missing observation. It does not demonstrate time failure or identify
+Webmin as the cause.
+
+Before any new trial, NTP should measure session setup separately from
+four client probes on an uncorrected baseline. Reuse the independent
+client. Qualify one fresh challenge only for a missing transport reply
+within the original 45-second round, 65-second watchdog and supervision
+deadlines. Recheck local health, coverage, boot and invocation. Never
+renew progress on missing proof. Reject malformed replies, wrong identity,
+failed probes, repeated loss or insufficient time. Preserve the loss and
+automatic recovery. Review whether the day meets sampling coverage
+separately. No retry, policy change or change to the failed days.

@@ -187,8 +187,15 @@ def refresh_service_inputs(service_path, service_sha, config_path, config_sha,
     if startup_update:
         selected.update('usr/local/libexec/' + name for name in c.STARTUP_UPDATE_HELPERS)
         selected.update(c.SHM_PAYLOADS)
+    allowed = c.startup_additions(previous) if startup_update else set()
+    selected.update(allowed)
+    for name in allowed - c.SHM_PAYLOADS:
+        record = release['files'].get(name, {})
+        source = Path(__file__).with_name(Path(name).name)
+        if record != {'type': 'file', 'mode': 0o755, 'sha256': c.digest(c.regular_bytes(source))}:
+            raise ValueError('unbound legacy startup addition')
     if (set(previous['files']) - set(release['files']) or
-            set(release['files']) - set(previous['files']) - c.SHM_PAYLOADS or
+            set(release['files']) - set(previous['files']) - allowed or
             any(previous['files'].get(name) != record for name, record in release['files'].items()
                 if name not in selected)):
         raise ValueError('changed receiver/runtime payload requires fresh qualification')

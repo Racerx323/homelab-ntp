@@ -135,3 +135,41 @@ Local disposable .51 then .50 handoffs passed both verifier checks.
 Two live edges had the same release and five existing accounts. Staging
 needs independent first issuance and separately bound inactive operations.
 No live key creation, route selection, delivery or installation.
+
+## December 25 evening custody
+
+W-018. Ten source-upgrade tests passed. Notification [rechecked paired admission](../../../homelab-notification/changes/2026-12-19-fleet-notification-security/RESULT.md#evening-caller-and-handoff-checks)
+and registry boundaries, including final password length. Pinned SSH confirmed both expected
+hosts, active timers, idle successful services and absent password files.
+Keep the installed path during W-008. Do not use a staging operation as
+first issuance. Under [sender custody](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#ntp-credential-handoff)
+bind independent values to .51 then .50. Verify root-owned 0700 directories
+and single-link 0600 files against the protected source on the admitted
+boot. Stop on any partial pair. Require [W-069](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement)
+to recheck the accepted parent after certificate work before exposure.
+No credential issuance, staging or timer changes.
+
+## W-018 sender custody
+
+Notification verified both new credentials in the existing protected sender
+project. No target file changed. Retain the private fleet-advance-sEIFpdCv
+receipt through W-018 and W-069 acceptance. After W-008B recovery, check
+host identity, file absence and the matching verifier for each inactive
+stage. Stop on partial state. Verify both edges and VIP before cutover.
+
+December 25. [Notification deposit](../../../homelab-notification/apprise-api/docs/FLEET_SENDERS.md#ntp-credential-handoff)
+passed separately on both isolated identities. No sender, proxy or timer
+changed. Use W-069 to bind the current parent and the two inactive scopes
+after the trial and certificate changes.
+
+## W-018 inactive installation
+
+Aaron authorized the host-only deposit during an idle edge window.
+Both timers were active and the checkers idle with successful results.
+Neither installed checker referenced the credential. Pinned reads
+confirmed both private values distinct. The .51 then .50 deposits and
+independent comparisons passed on December 25. Root directories are 0700
+and each single-link file is 0600. No timer, route or service changed.
+Retain fleet-advance-sEIFpdCv hostbindings1, hostready1 and sender-deposit1
+under Notification through W-018 acceptance. Do not repeat issuance
+or deposit. Recheck both hosts before [proxy pairing](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-deployment-review).

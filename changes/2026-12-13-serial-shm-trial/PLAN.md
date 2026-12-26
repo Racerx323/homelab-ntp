@@ -620,6 +620,20 @@ IPv4 redirect to .50 with Aaron before accepting any interruption.
 
 ## W-008 controlled NMEA proposal
 
+December 25 amendment for future extended trials. Aaron confirmed AC-004.
+Apply full reach to selected PPS. Keep NMEA reachable, three authenticated
+reachable NTS associations and at least one selectable network alternative.
+Record partial network history in the service journal. A missed upstream
+poll alone does not invalidate PPS timing. Loss of timing, authentication,
+fallback or independent client service invalidates settled observation.
+Use the same check at admission, for three acquisition confirmations,
+during capture and on return to zero. Keep the 900-second acquisition
+limit, independent clients, supervision and automatic recovery. The
+separate zero rehearsal and consumed operations retain their original terms.
+
+The direct-start procedure below was consumed before W-025. Use only
+the [extended offset trial](#extended-offset-trial) for the next run.
+
 The [settled estimates](WORK.md#static-correction-reassessment) are
 candidates. This is independent of W-023 and of the release checker.
 No reboot, UBX change or PPS removal. The direct service requires a
@@ -646,8 +660,8 @@ Do not install the trial into either fresh-host profile.
    necessary, review interruption and settling separately before use.
 2. Propose 60 attended minutes. Reserve the last 30 for recovery.
    A restart of timeservice also interrupts GPSD. Allow up to 15 minutes
-   for selection and reach after restart, covering eight 64-second polls
-   with acquisition margin. If checks fail or full reach is late, restore
+   for selection and PPS reach after restart.
+   If checks fail or full PPS reach is late, restore
    the original immediately and restart once. Recheck the entire service.
    Escalate failed restoration immediately and retain attendance. No retry.
    Restore by minute 30 unless independent continuing coverage is proven. Require trusted identity and boot continuity, unchanged
@@ -675,9 +689,16 @@ Do not install the trial into either fresh-host profile.
 December 25. Aaron approved .51 only, +0.050238 s, two complete
 settled UTC days after W-025. Preserve .50, PPS preference, receiver
 settings and learned drift. The former attended controller is consumed.
+Follow the [monitoring decision](WORK.md#w-008-monitoring-decision).
+Use NTPsec statistics and ntpviz for measurement and Munin for health
+alerts. Keep the external client check and local recovery independent
+of hourly publication and five-minute graph samples.
 
 1. Verify both hosts at zero, authenticated peers, GNSS UTC, both client
    families, free space and retention of peer, loop and clock statistics.
+   Aaron accepts consecutive valid RMC UTC seconds consistent with
+   three authenticated NTS peers for this offset-only measurement.
+   Recheck at admission. Keep explicit receiver resolution unverified.
    Compare the refreshed profile against both the final configuration
    and the cold promotion command. Reject any mismatch.
 2. Before the interruption, rehearse host-local restoration of the exact
@@ -693,3 +714,84 @@ settings and learned drift. The former attended controller is consumed.
 4. Verify exact zero and both hosts after restoration. Retain the original
    failure if interrupted. Apply W-008 daily criteria separately. Record
    receiver UTC limitations. No permanent adoption or PPS-loss testing.
+
+### W-008 independent client and alert path
+
+Use [the client](../../ntpsec/operations/shm-client.py) with a new
+operation key on .51 and the pinned Jetson host identity. Restrict the
+Jetson login to the .51 source and the fixed client command. Bind the
+Jetson boot and non-temporary addresses at admission. No forwarding
+or administrative queries. Retire the temporary login and key at close.
+
+The attended acquisition period precedes the settled measurement.
+After initial selection require fresh NTP responses from both hosts
+on both families on every round. A successful host health check alone
+cannot renew the watchdog. Use the existing native service checks and
+the client's observe function within the same worker. Reject source
+changes, reboots, late replies and partial responses. Exit to automatic
+zero restoration on failure. Keep systemd expiry independent of the
+client. Never use the deliberate rehearsal pause during measurement.
+
+Use the W-022 primary route for an authorized alert. A test verifies
+delivery only. Bind incident authority and acknowledgement to the
+actual trial before launch. Verify recovery even when notification
+fails. Review the retained results after the second UTC day.
+
+### W-008 workstation availability
+
+Aaron attends activation and final verification. During settled capture
+the operator workstation may disconnect or reboot. Resume observation
+from the retained private operation directory. Never launch twice.
+If the session ends before handoff, reconcile host state and admission
+before continuing. The workstation and Codex supply no heartbeat.
+
+```mermaid
+flowchart LR
+    J[Jetson checks both servers] --> G[.51 guard]
+    G --> T[.75 deadline and alerts]
+    T -->|Accepted observation| G
+    G -->|Loss, unsafe health or expiry| Z[.51 restores zero]
+    Z --> V[Native checks and attended review]
+```
+
+Only fresh Jetson replies, service health and timer feedback sustain
+settled capture. Stop early on loss. The local guard restores zero
+without waiting for a response. If the workstation is unavailable at
+expiry, verify the automatic result on return and preserve missed
+deadlines. A reminder cannot restart Codex or accept recovery.
+
+## W-025 parity operation
+
+Change j2-svntp1 only after verifying both nodes and independent dual-stack
+service. Use the accepted .50 helper inventory and version 3 configuration
+with .51's accepted builds. Normalize only the six reproduced cache records.
+Preserve the .51 original manifest, unmanaged files, modes and hashes in
+the root-only operation directory. Review valid drift, leap expiry and
+unchanged boot. Require the independent 20-minute systemd timer before
+stopping timeservice. Set ntp.conf to root-owned 0640 with unchanged bytes.
+Leave zero correction, receiver, PPS preference, unit and drift untouched.
+
+Observe PPS, reach, NTS, jitter, leap, journal and both client families.
+Require full reach and three consecutive checks 30 seconds apart before
+acceptance. Stop on drift, loss of peer service, failed activation or
+unsafe health. Recover by minute 18 if unaccepted. The host timer restores
+on workstation loss. Verify restored or accepted files and both hosts.
+Aaron attends with console access. Do not reboot or start a trial.
+
+### W-008 zero recovery check
+
+One attended interruption on .51 with .50 healthy and serving.
+Verify the installed identities, zero correction, service, PPS, NTS,
+drift and both client families before admission. The [probe](../../ntpsec/operations/shm-zero-recovery.py)
+arms a 90-second local start fallback before stopping the production
+unit. The transient unit's exit starts the unchanged service. Require
+a new invocation before cancelling fallback. On controller error inspect
+boot, service and timer immediately. Allow one manual start only if
+inactive and automatic starts are exhausted. No replay or configuration
+edits. Stop on drift. Require PPS, all five sources at full reach,
+three NTS peers, leap zero, stratum one, offset within 5 ms, PPS jitter
+at most 1 ms and independent dual-stack responses on three observations
+at least 30 seconds apart. Review logs. Hold after 15 minutes without
+acceptance and keep console coverage for recovery. Allow 30 minutes
+total. Retire only verified operation scratch after retaining evidence.
+No calibration, receiver changes or reboot.

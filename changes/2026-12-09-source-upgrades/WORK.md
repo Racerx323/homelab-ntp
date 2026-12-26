@@ -2,18 +2,22 @@
 
 ## Current position
 
-December 25. [W-018 local sender and verifier checks passed](RESULT.md#w-018-offline-qualification). Production unchanged.
+December 25 evening. W-018 [both host files matched](RESULT.md#w-018-inactive-installation). Proxy staging and cutover remain open.
+
+December 25 evening. W-018 [protected issuance passed](RESULT.md#w-018-sender-custody). Host installation subsequently passed.
+
+December 25. [W-018 local sender and verifier checks passed](RESULT.md#w-018-offline-qualification). The [credential check](RESULT.md#december-25-evening-custody) found neither password installed.
 
 December 19. W-019 resolved for both timers. The .51 checker reported a legacy layout without an SHM build. December 9 upgrade acceptance stands. W-020 closed December 24 with a documented retention gap.
 
 ## Next action
 
-W-018. [Offline edge passed](RESULT.md#w-018-replacement). [Client TLS passed](RESULT.md#w-018-network-preflight). Bind first issuance and the two inactive operations following [custody qualification](RESULT.md#w-018-custody-review) after [isolated staging](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement). Complete HA candidate review under the [activation proposal](PLAN.md#w-018-activation-proposal). No live staging yet.
+W-018. [Offline edge passed](RESULT.md#w-018-replacement). [Client TLS passed](RESULT.md#w-018-network-preflight). Use the [current baseline](RESULT.md#december-25-evening-custody) to bind the two inactive operations following [custody qualification](RESULT.md#w-018-custody-review) after [isolated staging](../../../homelab-server-configs/changes/2026-12-19-caddy-notification-integration/RESULT.md#w-069-ntp-replacement). Complete HA candidate review under the [activation proposal](PLAN.md#w-018-activation-proposal). Both inactive host files now verified.
 
 ## W-019 scheduled checks
 
 Resolved for recurrence. [Both runs completed](RESULT.md#december-14-release-checks).
-Review .51 helper coverage against the installed layout before claiming a fleet SHM comparison.
+[W-025](../2026-12-13-serial-shm-trial/WORK.md#w-025-production-parity) supersedes the legacy .51 inventory. Use the current accepted manifest for the next comparison. Keep the December 9 manifest as historical evidence.
 
 ## W-020 receipt retrieval
 

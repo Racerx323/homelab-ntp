@@ -196,9 +196,11 @@ own installer. Use their current profile and shared preflight/execution tasks.
 NTP-specific monitoring starts only when the NTP service exists and its checks
 are meaningful. Watchdog installation does not prove hardware reset recovery.
 
-The replacement's approved Webmin exception is trusted-LAN HTTP through
-`ntp.local.theama.co:10000`. Confirm a fresh canonical-hostname login, full dashboard
-and normal refresh; independently verify fixed-family DNS/HTTP transport. IP-login
+Use direct LAN HTTPS for [j2-svntp](https://ntp.local.theama.co:10000/)
+and [j2-svntp1](https://ntp1.local.theama.co:10000/). Follow the
+[Webmin procedure](../../../homelab-server-configs/Webmin/docs/OPERATIONS.md#fleet-certificate-replacement).
+Confirm a fresh canonical-hostname login, full dashboard and normal
+refresh. Independently verify DNS and HTTPS over IPv4 and IPv6. IP-login
 redirects do not prove separate authenticated sessions over each family. The owner
 selects memory caps only for hosts with at most 1 GiB; larger hosts retain accounting
 without a Webmin memory/swap cap. Generated handler settings and safe setup caches

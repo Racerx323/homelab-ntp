@@ -139,8 +139,9 @@ The [governing plan](ntp-architecture-deployment-plan-v1.0.md#replacement-commis
 ### Preserved operating boundaries
 
 Foundation precedes clockmaker; service-dependent integrations follow activation.
-The production replacement’s direct Webmin
-exception is trusted-LAN HTTP at ntp.local.theama.co:10000; no Caddy onboarding.
+Both NTP nodes use direct Webmin HTTPS on port 10000. The December 25
+[Webmin migration](../../../homelab-server-configs/changes/2026-12-20-pihole-foundation/RESULT.md#december-25-first-webmin-wildcard-installations)
+supersedes the historical HTTP exception. Preserve both startup permits.
 
 Aaron approved two attended windows of up to four hours, with forward work ending
 at hour three and the final hour reserved for recovery. Those approvals do not

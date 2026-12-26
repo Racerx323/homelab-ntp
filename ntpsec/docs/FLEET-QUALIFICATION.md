@@ -321,6 +321,15 @@ Apply the generated service profile after its native preflight. Do not copy pilo
 
 ## Bounded build and protected handoff
 
+For a startup refresh, compare the installed manifest and actual files
+before building. The legacy three-helper layout can acquire the eleven-helper
+SHM fleet layout and compiled helper together. Include pairing, client
+checks, measurement and observation in the inventory. Inventory unmanaged
+destinations and preserve their bytes, mode and ownership for reversal.
+Stop on partial ownership or changed source. Keep the native SHM build
+and rollback rehearsal in the release review. A fresh installation
+uses the full maintained helper set directly.
+
 Use the same `build` arguments below in a native transient unit when controller
 loss must not abandon compilation. Select the admitted non-root builder through
 `User=`, set `Type=exec`, `RuntimeMaxSec=2700s`, `TimeoutStopSec=15s`,

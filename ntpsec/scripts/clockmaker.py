@@ -349,7 +349,7 @@ def build(profile_path, expected, output, updating=False, artifact_cache=None, p
                 env['DESTDIR'] = str(stage.resolve())
             run(command, directory, env, log)
     for name, data in helpers.items():
-        destination = stage / ('usr/local/bin' if name in ('clockmaker.py', 'pinup.py', 'clockmaker-service.py') else 'usr/local/libexec') / name
+        destination = stage / helper_destination(name)
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
         destination.chmod(0o644 if name.endswith('.c') else 0o755)
@@ -770,6 +770,22 @@ def observe_pairing(path, checksum, output):
     return module.observe(path, checksum, output, 1800)
 
 
+def helper_destination(name):
+    directory = 'bin' if name in ('clockmaker.py', 'pinup.py', 'clockmaker-service.py') else 'libexec'
+    return 'usr/local/' + directory + '/' + name
+
+
+def startup_additions(previous):
+    """Accept the full three-helper predecessor only, never a partial migration."""
+    helpers = previous.get('helpers', {})
+    additions = {helper_destination(name) for name in SHM_FLEET_HELPERS - BASE_HELPERS} | SHM_PAYLOADS
+    if (set(helpers) == BASE_HELPERS and not additions.intersection(previous['files'])
+            and all(previous['files'].get(helper_destination(name), {}).get('sha256') == helpers[name]
+                    for name in BASE_HELPERS)):
+        return additions
+    return SHM_PAYLOADS
+
+
 def refresh_cli(path, expected, output, include_startup=False):
     """Stage selected owner helpers; retain build provenance and other payloads."""
     previous = read_release(path, expected)
@@ -792,10 +808,13 @@ def refresh_cli(path, expected, output, include_startup=False):
                 raise ValueError('unsafe previous staged symlink: ' + name)
     updated = copy.deepcopy(previous)
     selected = ('clockmaker.py', 'clockmaker-service.py') + (STARTUP_UPDATE_HELPERS if include_startup else ())
+    allowed = startup_additions(previous) if include_startup else set()
+    if allowed - SHM_PAYLOADS:
+        selected = sorted(SHM_FLEET_HELPERS - {'pinup.py'})
     for helper in selected:
-        name = ('usr/local/libexec/' if helper in STARTUP_UPDATE_HELPERS else 'usr/local/bin/') + helper
+        name = helper_destination(helper)
         record = updated['files'].get(name)
-        if record is None and name not in SHM_PAYLOADS:
+        if record is None and name not in allowed:
             raise ValueError('missing prior helper: ' + helper)
         if record is not None and (record['type'] != 'file' or previous['helpers'][helper] != record['sha256']):
             raise ValueError('CLI provenance mismatch: ' + helper)

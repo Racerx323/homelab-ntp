@@ -445,6 +445,27 @@ class ClockmakerTests(unittest.TestCase):
             self.assertEqual(repaired_release['helpers']['pps-startup.py'], CLOCK.digest((SCRIPTS / 'pps-startup.py').read_bytes()))
             self.assertEqual(repaired_release['files']['usr/local/bin/ntpd'], older['files']['usr/local/bin/ntpd'])
 
+            legacy = json.loads(release.read_bytes())
+            for name in CLOCK.SHM_PAYLOADS | {'usr/local/bin/clockmaker-service.py', 'usr/local/libexec/pps-startup.py'}:
+                del legacy['files'][name]
+                legacy['helpers'].pop(Path(name).name, None)
+            old_sha = write_json(old_manifest, legacy)
+            with self.assertRaisesRegex(ValueError, 'missing prior helper'):
+                CLOCK.refresh_cli(old_manifest, old_sha, base/'partial', include_startup=True)
+            pin = base/'stage/usr/local/bin/pinup.py'
+            pin.write_bytes(b'unchanged')
+            legacy['helpers']['pinup.py'] = CLOCK.digest(pin.read_bytes())
+            legacy['files']['usr/local/bin/pinup.py'] = dict(type='file', mode=0o755,
+                                                              sha256=legacy['helpers']['pinup.py'])
+            old_sha = write_json(old_manifest, legacy)
+            result = CLOCK.refresh_cli(old_manifest, old_sha, base/'legacy', include_startup=True)
+            updated = CLOCK.read_release(Path(result['release']), result['sha256'])
+            self.assertEqual(set(updated['helpers']), CLOCK.SHM_FLEET_HELPERS)
+            self.assertEqual(len(updated['files']) - len(legacy['files']), 9)
+            self.assertEqual(set(updated['files']) - set(legacy['files']), CLOCK.startup_additions(legacy))
+            self.assertEqual(updated['previous_release_sha256'], old_sha)
+            self.assertEqual(updated['files'][native]['mode'], 0o755)
+
     def test_inspect_cli_verifies_installed_update_not_its_predecessor(self):
         # Only host identity and destination root differ from deployment. Real
         # manifest parsing, filesystem snapshots, comparisons and CLI dispatch run.
